@@ -1,0 +1,259 @@
+/* ===== Base Reset ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #f6f9fc 0%, #e9efff 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #2d3748;
+    line-height: 1.6;
+}
+
+/* ===== Container ===== */
+.login-container {
+    width: 100%;
+    max-width: 420px;
+    padding: 20px;
+}
+
+.login-card {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    padding: 40px 32px;
+    transition: all 0.3s ease;
+}
+
+.login-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+}
+
+/* ===== Logo & Heading ===== */
+.logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    color: #2b6cb0;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.logo span {
+    margin-left: 8px;
+}
+
+h2 {
+    text-align: center;
+    font-size: 24px;
+    color: #1a202c;
+    margin-bottom: 6px;
+}
+
+.subtitle {
+    text-align: center;
+    font-size: 15px;
+    color: #718096;
+    margin-bottom: 28px;
+}
+
+/* ===== Form Elements ===== */
+form {
+    width: 100%;
+}
+
+.input-group {
+    margin-bottom: 22px;
+}
+
+.input-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #4a5568;
+    font-size: 15px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e0;
+    font-size: 15px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input-group input:focus {
+    outline: none;
+    border-color: #4299e1;
+    box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.2);
+}
+
+/* ===== Password Wrapper ===== */
+.password-wrapper {
+    position: relative;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #a0aec0;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.toggle-password:hover {
+    color: #2b6cb0;
+}
+
+/* ===== Options ===== */
+.options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    font-size: 14px;
+}
+
+.options label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #4a5568;
+}
+
+.options input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #4299e1;
+}
+
+.options a {
+    color: #4299e1;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.options a:hover {
+    text-decoration: underline;
+    color: #2b6cb0;
+}
+
+/* ===== Button ===== */
+.btn-primary {
+    width: 100%;
+    background-color: #3182ce;
+    color: white;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s;
+}
+
+.btn-primary:hover {
+    background-color: #2b6cb0;
+    transform: translateY(-1px);
+}
+
+/* ===== Signup Link ===== */
+.signup-link {
+    text-align: center;
+    margin-top: 20px;
+    color: #4a5568;
+    font-size: 15px;
+}
+
+.signup-link a {
+    color: #3182ce;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.signup-link a:hover {
+    text-decoration: underline;
+}
+
+/* ===== Popup Message (Toast) ===== */
+#popupMessage {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #f56565; /* red for error */
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    font-size: 15px;
+    z-index: 1000;
+    animation: slideIn 0.4s ease;
+}
+
+#popupMessage.success {
+    background: #48bb78; /* green for success */
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 480px) {
+    .login-card {
+        padding: 28px 20px;
+    }
+
+    .options {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    #popupMessage {
+        right: 10px;
+        left: 10px;
+        font-size: 14px;
+    }
+}
+.brand {
+    align-items: center;
+    text-decoration: none;
+    color: #333;
+}
+
+.brand i {
+    font-size: 24px;
+    margin-right: 10px;
+    color: #00c853; /* Subway green */
+}
+
+
+.logo {
+    font-size: 24px;
+    font-weight: 700;
+    color: #000000; /* Subway green */
+}
+.logo span{
+    font-size: 24px;
+    font-weight: 700;
+    color: #00c853; /* Subway green */
+}

@@ -1,0 +1,219 @@
+/* edit_profile.css */
+
+.edit-profile-container {
+    max-width: 600px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.edit-profile-container h2 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 2rem;
+    font-size: 2rem;
+    font-weight: 600;
+}
+
+/* Alert Messages */
+.alert {
+    padding: 12px 16px;
+    margin-bottom: 1.5rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.alert.success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.alert.error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.alert.info {
+    background-color: #d1ecf1;
+    color: #0c5460;
+    border: 1px solid #bee5eb;
+}
+
+/* Form Styles */
+.edit-profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-group label {
+    font-weight: 600;
+    color: #555;
+    font-size: 0.95rem;
+}
+
+.form-group input {
+    padding: 12px 16px;
+    border: 2px solid #e1e5e9;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background-color: #fafbfc;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #007bff;
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+.form-group input[type="file"] {
+    padding: 8px 12px;
+    background-color: #fff;
+    border: 2px dashed #e1e5e9;
+    cursor: pointer;
+}
+
+.form-group input[type="file"]:hover {
+    border-color: #007bff;
+    background-color: #f8f9fa;
+}
+
+/* Profile Picture Preview */
+.profile-preview {
+    text-align: center;
+    margin: 1rem 0;
+}
+
+.profile-preview img {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #e1e5e9;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+}
+
+.profile-preview img:hover {
+    transform: scale(1.05);
+}
+
+/* Button Styles */
+.btn-save {
+    padding: 14px 24px;
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 1rem;
+}
+
+.btn-save:hover {
+    background: linear-gradient(135deg, #0056b3, #004085);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+}
+
+.btn-save:active {
+    transform: translateY(0);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .edit-profile-container {
+        margin: 1rem;
+        padding: 1.5rem;
+    }
+    
+    .edit-profile-container h2 {
+        font-size: 1.75rem;
+    }
+    
+    .form-group input {
+        padding: 10px 14px;
+    }
+    
+    .btn-save {
+        padding: 12px 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .edit-profile-container {
+        margin: 0.5rem;
+        padding: 1rem;
+    }
+    
+    .edit-profile-container h2 {
+        font-size: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .profile-preview img {
+        width: 100px;
+        height: 100px;
+    }
+}
+
+/* Form Validation Styles */
+.form-group input:invalid {
+    border-color: #dc3545;
+}
+
+.form-group input:valid {
+    border-color: #28a745;
+}
+
+/* Loading State */
+.btn-save:disabled {
+    background: #6c757d;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.btn-save:disabled:hover {
+    background: #6c757d;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Animation for form elements */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.edit-profile-form .form-group {
+    animation: fadeIn 0.5s ease forwards;
+}
+
+.edit-profile-form .form-group:nth-child(1) { animation-delay: 0.1s; }
+.edit-profile-form .form-group:nth-child(2) { animation-delay: 0.2s; }
+.edit-profile-form .form-group:nth-child(3) { animation-delay: 0.3s; }
+.edit-profile-form .form-group:nth-child(4) { animation-delay: 0.4s; }
+.edit-profile-form .form-group:nth-child(5) { animation-delay: 0.5s; }

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Payment Pending</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f3f3f3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 30px 40px;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #ffcc00; /* MTN yellow */
+            margin-bottom: 20px;
+        }
+
+        p {
+            font-size: 1.1rem;
+            margin: 10px 0;
+        }
+
+        .transaction {
+            font-weight: bold;
+            color: #68217a; /* MTN purple */
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            background-color: #68217a;
+            color: #fff;
+            transition: 0.3s;
+        }
+
+        a:hover {
+            background-color: #501664;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Payment Request Sent</h1>
+        <p>Your payment is being processed. Please check your phone to approve the request.</p>
+        <p class="transaction">Transaction ID: {{ external_id }}</p>
+        <p><a href="{% url 'home' %}">Return Home</a></p>
+    </div>
+</body>
+</html>

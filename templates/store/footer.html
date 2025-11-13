@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}C-Mind Store{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+        <!-- Main Content -->
+        <main class="content">
+            {% block content %}
+            {% endblock %}
+        </main>
+        <br>
+        <br>
+        <hr>
+        <!-- Footer -->
+        <footer class="footer">
+            <small>&copy; C-Mind 2025, all rights reserved</small>
+        </footer>
+    </div>
+</body>
+<style>
+    /* Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Make the page take full height */
+html, body {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Flex layout container */
+.page-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Content area grows and pushes footer down */
+.content {
+    flex: 1;
+    padding: 20px;
+}
+
+/* Footer fixed at bottom (only if content is short) */
+.footer {
+    background: rgba(122, 185, 222, 0.16);
+    color: black;
+    text-align: center;
+    padding: 15px;
+}
+
+
+</style>
+</html>

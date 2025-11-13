@@ -1,0 +1,96 @@
+{% extends 'main.html' %}
+{% block content %}
+<div class="profile-container">
+    <h2>{{ user.username }}'s Profile</h2>
+
+    <div class="profile-info">
+        {% if user.userprofile.profile_picture %}
+            <img src="{{ user.userprofile.profile_picture.url }}" alt="{{ user.username }}">
+        {% else %}
+            <i class="fa fa-user-circle default-icon"></i>
+        {% endif %}
+
+        <p><strong>Email:</strong> {{ user.email }}</p>
+        <p><strong>Phone:</strong> {{ profile.phone }}</p>
+
+        <a href="{% url 'edit_profile' %}" class="btn-edit">Edit Profile</a>
+    </div>
+</div>
+
+<style>
+.profile-container {
+    max-width: 500px;
+    margin: 50px auto;
+    text-align: center;
+    border: 1px solid #ddd;
+    padding: 25px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.profile-info img {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 20px;
+    border: 3px solid #00512f;
+}
+
+.default-icon {
+    font-size: 120px;
+    color: #ccc;
+    margin-bottom: 20px;
+}
+
+.btn-edit {
+    display: inline-block;
+    padding: 10px 22px;
+    background-color: #00512f;
+    color: #fff;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: background 0.3s ease;
+}
+
+.btn-edit:hover {
+    background-color: #003d22;
+}
+</style>
+
+<script>
+// Connect to your WebSocket server on port 12345
+document.addEventListener("DOMContentLoaded", () => {
+    const socket = new WebSocket("ws://127.0.0.1:12345");
+
+    socket.onopen = () => {
+        console.log("✅ Connected to WebSocket (12345)");
+        // Example: send greeting with username
+        socket.send(JSON.stringify({
+            type: "greeting",
+            user: "{{ user.username }}"
+        }));
+    };
+
+    socket.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        console.log("📩 Message from server:", data);
+
+        // Example: handle profile updates pushed via socket
+        if (data.type === "profile_update") {
+            alert(`Profile updated: ${data.message}`);
+        }
+    };
+
+    socket.onclose = () => {
+        console.log("❌ WebSocket disconnected");
+    };
+
+    socket.onerror = (error) => {
+        console.error("⚠️ WebSocket error:", error);
+    };
+});
+</script>
+{% endblock %}

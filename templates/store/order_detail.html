@@ -1,0 +1,88 @@
+{% extends 'main.html' %}
+{% load math_filters %}
+{% block content %}
+{% load humanize %}
+
+<div class="order-details">
+    <h2>Order #{{ order.id }} Details</h2>
+
+    <p><strong>Status:</strong>
+        {% if order.status == 'pending' %}
+            <span style="color: orange;">Pending</span>
+        {% elif order.status == 'completed' %}
+            <span style="color: green;">Completed</span>
+        {% elif order.status == 'canceled' %}
+            <span style="color: red;">Canceled</span>
+        {% else %}
+            <span>Unknown</span>
+        {% endif %}
+    </p>
+
+    <p><strong>Created At:</strong> {{ order.created_at|date:"M d, Y H:i" }}</p>
+
+    {% if order_items %}
+    <table class="order-table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order_items %}
+            <tr>
+                <td>{{ item.product.title }}</td>
+                <td>{{ item.product.price|floatformat:2 }} RWF</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.product.price|multiply:item.quantity|floatformat:2 }} RWF</td>
+            </tr>
+            {% endfor %}
+            <tr>
+                <td colspan="3"><strong>Total Price</strong></td>
+                <td><strong>{{ total_price|floatformat:2 }} RWF</strong></td>
+            </tr>
+        </tbody>
+    </table>
+    {% else %}
+    <p>No products in this order.</p>
+    {% endif %}
+
+    {% if order.status == 'pending' %}
+    <form action="{% url 'cancel-order' order.id %}" method="post">
+        {% csrf_token %}
+        <button type="submit" class="cancel-btn">Cancel Order</button>
+    </form>
+    {% endif %}
+
+    <a href="{% url 'order-list' %}" class="back-btn">Back to Orders</a>
+</div>
+
+<style>
+.order-details { width: 90%; margin: 30px auto; }
+h2 { text-align: center; margin-bottom: 20px; }
+.order-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+.order-table th, .order-table td { border: 1px solid #ddd; padding: 12px; text-align: center; }
+.order-table th { background-color: #00512f; color: white; }
+.order-table tr:hover { background-color: #f1f1f1; }
+.cancel-btn {
+    padding: 10px 20px;
+    background-color: #e74c3c;
+    color: white;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    margin-right: 10px;
+}
+.cancel-btn:hover { background-color: #c0392b; }
+.back-btn {
+    padding: 10px 20px;
+    background-color: #28a745;
+    color: white;
+    border-radius: 6px;
+    text-decoration: none;
+}
+.back-btn:hover { background-color: #218838; }
+</style>
+{% endblock %}

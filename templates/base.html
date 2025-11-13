@@ -1,0 +1,191 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}SubWay Admin{% endblock %}</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="{% static 'css/adminpanel/base.css' %}?v={{ now|date:'U' }}">
+<link rel="stylesheet" href="{% static 'css/adminpanel/manage_orders.css' %}?v={{ now|date:'U' }}">
+<link rel="stylesheet" href="{% static 'css/adminpanel/navbar.css' %}?v={{ now|date:'U' }}">
+<link rel="stylesheet" href="{% static 'css/adminpanel/manage_category.css' %}?v={{ now|date:'U' }}">
+<link rel="icon" href="{% static 'images/shopiZ.webp' %}" >
+</head>
+<body>
+
+<!-- Mobile toggle -->
+<button class="toggle-btn" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+
+<!-- Navbar -->
+<div class="admin_nav">
+    <h1 class="logo"><a href="{% url 'home' %}">shop<span>iZ</span> Admin</a></h1>
+    <div class="user_and_cart">
+        <ul>
+<!--            <li><a href="#"><i class="fas fa-bell"></i><span class="notification-badge">3</span></a></li>-->
+            <li class="user-dropdown" id="userDropdown">
+                <a href="">
+                    <i class="fas fa-user"></i> {{ user.username }} <i class="fas fa-chevron-down"></i>
+                </a>
+                <div class="dropdown-menu" id="dropdownMenu">
+                    <ul>
+                        <li><a href="#"><i class="fas fa-user-circle"></i> Profile</a></li>
+                        <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+                        <li><a href="{% url 'logout' %}" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                    </ul>
+                </div>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+    <ul>
+        <!-- Dashboard -->
+        <li>
+            <a href="{% url 'admin-panel' %}" 
+               class="{% if request.resolver_match.url_name == 'admin-panel' %}active{% endif %}">
+               <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+        </li>
+
+        <!-- Products submenu -->
+        <li>
+            <a href="#" class="submenu-toggle">
+                <i class="fas fa-box"></i> Products
+                <i class="fas fa-chevron-down" style="margin-left:auto;"></i>
+            </a>
+            <div class="submenu {% if request.resolver_match.url_name in 'products-management categories inventory' %}active{% endif %}">
+                <ul>
+                    <li>
+                        <a href="{% url 'products-management' %}" 
+                           class="{% if request.resolver_match.url_name == 'products-management' %}active{% endif %}">
+                           All Products
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'category' %}" 
+                           class="{% if request.resolver_match.url_name == 'categories' %}active{% endif %}">
+                           Categories
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'inventory' %}" 
+                           class="{% if request.resolver_match.url_name == 'inventory' %}active{% endif %}">
+                           Inventory
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </li>
+
+        <!-- Users -->
+        <!-- <li>
+            <a href="" 
+               class="{% if request.resolver_match.url_name == 'users' %}active{% endif %}">
+               <i class="fas fa-users"></i> Users
+            </a>
+        </li> -->
+
+        <!-- Orders -->
+        <li>
+            <a href="{% url 'orders' %}" 
+               class="{% if request.resolver_match.url_name == 'orders' %}active{% endif %}">
+               <i class="fas fa-shopping-cart"></i> Orders
+            </a>
+        </li>
+
+        <!-- Reports submenu -->
+        <li>
+            <a href="#" class="submenu-toggle">
+                <i class="fas fa-chart-bar"></i> Reports
+                <i class="fas fa-chevron-down" style="margin-left:auto;"></i>
+            </a>
+            <div class="submenu {% if request.resolver_match.url_name in 'sales-reports customer-reports product-reports' %}active{% endif %}">
+                <ul>
+                    <li>
+                        <a href="{% url 'sales-customer-report' %}" class="{% if request.resolver_match.url_name == 'sales-reports' %}active{% endif %}">Sales and customer Reports</a>
+                    </li>
+                </ul>
+            </div>
+        </li>
+
+        <!-- Settings -->
+        <li>
+            <a href="" 
+               class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
+               <i class="fas fa-cog"></i> Settings
+            </a>
+        </li>
+    </ul>
+</div>
+
+
+<!-- Main content -->
+<div class="main-content">
+    {% block content %}{% endblock %}
+</div>
+
+<!-- Logout Modal -->
+<div class="modal" id="logoutModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-icon"><i class="fas fa-exclamation-circle"></i></div>
+            <div class="modal-title">Confirm Logout</div>
+        </div>
+        <div class="modal-body"><p>Are you sure you want to logout?</p></div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="cancelLogout">Cancel</button>
+            <button class="btn btn-danger" id="confirmLogout">Logout</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Sidebar toggle
+const sidebarToggle = document.getElementById('sidebarToggle');
+const sidebar = document.getElementById('sidebar');
+sidebarToggle?.addEventListener('click', ()=> sidebar.classList.toggle('active'));
+
+// Dropdown menu
+const userDropdown = document.getElementById('userDropdown');
+const dropdownMenu = document.getElementById('dropdownMenu');
+userDropdown.addEventListener('click', e => {
+    e.stopPropagation();
+    dropdownMenu.classList.toggle('active');
+});
+
+// Close dropdown if clicking outside
+document.addEventListener('click', e => {
+    if (!userDropdown.contains(e.target)) {
+        dropdownMenu.classList.remove('active');
+    }
+});
+
+// Submenu toggle
+document.querySelectorAll('.submenu-toggle').forEach(toggle => {
+    toggle.addEventListener('click', e => {
+        e.preventDefault();
+        const submenu = toggle.nextElementSibling;
+        submenu?.classList.toggle('active');
+        const chevron = toggle.querySelector('.fa-chevron-down');
+        chevron?.classList.toggle('fa-rotate-180');
+    });
+});
+
+// Logout modal
+const logoutBtn = document.getElementById('logoutBtn');
+const logoutModal = document.getElementById('logoutModal');
+const cancelLogout = document.getElementById('cancelLogout');
+const confirmLogout = document.getElementById('confirmLogout');
+
+logoutBtn?.addEventListener('click', e => {
+    e.preventDefault();
+    logoutModal.classList.add('active');
+});
+cancelLogout?.addEventListener('click', () => logoutModal.classList.remove('active'));
+confirmLogout?.addEventListener('click', () => window.location.href = "{% url 'logout' %}");
+</script>
+</body>
+</html>

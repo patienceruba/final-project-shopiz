@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Edit Category{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/adminpanel/edit_category.css' %}">
+
+<h2>Edit Category: {{ category.name }}</h2>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div>
+        <label for="name">Category Name:</label>
+        <input type="text" id="name" name="name" value="{{ category.name }}" required>
+    </div>
+
+    <div>
+        <label for="slug">Slug:</label>
+        <input type="text" id="slug" name="slug" value="{{ category.slug }}" required>
+        <small>Unique URL-friendly identifier (e.g., electronics)</small>
+    </div>
+
+    <div>
+        <label for="image">Category Image:</label>
+        {% if category.image %}
+            <div class="preview">
+                <img src="{{ category.image.url }}" alt="{{ category.name }}" width="120">
+            </div>
+        {% else %}
+            <p>No image uploaded yet.</p>
+        {% endif %}
+        <input type="file" id="image" name="image" accept="image/*">
+    </div>
+
+    <button type="submit" class="btn btn-primary">Update Category</button>
+    <a href="{% url 'edit-category' category.id %}" class="btn btn-secondary">Cancel</a>
+</form>
+
+<script>
+    // Auto-slug generator
+    function slugify(text) {
+        return text.toString().toLowerCase().trim()
+            .replace(/\s+/g, '-')
+            .replace(/[^\w\-]+/g, '')
+            .replace(/\-\-+/g, '-');
+    }
+
+    const nameInput = document.getElementById('name');
+    const slugInput = document.getElementById('slug');
+    nameInput.addEventListener('input', function() {
+        slugInput.value = slugify(nameInput.value);
+    });
+</script>
+
+{% endblock %}

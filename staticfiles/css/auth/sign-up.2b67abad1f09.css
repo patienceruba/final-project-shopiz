@@ -1,0 +1,288 @@
+/* General reset */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+        line-height: 1.6;
+    }
+
+    /* Container for login/register */
+    .login-reg {
+        width: 100%;
+        max-width: 500px;
+    }
+
+    /* Register box styling */
+    .register {
+        background: #ffffff;
+        padding: 40px 35px;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .register h1 {
+        text-align: center;
+        margin-bottom: 25px;
+        color: #2d3748;
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    /* Messages */
+    .message {
+        margin-bottom: 20px;
+    }
+
+    .alert {
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        color: #fff;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+    }
+
+    .alert.success {
+        background-color: #38a169;
+    }
+
+    .alert.error {
+        background-color: #e53e3e;
+    }
+
+    .alert i {
+        margin-right: 10px;
+        font-size: 16px;
+    }
+
+    /* Form styling */
+    .form-row {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .input-group {
+        position: relative;
+        margin-bottom: 20px;
+        flex: 1;
+    }
+
+    .input-group i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #a0aec0;
+        font-size: 18px;
+    }
+
+    .register form input[type="text"],
+    .register form input[type="email"],
+    .register form input[type="password"] {
+        width: 100%;
+        padding: 15px 15px 15px 45px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        background-color: #f8fafc;
+    }
+
+    .register form input[type="text"]:focus,
+    .register form input[type="email"]:focus,
+    .register form input[type="password"]:focus {
+        outline: none;
+        border-color: #4299e1;
+        box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.2);
+        background-color: #fff;
+    }
+
+    /* File input styling */
+    .file-input-group {
+        margin-bottom: 20px;
+    }
+
+    .file-input-label {
+        display: block;
+        margin-bottom: 8px;
+        color: #4a5568;
+        font-weight: 500;
+    }
+
+    .custom-file-input {
+        position: relative;
+        display: inline-block;
+        width: 100%;
+    }
+
+    .custom-file-input input[type="file"] {
+        position: absolute;
+        left: 0;
+        top: 0;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+
+    .custom-file-input .file-display {
+        display: flex;
+        align-items: center;
+        padding: 12px 16px;
+        border: 1px dashed #cbd5e0;
+        border-radius: 10px;
+        background-color: #f8fafc;
+        color: #718096;
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+
+    .custom-file-input:hover .file-display {
+        border-color: #4299e1;
+        background-color: #edf2f7;
+    }
+
+    .custom-file-input i {
+        margin-right: 10px;
+        color: #4299e1;
+    }
+
+    /* Checkbox styling */
+    .checkbox-container {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 20px;
+        padding: 12px;
+        border-radius: 8px;
+        background-color: #f8fafc;
+    }
+
+    .checkbox-container input[type="checkbox"] {
+        margin-right: 12px;
+        margin-top: 4px;
+        width: 18px;
+        height: 18px;
+        accent-color: #4299e1;
+    }
+
+    .checkbox-container label {
+        font-size: 14px;
+        color: #4a5568;
+        line-height: 1.5;
+    }
+
+    .checkbox-container a {
+        color: #4299e1;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .checkbox-container a:hover {
+        text-decoration: underline;
+    }
+
+    /* Password strength indicator */
+    .password-strength {
+        height: 6px;
+        background: #e2e8f0;
+        border-radius: 3px;
+        margin-top: 8px;
+        overflow: hidden;
+        margin-bottom: 5px;
+    }
+
+    .strength-meter {
+        height: 100%;
+        width: 0;
+        border-radius: 3px;
+        transition: width 0.3s, background 0.3s;
+    }
+
+    .password-hints {
+        font-size: 14px;
+        color: #718096;
+        margin-bottom: 10px;
+    }
+
+    /* Submit button */
+    .register form input[type="submit"] {
+        width: 100%;
+        padding: 16px;
+        background: #4299e1;
+        border: none;
+        border-radius: 10px;
+        color: #fff;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s;
+        margin-top: 10px;
+    }
+
+    .register form input[type="submit"]:hover {
+        background: #3182ce;
+    }
+
+    /* Trust badges */
+    .trust-badges {
+        display: flex;
+        justify-content: center;
+        gap: 24px;
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .badge {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        color: #718096;
+    }
+
+    .badge i {
+        color: #48bb78;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 600px) {
+        .register {
+            padding: 25px 20px;
+        }
+        
+        .form-row {
+            flex-direction: column;
+            gap: 0;
+        }
+        
+        .trust-badges {
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+        }
+    }
+
+    /* Error styles */
+    .input-error {
+        border-color: #e53e3e !important;
+    }
+    
+    .error-message {
+        color: #e53e3e;
+        font-size: 14px;
+        margin-top: 5px;
+        display: none;
+    }

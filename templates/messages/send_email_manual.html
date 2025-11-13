@@ -1,0 +1,32 @@
+{% extends 'main.html' %}
+{% load static %}
+
+{% block content %}
+<div class="email-container">
+    <h2>Send Email</h2>
+
+    {% if message_sent %}
+        <p class="success-msg">✅ Email sent successfully!</p>
+    {% elif error_message %}
+        <p class="error-msg">⚠️ {{ error_message }}</p>
+    {% endif %}
+
+    <form method="POST" class="email-form">
+        {% csrf_token %}
+        
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" class="email-input" placeholder="Your Name">
+
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" class="email-input" placeholder="Your Email">
+
+        <label for="subject">Subject</label>
+        <input type="text" id="subject" name="subject" class="email-input" placeholder="Subject">
+
+        <label for="message">Message</label>
+        <textarea id="message" name="message" class="email-textarea" rows="5" placeholder="Write your message..."></textarea>
+
+        <button type="submit">Send Email</button>
+    </form>
+</div>
+{% endblock %}

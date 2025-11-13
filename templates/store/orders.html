@@ -1,0 +1,128 @@
+{% extends 'main.html' %}
+{% block content %}
+<div class="orders">
+
+    <h2>My Orders</h2>
+
+    {% if orders %}
+    <table class="orders-table">
+        <thead>
+        <tr>
+            <th>Order ID</th>
+            <th>Products</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for order in orders %}
+        <tr>
+            <td data-label="Order ID">#{{ order.id }}</td>
+            
+            <!-- Show first product + count of others -->
+            <td data-label="Products">
+                {% with items=order.orderitem_set.all %}
+                    {% if items %}
+                        {{ items.first.product.title }}
+                        {% if items.count > 1 %}
+                            + {{ items.count|add:"-1" }} more
+                        {% endif %}
+                    {% else %}
+                        No products
+                    {% endif %}
+                {% endwith %}
+            </td>
+
+            <td data-label="Total">{{ order.total_price|floatformat:2 }} RWF</td>
+
+            <td data-label="Status">
+                {% if order.status == 'pending' %}
+                    <span style="color: orange;">Pending</span>
+                {% elif order.status == 'completed' %}
+                    <span style="color: green;">Completed</span>
+                {% elif order.status == 'canceled' %}
+                    <span style="color: red;">Canceled</span>
+                {% else %}
+                    <span>Cancelled</span>
+                {% endif %}
+            </td>
+
+            <td data-label="Date">{{ order.created_at|date:"M d, Y H:i" }}</td>
+
+            <td data-label="Action">
+                {% if order.status == 'pending' %}
+                    <form action="{% url 'cancel-order' order.id %}" method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="remove-btn">Cancel</button>
+                    </form>
+                {% else %}
+                    <span style="color: #777;">—</span>
+                {% endif %}
+                <a href="{% url 'order-detail' order.id %}" class="view-btn">View</a>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+    <p class="empty-cart">You have no orders yet.</p>
+    {% endif %}
+</div>
+
+<style>
+h2 { text-align: center; margin: 30px 0; color: #333; font-size: 28px; }
+
+.orders-table {
+    width: 95%;
+    margin: 20px auto;
+    border-collapse: collapse;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #f9f9f9;
+}
+.orders-table th, .orders-table td { 
+    padding: 12px 15px; 
+    text-align: center; 
+    border-bottom: 1px solid #ddd; 
+}
+.orders-table th { 
+    background-color: #00512f; 
+    color: white; 
+    font-weight: bold; 
+}
+.orders-table tr:hover { background-color: #f1f1f1; }
+
+.remove-btn { 
+    padding: 5px 12px; 
+    background-color: #e74c3c; 
+    color: white; 
+    border-radius: 6px; 
+    cursor: pointer; 
+    margin-right: 5px;
+}
+.remove-btn:hover { background-color: #c0392b; }
+
+.view-btn { 
+    padding: 6px 14px; 
+    background-color: #28a745; 
+    color: white; 
+    border-radius: 6px; 
+    text-decoration: none; 
+}
+.view-btn:hover { background-color: #218838; }
+
+.empty-cart { text-align: center; color: #999; font-style: italic; margin: 40px 0; font-size: 18px; }
+
+@media (max-width: 768px) {
+    .orders-table, .orders-table thead, .orders-table tbody, .orders-table th, .orders-table td, .orders-table tr { display: block; width: 100%; }
+    .orders-table thead tr { display: none; }
+    .orders-table tr { margin-bottom: 20px; border-bottom: 2px solid #ddd; padding-bottom: 10px; }
+    .orders-table td { text-align: right; padding-left: 50%; position: relative; border-bottom: 1px solid #eee; }
+    .orders-table td::before { content: attr(data-label); position: absolute; left: 15px; width: 45%; text-align: left; font-weight: bold; color: #333; }
+}
+</style>
+{% endblock %}

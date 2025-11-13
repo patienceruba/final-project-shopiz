@@ -1,0 +1,57 @@
+{% extends 'main.html' %}
+{% load static %}
+
+{% block content %}
+<div class="about-container">
+    <section class="about-hero">
+        <h1>About Us</h1>
+        <p>Discover who we are, what we do, and why we’re passionate about delivering excellence.</p>
+    </section>
+
+    <section class="about-content">
+        <div class="about-text">
+            <h2>Our Story</h2>
+            <p>
+                Founded with a vision to bring innovation and simplicity to everyday business,
+                <strong>ShopiZ</strong> is more than just an e-commerce platform — it’s a
+                community of passionate creators and customers.
+            </p>
+            <p>
+                Shopiz is dedicated to providing the best online
+                shopping experience.
+                Our mission is to offer a
+                wide selection of high-quality products at
+                affordable prices, with fast and reliable shipping.
+            </p>
+        </div>
+
+        <div class="about-image">
+            <img src="{% static 'images/desola-lanre-ologun-IgUR1iX0mqM-unsplash.jpg' %}" alt="Our Team">
+        </div>
+    </section>
+
+    <section class="about-values">
+        <h2>Our Core Values</h2>
+        <div class="values-grid">
+            <div class="value-item">
+                <h3>Integrity</h3>
+                <p>At Shopiz, we value customer satisfaction above all else.
+                    We strive to provide excellent service,
+                    quality products, and a seamless shopping experience.</p>
+            </div>
+            <div class="value-item">
+                <h3>Innovation</h3>
+                <p>We constantly explore creative solutions to improve user experiences.</p>
+            </div>
+            <div class="value-item">
+                <h3>Teamwork</h3>
+                <p>We believe collaboration drives success — together, we achieve more.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="about-footer">
+        <!-- <p>📍 Kigali, Rwanda | 🌐 <a href="#">www.cmind.com</a> | ✉️ contact@cmind.com</p> -->
+    </section>
+</div>
+{% endblock %}

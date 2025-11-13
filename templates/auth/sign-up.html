@@ -1,0 +1,218 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register - shopWay</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'css/auth/sign-up.css' %}">
+  <style>
+    
+  </style>
+</head>
+<body>
+  <section class="login-reg">
+    <div class="register">
+      <h1>Create Your Account</h1>
+
+      <div class="message">
+        <!-- Messages will appear here -->
+      </div>
+
+      <form method="POST" enctype="multipart/form-data" id="register-form">
+        {% csrf_token %}
+        
+        <div class="form-row">
+          <div class="input-group">
+            <i class="fas fa-user"></i>
+            <input type="text" name="f-name" placeholder="First name" id="f-name" required />
+          </div>
+          
+          <div class="input-group">
+            <i class="fas fa-user"></i>
+            <input type="text" name="l-name" placeholder="Last name" id="l-name" required />
+          </div>
+        </div>
+        
+        <div class="input-group">
+          <i class="fas fa-user-circle"></i>
+          <input type="text" name="username" placeholder="Username" id="username" required />
+        </div>
+        
+        <div class="input-group">
+          <i class="fas fa-envelope"></i>
+          <input type="email" name="email" placeholder="Email" id="email" required />
+        </div>
+        
+        <div class="file-input-group">
+          <label class="file-input-label">Profile Picture (Optional)</label>
+          <div class="custom-file-input">
+            <input type="file" name="profile_picture" id="profile_picture" />
+            <div class="file-display">
+              <i class="fas fa-cloud-upload-alt"></i>
+              <span id="file-name">Choose a file...</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="input-group">
+          <!-- <i class="fas fa-lock"></i> -->
+          <input type="password" name="password" placeholder="Password" id="password" required />
+          <!-- <div class="password-strength">
+             <div class="strength-meter" id="strength-meter"></div> 
+          </div> -->
+          <div class="password-hints" id="password-hints">Must be at least 6 characters with a number and special character</div>
+          <div class="error-message" id="password-error"></div>
+        </div>
+        
+        <div class="input-group">
+          <i class="fas fa-lock"></i>
+          <input type="password" name="password1" placeholder="Re-enter password" id="password1" required />
+          <div class="error-message" id="password1-error"></div>
+        </div>
+        
+        <div class="checkbox-container">
+          <input type="checkbox" name="terms" id="terms" required />
+          <label for="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
+        </div>
+        
+        <input type="submit" name="register" value="Create Account" id="register" />
+      </form>
+      <div class="signin-link">
+          I have an account? click <a href="{% url 'login' %}">here</a>
+      </div>
+
+      <div class="trust-badges">
+        <div class="badge"><i class="fas fa-lock"></i> Secure registration</div>
+        <div class="badge"><i class="fas fa-shield-alt"></i> Privacy protected</div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const form = document.getElementById('register-form');
+      const password = document.getElementById('password');
+      const password1 = document.getElementById('password1');
+      const strengthMeter = document.getElementById('strength-meter');
+      const passwordHints = document.getElementById('password-hints');
+      const passwordError = document.getElementById('password-error');
+      const password1Error = document.getElementById('password1-error');
+      const fileInput = document.getElementById('profile_picture');
+      const fileName = document.getElementById('file-name');
+      
+      // File input display
+      fileInput.addEventListener('change', function() {
+        if (this.files.length > 0) {
+          fileName.textContent = this.files[0].name;
+        } else {
+          fileName.textContent = 'Choose a file...';
+        }
+      });
+      
+      // Password strength meter
+      password.addEventListener('input', function() {
+        const val = password.value;
+        const result = zxcvbn(val);
+        
+        // Update the strength meter
+        let strength = 0;
+        let message = 'Very weak';
+        let color = '#e53e3e';
+        
+        if (val.length > 0) {
+          strength = (result.score + 1) * 20; // Convert to percentage
+          
+          switch(result.score) {
+            case 0:
+              message = 'Very weak';
+              color = '#e53e3e';
+              break;
+            case 1:
+              message = 'Weak';
+              color = '#dd6b20';
+              break;
+            case 2:
+              message = 'Fair';
+              color = '#d69e2e';
+              break;
+            case 3:
+              message = 'Good';
+              color = '#38a169';
+              break;
+            case 4:
+              message = 'Strong';
+              color = '#25855a';
+              break;
+          }
+        }
+        
+        strengthMeter.style.width = strength + '%';
+        strengthMeter.style.background = color;
+        
+        if (val.length > 0) {
+          passwordHints.textContent = message + ' • ' + result.feedback.suggestions.join(' • ') || 'Consider adding more special characters';
+          passwordHints.style.color = color;
+        } else {
+          passwordHints.textContent = 'Must be at least 6 characters with a number and special character';
+          passwordHints.style.color = '#718096';
+        }
+      });
+      
+      // Confirm password validation
+      password1.addEventListener('input', function() {
+        if (password1.value !== password.value) {
+          password1Error.textContent = 'Passwords do not match';
+          password1Error.style.display = 'block';
+          password1.classList.add('input-error');
+        } else {
+          password1Error.style.display = 'none';
+          password1.classList.remove('input-error');
+        }
+      });
+
+      form.addEventListener('submit', function (event) {
+        let isValid = true;
+        const pw = password.value;
+        const pw1 = password1.value;
+        const pattern = /^(?=.*[0-9])(?=.*[!@#$%^&*])[A-Za-z0-9!@#$%^&*]{6,}$/;
+
+        // Reset errors
+        passwordError.style.display = 'none';
+        password.classList.remove('input-error');
+        password1Error.style.display = 'none';
+        password1.classList.remove('input-error');
+
+        if (!pw) {
+          passwordError.textContent = 'Please enter a password';
+          passwordError.style.display = 'block';
+          password.classList.add('input-error');
+          isValid = false;
+        } else if (!pattern.test(pw)) {
+          passwordError.textContent = 'Password must be at least 6 characters long, including at least one number and one special character.';
+          passwordError.style.display = 'block';
+          password.classList.add('input-error');
+          isValid = false;
+        }
+
+        if (!pw1) {
+          password1Error.textContent = 'Please confirm your password';
+          password1Error.style.display = 'block';
+          password1.classList.add('input-error');
+          isValid = false;
+        } else if (pw !== pw1) {
+          password1Error.textContent = 'Passwords do not match';
+          password1Error.style.display = 'block';
+          password1.classList.add('input-error');
+          isValid = false;
+        }
+
+        if (!isValid) {
+          event.preventDefault();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

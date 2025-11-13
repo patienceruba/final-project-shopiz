@@ -1,0 +1,139 @@
+{% extends 'main.html' %}
+{% block content %}
+{% load humanize %}
+
+<div class="cart">
+    <h2>My Cart</h2>
+
+    {% if cart_items %}
+    <table class="cart-table">
+        <thead>
+        <tr>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for item in cart_items %}
+        <tr>
+            <td data-label="Product">{{ item.product.title }}</td>
+            <td data-label="Price">{{ item.product.price|floatformat:2|intcomma }} RWF</td>
+            <td data-label="Quantity">{{ item.quantity }}</td>
+            <td data-label="Total">{{ item.total|floatformat:2|intcomma }} RWF</td>
+
+            <!-- Dynamic status -->
+            <td data-label="Status">
+                {% with status="In Cart" %}
+                    {% for order_id, transaction in transaction_map.items %}
+                        {% for order_item in transaction.order.orderitem_set.all %}
+                            {% if order_item.product.id == item.product.id %}
+                                {% if transaction.status == "pending" %}
+                                    {% with status="Pending" %}{% endwith %}
+                                {% elif transaction.status == "successful" %}
+                                    {% with status="Completed" %}{% endwith %}
+                                {% elif transaction.status == "failed" %}
+                                    {% with status="In Cart" %}{% endwith %}
+                                {% endif %}
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                    {% if status == "Pending" %}
+                        <span style="color: orange;">{{ status }}</span>
+                    {% elif status == "Completed" %}
+                        <span style="color: green;">{{ status }}</span>
+                    {% else %}
+                        <span style="color: blue;">{{ status }}</span>
+                    {% endif %}
+                {% endwith %}
+            </td>
+            <td data-label="Action">
+                <form action="{% url 'del-cart' item.id %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="remove-btn">Remove</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+
+        <tr>
+            <td colspan="3"><strong>Total Price</strong></td>
+            <td colspan="3"><strong>${{ total_price|floatformat:2|intcomma }}</strong></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="checkout-container">
+        <a href="{% url 'checkout' %}" class="checkout-btn">Proceed to Checkout</a>
+
+    </div>
+
+    {% else %}
+    <p class="empty-cart">Your cart is empty.</p>
+    {% endif %}
+</div>
+
+<style>
+    .cart{
+        height: 500px;
+    }
+    h2 { text-align: center;
+        margin: 30px 0; color: #333; font-size: 28px; }
+
+    .cart-table {
+        width: 90%;
+        margin: 20px auto;
+        border-collapse: collapse;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        border-radius: 10px;
+        overflow: hidden;
+        background: #f9f9f9;
+    }
+    .cart-table th, .cart-table td { 
+        padding: 15px 20px; 
+        text-align: center; 
+        border-bottom: 1px solid #ddd; 
+    }
+    .cart-table th { 
+        background-color: #00512f; 
+        color: white; 
+        font-weight: bold; 
+    }
+
+    .cart-table tr:hover { 
+        background-color: #f1f1f1; 
+    }
+    .cart-table tr:last-child td { 
+        border-bottom: none; 
+    }
+
+    .remove-btn { 
+        padding: 5px 12px; 
+        background-color: #e74c3c; 
+        color: white; 
+        border-radius: 6px; 
+        text-decoration: none; 
+        cursor: pointer; 
+    }
+    .remove-btn:hover { background-color: #c0392b; }
+
+    .checkout-container { width: 90%; margin: 20px auto; text-align: right; }
+    .checkout-btn { display: inline-block; text-decoration: none; padding: 12px 20px; background-color: #28a745; color: white; font-weight: bold; border-radius: 8px; transition: background 0.3s ease; }
+    .checkout-btn:hover { background-color: #218838; }
+
+    .empty-cart { text-align: center; color: #999; font-style: italic; margin: 40px 0; font-size: 18px; }
+
+    @media (max-width: 768px) {
+        .cart-table, .cart-table thead, .cart-table tbody, .cart-table th, .cart-table td, .cart-table tr { display: block; width: 100%; }
+        .cart-table thead tr { display: none; }
+        .cart-table tr { margin-bottom: 20px; border-bottom: 2px solid #ddd; padding-bottom: 10px; }
+        .cart-table td { text-align: right; padding-left: 50%; position: relative; border-bottom: 1px solid #eee; }
+        .cart-table td::before { content: attr(data-label); position: absolute; left: 15px; width: 45%; text-align: left; font-weight: bold; color: #333; }
+        .remove-btn { padding: 4px 10px; font-size: 14px; }
+        .checkout-container { text-align: center; margin-top: 20px; }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'main.html' %}
+{% block content %}
+<div class="delete-cart-container">
+    <h2>Confirm Delete</h2>
+    <p>Are you sure you want to remove <strong>{{ cart_item.product.title }}</strong> from your cart?</p>
+    
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="confirm-btn">Yes, Delete</button>
+        <a href="{% url 'my-cart' %}" class="cancel-btn">Cancel</a>
+    </form>
+</div>
+
+<style>
+.delete-cart-container {
+    max-width: 500px;
+    margin: 80px auto;
+    text-align: center;
+    background: #f9f9f9;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.delete-cart-container h2 {
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.delete-cart-container p {
+    font-size: 16px;
+    margin-bottom: 30px;
+}
+
+.confirm-btn {
+    padding: 10px 20px;
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    margin-right: 10px;
+    cursor: pointer;
+}
+
+.confirm-btn:hover {
+    background-color: #c0392b;
+}
+
+.cancel-btn {
+    padding: 10px 20px;
+    background-color: #95a5a6;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+}
+
+.cancel-btn:hover {
+    background-color: #7f8c8d;
+}
+</style>
+{% endblock %}

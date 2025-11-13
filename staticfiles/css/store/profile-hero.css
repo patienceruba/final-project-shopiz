@@ -1,0 +1,129 @@
+/* === Profile Section === */
+.user-panel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end; /* Keep it right on large screens */
+  align-items: flex-start;
+  gap: 10px;
+  margin: 20px;
+}
+
+.user-panel-ads {
+  flex: 1;
+  width: auto;
+  height: 400px;
+  margin: 20px;
+  border-radius: 8px;
+  background: linear-gradient(
+      135deg,
+      rgba(111, 83, 230, 0.45),
+      rgba(83, 230, 218, 0.35)
+    ),
+    url('https://images.unsplash.com/photo-1506765515384-028b60a970df?auto=format&fit=crop&w=800&q=80');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+
+
+/* Profile Card */
+.profile-hero {
+  width: 30%;
+  max-width: 450px;
+  background: linear-gradient(135deg, rgba(111, 83, 230, 0.08), rgba(83, 230, 218, 0.08));
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  padding: 30px 20px;
+  text-align: center;
+  margin: 30px 0;
+}
+
+.profile-hero h2 {
+  font-size: 18px;
+  color: #333;
+  margin-bottom: 20px;
+
+}
+
+/* Profile Info */
+.profile-info-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-info-hero img {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #007BFF;
+  margin-bottom: 15px;
+}
+
+.default-icon {
+  font-size: 100px;
+  color: #ccc;
+  margin-bottom: 15px;
+}
+
+.profile-info-hero p {
+  font-size: 15px;
+  color: #555;
+  margin: 5px 0;
+}
+
+.profile-info-hero strong {
+  color: #333;
+}
+
+.btn-edit {
+  display: inline-block;
+  background-color: #007BFF;
+  color: #fff;
+  padding: 10px 15px;
+  border-radius: 8px;
+  text-decoration: none;
+  margin-top: 15px;
+  font-weight: bold;
+  transition: background 0.3s ease, transform 0.2s ease;
+  cursor: pointer;
+}
+
+.btn-edit:hover {
+  background-color: #0056b3;
+  transform: scale(1.03);
+}
+
+/* === Responsive Profile Section === */
+@media (max-width: 768px) {
+  .user-panel {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .profile-hero {
+    width: 90%;
+  }
+
+  .profile-info-hero img {
+    width: 80px;
+    height: 80px;
+  }
+
+  .profile-hero h2 {
+    font-size: 20px;
+  }
+
+  .profile-info-hero p {
+    font-size: 14px;
+  }
+
+  .btn-edit {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+}

@@ -1,0 +1,109 @@
+{% extends 'main.html' %}
+{% load static %}
+{% block content %}
+
+<div class="category-container">
+     <div class="container" >
+        <!-- Hero Section -->
+        <div class="hero">
+            <h2>Buy your {{ category.name }} desire on one of trusted platform</h2>
+            <p>Find the best products at affordable prices</p>
+        </div>
+    </div>
+
+    <div class="product-grid">
+        {% for product in products %}
+        <div class="product-card">
+            {% if product.images.all %}
+                <img src="{{ product.images.all.0.image.url }}" alt="{{ product.title }}" class="product-image">
+            {% else %}
+                <img src="{% static 'images/no-image.png' %}" alt="No image available" class="product-image">
+            {% endif %}
+            
+            <h4>{{ product.title }}</h4>
+            <p class="price">Price: {{ product.price }} RWF</p>
+            <p class="qty">Quantity: {{ product.quantity }}</p>
+            <a href="{% url 'cart-basket' product.id %}" class="cart-btn">Add to Cart</a>
+        </div>
+        {% empty %}
+    
+        <p class="empty-cat">No products found in this category.</p>
+
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+.category-container {
+    width: 95%;
+    margin: 30px auto;
+    text-align: center;
+}
+
+.category-container h2 {
+    font-size: 26px;
+    margin-bottom: 25px;
+    color: #333;
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.product-card {
+    background: #f9f9f9;
+    padding: 18px 15px;
+    border-radius: 10px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease;
+}
+.product-card:hover { transform: translateY(-5px); }
+
+.product-card img.product-image {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.product-card h4 {
+    font-size: 18px;
+    margin-bottom: 8px;
+    color: #222;
+}
+
+.product-card .price {
+    font-weight: bold;
+    color: #555;
+    margin-bottom: 5px;
+}
+
+.product-card .qty {
+    font-size: 14px;
+    color: #777;
+    margin-bottom: 10px;
+}
+
+.cart-btn {
+    text-decoration: none;
+    padding: 10px 16px;
+    background-color: #007BFF;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    border-radius: 8px;
+    transition: background 0.3s ease;
+}
+.cart-btn:hover { background-color: #0056b3; }
+
+.empty-cat { text-align: center; color: #999; font-style: italic; margin: 40px 0; font-size: 18px; }
+
+@media (max-width: 768px) {
+    .product-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+}
+</style>
+
+{% endblock %}

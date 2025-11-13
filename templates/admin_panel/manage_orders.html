@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Manage Orders{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6">
+    <link rel="stylesheet" href="{% static 'css/admin_panel/manage_orders.css' %}">
+
+    <h1 class="text-2xl font-semibold mb-4">Manage Orders</h1>
+
+    {% if orders %}
+    <table class="w-full border border-gray-300 shadow-sm">
+        <thead class="bg-gray-100">
+            <tr>
+                <th class="border px-4 py-2">Order ID</th>
+                <th class="border px-4 py-2">Customer</th>
+                <th class="border px-4 py-2">Transaction ID</th>
+                <th class="border px-4 py-2">Phone</th>
+                <th class="border px-4 py-2">Status</th>
+                <th class="border px-4 py-2">Total</th>
+                <th class="border px-4 py-2">Items</th>
+                <th class="border px-4 py-2">Date</th>
+                <!-- <th class="border px-4 py-2">Actions</th> -->
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr class="text-center align-top">
+                <td class="border px-4 py-2">#{{ order.id }}</td>
+                <td class="border px-4 py-2">{{ order.user.username }}</td>
+                <td class="border px-4 py-2">{{ order.transaction_id|default:"-" }}</td>
+                <td class="border px-4 py-2">{{ order.transaction_phone|default:"-" }}</td>
+                <td class="border px-4 py-2 capitalize">{{ order.status }}</td>
+                <td class="border px-4 py-2">RWF {{ order.total|default:"0.00" }}</td>
+                <td class="border px-4 py-2 text-left">
+                    <ul class="list-disc pl-5">
+                        {% for item in order.items %}
+                            <li>{{ item.name }} (x{{ item.quantity }}) -|| RWF {{ item.subtotal }}</li>
+                        {% endfor %}
+                    </ul>
+                </td>
+                <td class="border px-4 py-2">{{ order.created_at|date:"M d, Y H:i" }}</td>
+                <!-- <td class="border px-4 py-2">
+                    <a href="#" class="text-blue-600 hover:underline">View</a>
+                </td> -->
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="text-gray-600">No orders found.</p>
+    {% endif %}
+</div>
+{% endblock %}

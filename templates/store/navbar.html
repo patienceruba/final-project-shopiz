@@ -1,0 +1,391 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>shopiZ</title>
+
+<!-- Fonts & Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+
+<!-- Main CSS -->
+<link rel="stylesheet" href="{% static 'css/bot/bot.css' %}">
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-left">
+    <div class="menu-toggle" id="menu-toggle">&#9776;</div>
+    <div class="brand">
+      <i class="fas fa-shopping-bag"></i>
+      <a href="{% url 'home' %}" class="logo-link"><h1 class="logo">shop<span>iZ</span></h1></a>
+    </div>
+  </div>
+    {% if request.resolver_match.url_name in 'home category_room search' %}
+      <div class="header-center">
+        <form action="{% url 'search' %}" method="GET" class="search-form">
+          <input type="text" name="q" placeholder="Search products...">
+          <button type="submit"><i class="fas fa-search"></i></button>
+        </form>
+      </div>
+    {% endif %}
+
+  <div class="header-right">
+    {% if request.user.is_authenticated %}
+      {% if cart_count > 0 %}
+        <a href="{% url 'cart' %}" class="cart-wrapper">
+          <i class="fas fa-shopping-cart"></i>
+          <span class="cart-count">{{ cart_count }}</span>
+        </a>
+      {% else %}
+        <a href="{% url 'cart' %}" class="cart-wrapper">
+          <i class="fas fa-shopping-cart"></i>
+        </a>
+      {% endif %}
+      {% if order_count > 0 %}
+        <a href="{% url 'order-list' %}" class="cart-wrapper">
+          <i class="fas fa-receipt"></i>
+          <span class="cart-count">{{ order_count }}</span>
+        </a>
+      {% else %}
+        <a href="{% url 'order-list' %}" class="cart-wrapper">
+          <i class="fas fa-receipt"></i>
+          
+        </a>
+      {% endif %}
+      <div class="dropdown">
+          <div class="profile" id="profile-toggle">
+              {% if user.userprofile.profile_picture %}
+                  <img src="{{ user.userprofile.profile_picture.url }}"
+                      alt="{{ user.username }}'s profile picture" width="30" height="30">
+              {% else %}
+                  <span class="material-symbols-outlined" id="account-icon">account_circle</span>
+              {% endif %}
+          </div>
+          <div class="dropdown-menu">
+              <a href="{% url 'profile' %}">Profile</a>
+              <a href="{% url 'logout' %}">Logout</a>
+          </div>
+      </div>
+
+    {% else %}
+      <a href="{% url 'login' %}" id="login">Login</a>
+    {% endif %}
+  </div>
+  
+</div>
+
+<!-- Navbar -->
+<div class="nav">
+  <nav>
+    
+    <ul id="nav-menu">
+      <li><a href="{% url 'home' %}">Home</a></li>
+      <li><a href="{% url 'about-us' %}">About us</a></li>
+      <!-- <li><a href="">Business partnership</a></li> -->
+      <li><a href="{% url 'send_email_manual' %}">Contact us</a></li>
+      {% if request.user.is_authenticated and request.user.role == 'admin' %}
+      <li><a href="{% url 'admin-panel' %}">Admin Dashboard</a></li>
+      {% endif %}
+      <li class="nav-dropdown">
+        <a href="#">Categories ▾</a>
+        <ul class="nav-dropdown-menu">
+          {% if categories %}
+            {% for categ in categories %}
+              <li style="list-style: none;"><a href="{% url 'category_room' categ.id %}">{{ categ.name }}</a></li>
+            {% endfor %}
+          {% else %}
+            <li><a href="#">No categories</a></li>
+          {% endif %}
+        </ul>
+      </li>
+    </ul>
+  </nav>
+</div>
+
+<!-- Floating Chatbot Button -->
+<div id="chatbot-btn"><span class="material-symbols-outlined">chat</span></div>
+
+<!-- Chatbot Wrapper -->
+<div id="chat-wrapper" data-username="{{ request.user.username }}">
+  <div class="chat-header">
+    <div class="avatar"><span class="material-symbols-outlined">smart_toy</span></div>
+    <div class="partner-details">
+      <h3>AI Assistant</h3>
+      <div class="status">
+        <span class="status-dot"></span> 
+        <span class="status-text">Connecting...</span>
+      </div>
+    </div>
+  </div>
+  <div class="chat-box" id="chat-box">
+    <div class="message received">
+      <div class="message-content">
+        <p>Hello! I'm your AI assistant. How can I help you today?</p>
+        <div class="message-meta"><span class="time" id="current-time"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="chat-input">
+    <form id="chat-form" class="input-form">
+      <input type="text" id="chat-input" placeholder="Type a message..." autocomplete="off" required>
+      <button type="submit" id="send-btn">
+        <span class="material-symbols-outlined">send</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // ---------- Dropdown and Navigation Code ----------
+    // Profile Dropdown
+   // Profile Dropdown
+  const dropdown = document.querySelector('.dropdown');
+  const profileToggle = document.getElementById('profile-toggle');
+  const accountIcon = document.getElementById('account-icon');
+
+  if (profileToggle) {
+      profileToggle.addEventListener('click', e => {
+          e.stopPropagation();
+          dropdown.classList.toggle('active');
+      });
+  }
+  if (accountIcon) {
+      accountIcon.addEventListener('click', e => {
+          e.stopPropagation();
+          dropdown.classList.toggle('active');
+      });
+  }
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', e => {
+      if (!e.target.closest('.dropdown') && dropdown) {
+          dropdown.classList.remove('active');
+      }
+  });
+
+
+    // Category Dropdown
+    document.querySelectorAll('.nav-dropdown').forEach(drop => {
+        const toggle = drop.querySelector('a');
+        const menu = drop.querySelector('.nav-dropdown-menu');
+        if (toggle && menu) {
+            toggle.addEventListener('click', e => {
+                e.preventDefault(); 
+                e.stopPropagation();
+                document.querySelectorAll('.nav-dropdown-menu').forEach(m => { 
+                    if(m !== menu) m.classList.remove('active'); 
+                });
+                menu.classList.toggle('active');
+            });
+        }
+    });
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', e => {
+        if(!e.target.closest('.dropdown') && dropdown) {
+            dropdown.classList.remove('active');
+        }
+        if(!e.target.closest('.nav-dropdown')) {
+            document.querySelectorAll('.nav-dropdown-menu').forEach(m => m.classList.remove('active'));
+        }
+    });
+    // Auto-close chatbot if clicking outside
+    document.addEventListener('click', function(e) {
+        const chatWrapper = document.getElementById('chat-wrapper');
+        const chatbotBtn = document.getElementById('chatbot-btn');
+
+        if (chatWrapper && chatbotBtn) {
+            if (!chatWrapper.contains(e.target) && !chatbotBtn.contains(e.target)) {
+                chatWrapper.classList.remove('active');
+            }
+        }
+    });
+
+
+    // ---------- Floating Chatbot Code ----------
+    const conversationId = "12345";
+    const username = document.getElementById('chat-wrapper').dataset.username || "guest";
+    const chatbotBtn = document.getElementById('chatbot-btn');
+    const chatWrapper = document.getElementById('chat-wrapper');
+    const chatForm = document.getElementById('chat-form');
+    const chatBox = document.getElementById('chat-box');
+    const messageInput = document.getElementById('chat-input');
+    const sendButton = document.getElementById('send-btn');
+    const statusDot = document.querySelector('.status-dot');
+    const statusText = document.querySelector('.status-text');
+
+    // Toggle chat
+    if (chatbotBtn && chatWrapper) {
+        chatbotBtn.addEventListener('click', () => {
+            chatWrapper.classList.toggle('active');
+            // Focus input when chat opens
+            if (chatWrapper.classList.contains('active') && messageInput) {
+                setTimeout(() => messageInput.focus(), 100);
+            }
+        });
+    }
+
+    // Time update
+    function updateCurrentTime() { 
+        const timeElement = document.getElementById('current-time');
+        if (timeElement) {
+            timeElement.textContent = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+        }
+    }
+    updateCurrentTime(); 
+    setInterval(updateCurrentTime, 60000);
+
+    function scrollChat() { 
+        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight; 
+    }
+
+    function addMessage(content, isUser = false) {
+        if (!chatBox) return;
+        
+        const msg = document.createElement('div');
+        msg.classList.add('message', isUser ? 'sent' : 'received');
+        const time = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        
+        msg.innerHTML = `
+            <div class="message-content">
+                <p>${content}</p>
+                <div class="message-meta">
+                    <span class="time">${time}</span>
+                    ${isUser ? '<span class="material-symbols-outlined" style="font-size:14px;">done_all</span>' : ''}
+                </div>
+            </div>
+        `;
+        chatBox.appendChild(msg); 
+        scrollChat();
+    }
+
+    // WebSocket connection
+    const protocol = window.location.protocol === "https:" ? "wss" : "ws";
+    const wsUrl = `${protocol}://${window.location.host}/ws/chat/${conversationId}/`;
+    let chatSocket = null;
+
+    function connectWebSocket() {
+        try {
+            console.log("Connecting to WebSocket:", wsUrl);
+            chatSocket = new WebSocket(wsUrl);
+
+            chatSocket.onopen = function() {
+                console.log("WebSocket connected successfully");
+                if (statusDot) statusDot.style.backgroundColor = '#10b981';
+                if (statusText) statusText.textContent = 'Online';
+            };
+
+            chatSocket.onmessage = function(e) {
+                try {
+                    const data = JSON.parse(e.data);
+                    addMessage(data.message, false);
+                } catch (error) {
+                    console.error("Error parsing message:", error);
+                    addMessage(e.data, false);
+                }
+            };
+
+            chatSocket.onerror = function(error) {
+                console.error("WebSocket error:", error);
+                if (statusDot) statusDot.style.backgroundColor = '#ef4444';
+                if (statusText) statusText.textContent = 'Error';
+            };
+
+            chatSocket.onclose = function() {
+                console.log("WebSocket disconnected");
+                if (statusDot) statusDot.style.backgroundColor = '#ef4444';
+                if (statusText) statusText.textContent = 'Offline';
+            };
+
+        } catch (error) {
+            console.error("Error creating WebSocket:", error);
+            if (statusDot) statusDot.style.backgroundColor = '#ef4444';
+            if (statusText) statusText.textContent = 'Error';
+        }
+    }
+
+    // Send message
+    if (chatForm && messageInput && sendButton) {
+        chatForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            sendButton.disabled = true;
+
+            try {
+                if (chatSocket && chatSocket.readyState === WebSocket.OPEN) {
+                    chatSocket.send(JSON.stringify({ 
+                        message: message,
+                        sender: username 
+                    }));
+                    addMessage(message, true);
+                } else {
+                    // Fallback if WebSocket is not available
+                    addMessage(message, true);
+                    setTimeout(() => {
+                        addMessage("I received your message: " + message, false);
+                    }, 1000);
+                }
+                
+                messageInput.value = '';
+                
+            } catch (error) {
+                console.error("Error sending message:", error);
+            } finally {
+                sendButton.disabled = false;
+            }
+        });
+
+        // Enter key to send message
+        messageInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                // Remove chatForm.dispatchEvent to prevent submission
+                // Optionally, insert a newline instead
+                const start = messageInput.selectionStart;
+                const end = messageInput.selectionEnd;
+                messageInput.value = messageInput.value.substring(0, start) + "\n" + messageInput.value.substring(end);
+                messageInput.selectionStart = messageInput.selectionEnd = start + 1;
+            }
+        });
+;
+    }
+
+    // Initialize WebSocket
+    connectWebSocket();
+
+    // Auto-reconnect
+    setInterval(() => {
+        if (chatSocket && (chatSocket.readyState === WebSocket.CLOSED || chatSocket.readyState === WebSocket.CLOSING)) {
+            console.log("Attempting to reconnect WebSocket...");
+            connectWebSocket();
+        }
+    }, 10000);
+});
+
+</script>
+<script>
+window.addEventListener('scroll', function() {
+    const header = document.querySelector('.header');
+    const nav = document.querySelector('.nav');
+
+    if (window.scrollY > 100) {
+        header.style.transform = 'translateY(-100px)';  // slide header up
+        nav.style.top = '0'; // navbar sticks to top
+    } else {
+        header.style.transform = 'translateY(0)';
+        nav.style.top = '100px'; // back to under header
+    }
+});
+</script>
+
+</body>
+</html>

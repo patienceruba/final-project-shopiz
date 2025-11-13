@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <h2>Welcome, Admin!</h2>
+        <p>Here you can manage products, orders, users, and monitor key metrics.</p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="dashboard-cards">
+        <div class="card">
+            <div class="card-icon"><i class="fas fa-box"></i></div>
+            <div class="card-content">
+                <h3>{{ products_count }}</h3>
+                <p>Products</p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-icon"><i class="fas fa-shopping-cart"></i></div>
+            <div class="card-content">
+                <h3>{{ orders_count }}</h3>
+                <p>Orders</p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-icon"><i class="fas fa-users"></i></div>
+            <div class="card-content">
+                <h3>{{ users_count }}</h3>
+                <p>Users</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="dashboard-links">
+        <a href="{% url 'products-management' %}" class="quick-link"><i class="fas fa-box"></i> Manage Products</a>
+        <a href="{% url 'orders' %}" class="quick-link"><i class="fas fa-shopping-cart"></i> View Orders</a>
+        <a href="#" class="quick-link"><i class="fas fa-users"></i> Manage Users</a>
+        <a href="{% url 'sales-customer-report' %}" class="quick-link"><i class="fas fa-chart-bar"></i> Reports</a>
+    </div>
+
+    <!-- Sales Chart -->
+    <div class="chart-section">
+        <h3>Sales Overview</h3>
+        <canvas id="salesChart"></canvas>
+    </div>
+
+    <!-- Recent Orders Table -->
+    <div class="recent-activity">
+        <h3>Recent Orders</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in recent_orders %}
+                <tr>
+                    <td>#{{ order.id }}</td>
+                    <td>{{ order.user.username }}</td>
+                    <td class="status {{ order.status }}">{{ order.status|capfirst }}</td>
+                    <td>${{ order.total }}</td>
+                    <td>{{ order.created_at|date:"M d, Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">No recent orders found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const ctx = document.getElementById('salesChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: {{ months|safe }},
+                datasets: [{
+                    label: 'Monthly Sales ($)',
+                    data: {{ sales_data|safe }},
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: true,
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { color: "#333" } },
+                    x: { ticks: { color: "#333" } }
+                }
+            }
+        });
+    }
+});
+</script>
+
+<!-- Inline CSS -->
+<style>
+/* Base Layout */
+.dashboard-wrapper {
+    background-color: #f7f9fc;
+    min-height: 100vh;
+    padding: 40px 60px;
+    font-family: "Poppins", sans-serif;
+    color: #333;
+}
+
+/* Header */
+.dashboard-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+.dashboard-header h2 {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    color: #111;
+}
+.dashboard-header p {
+    color: #555;
+}
+
+/* Cards Section */
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 25px;
+    margin-bottom: 40px;
+}
+.card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+}
+.card-icon {
+    font-size: 2rem;
+    width: 50px;
+    text-align: center;
+}
+.card:nth-child(1) .card-icon { color: #3b82f6; }
+.card:nth-child(2) .card-icon { color: #f59e0b; }
+.card:nth-child(3) .card-icon { color: #10b981; }
+.card-content h3 {
+    font-size: 1.6rem;
+    color: #10b981;
+}
+.card-content p {
+    color: #777;
+}
+
+/* Quick Links */
+.dashboard-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 50px;
+}
+.quick-link {
+    background: #363a38;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.2s, transform 0.2s;
+}
+.quick-link:hover {
+    background: #414442;
+    transform: translateY(-2px);
+}
+
+/* Chart Section */
+.chart-section {
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    margin-bottom: 40px;
+}
+.chart-section h3 {
+    margin-bottom: 15px;
+    font-size: 1.2rem;
+}
+
+/* Recent Activity */
+.recent-activity {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    padding: 20px;
+}
+.recent-activity h3 {
+    margin-bottom: 15px;
+    font-size: 1.2rem;
+}
+.recent-activity table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.recent-activity th, .recent-activity td {
+    text-align: left;
+    padding: 12px 10px;
+    border-bottom: 1px solid #eee;
+}
+.recent-activity tr:hover {
+    background: #f9fafb;
+}
+.status.completed { color: #16a34a; font-weight: 600; }
+.status.pending { color: #f59e0b; font-weight: 600; }
+.status.cancelled { color: #dc2626; font-weight: 600; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .dashboard-wrapper {
+        padding: 20px;
+    }
+    .dashboard-links {
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}

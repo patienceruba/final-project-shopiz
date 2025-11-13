@@ -1,0 +1,87 @@
+{% extends 'main.html' %}
+{% load static %}
+{% load math_filters %}
+{% block content %}
+{% load humanize %}
+
+
+<div class="user-panel">
+    <div class="user-panel-ads">
+        <h1></h1>
+    </div>
+    <div class="profile-hero">
+<!--        <h2>{{ user.username }}'s Profile</h2>-->
+
+        <div class="profile-info-hero">
+            {% if user.userprofile.profile_picture %}
+                <img src="{{ user.userprofile.profile_picture.url }}" alt="{{ user.username }}">
+            {% else %}
+                <i class="fa fa-user-circle default-icon"></i>
+            {% endif %}
+
+            <p><strong>Email:</strong> {{ user.email }}</p>
+            <p><strong>Phone:</strong> {{ profile.phone }}</p>
+
+            <a href="{% url 'profile' %}" class="btn-edit">Profile</a>
+        </div>
+    </div>
+</div>
+<div class="container">
+    <!-- Hero Section -->
+    <div class="hero">
+        <h2>Welcome to Our Store</h2>
+        <p>Find the best products at affordable prices</p>
+    </div>
+</div>
+
+<!-- Featured Products Section -->
+<section class="products">
+    <h3>Featured Products</h3>
+    <div class="product-grid">
+        {% for product in products %}
+        <div class="product-card">
+            {% with product.images.all|first as first_image %}
+                {% if first_image %}
+                    <img src="{{ first_image.image.url }}" alt="{{ product.title }}" class="product-image">
+                {% endif %}
+            {% endwith %}
+            <h4>{{ product.title }}</h4>
+            <p class="price">{{ product.price|floatformat:2|intcomma }} RWF</p>
+            <p class="qty">{{ product.quantity }} in stock</p>
+            <a href="{% url 'cart-basket' product.id %}" class="cart-btn">Add to Cart</a>
+        </div>
+        {% empty %}
+        <p class="empty">No products available at the moment.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Advertisement Section -->
+<section class="ads">
+    <h2>Buy your desired product on one of the trusted platforms</h2>
+    <p>Find the best products at affordable prices</p>
+</section>
+
+<!-- Categories Section -->
+<section class="categories">
+    <h3>Shop by Category</h3>
+    <div class="category-grid">
+        {% for category in categories %}
+        <div class="category-card">
+            <a href="{% url 'category_room' category.id  %}">
+                {% if category.image %}
+                    <img src="{{ category.image.url }}" alt="{{ category.name }}">
+                {% else %}
+                    <img src="{% static 'images/default-category.jpg' %}" alt="{{ category.name }}">
+                {% endif %}
+                <div class="category-name">{{ category.name }}</div>
+            </a>
+        </div>
+        {% empty %}
+        <p class="empty">No categories available.</p>
+        {% endfor %}
+    </div>
+</section>
+
+
+{% endblock %}

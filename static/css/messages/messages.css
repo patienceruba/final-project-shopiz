@@ -1,0 +1,73 @@
+/* ====== Scoped Email Form Styling ====== */
+
+.email-container {
+  max-width: 480px;
+  background: #ffffff;
+  padding: 30px 40px;
+  border-radius: 12px;
+  margin: 40px auto;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+  font-family: "Poppins", sans-serif;
+}
+
+.email-container h2 {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #333;
+}
+
+.email-container label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 500;
+  color: #444;
+}
+
+/* 👇 Scoped only inside .email-container */
+.email-container .email-input,
+.email-container .email-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 18px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s ease-in-out;
+}
+
+.email-container .email-input:focus,
+.email-container .email-textarea:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 4px rgba(0, 123, 255, 0.3);
+}
+
+.email-container button {
+  width: 100%;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 12px;
+  font-size: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.email-container button:hover {
+  background-color: #0056b3;
+}
+
+.email-container .success-msg {
+  color: #28a745;
+  text-align: center;
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+
+.email-container .error-msg {
+  color: #dc3545;
+  text-align: center;
+  font-weight: 600;
+  margin-bottom: 15px;
+}

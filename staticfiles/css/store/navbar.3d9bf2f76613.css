@@ -1,0 +1,546 @@
+/* General Reset and Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #f8f9fa;
+    padding-top: 130px; /* Account for fixed header and navbar */
+}
+
+/* Header Styles */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 5%;
+    background-color: #fff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+}
+
+.header-left, .header-center, .header-right {
+    display: flex;
+    align-items: center;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: #333;
+}
+
+.brand i {
+    font-size: 24px;
+    margin-right: 10px;
+    color: #00512f; /* Subway green */
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 700;
+    color: #00512f; /* Subway green */
+}
+
+.brand a { text-decoration: none; }
+
+/* Search Form */
+.search-form {
+    display: flex;
+    align-items: center;
+    background: #f1f1f1;
+    border-radius: 20px;
+    padding: 5px 15px;
+    margin: 0 20px;
+}
+
+.search-form input {
+    border: none;
+    background: transparent;
+    padding: 8px;
+    width: 300px;
+    outline: none;
+}
+
+.search-form button {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: #666;
+}
+
+/* Header Right Section */
+.cart-wrapper {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: #333;
+    margin-right: 20px;
+    position: relative;
+    padding: 5px 10px;
+    border-radius: 4px;
+    transition: background 0.3s;
+}
+
+.cart-wrapper:hover {
+    background: #f1f1f1;
+}
+
+.cart-wrapper i {
+    margin-right: 5px;
+}
+
+.cart-count {
+    background: #ff4d4f;
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 12px;
+    position: absolute;
+    top: -5px;
+    right: -5px;
+}
+
+#login {
+    background-color: #1d4ed8;
+    text-decoration: none;
+    color: #ffffff;
+    padding: 8px 15px;
+    border-radius: 4px;
+    transition: background 0.3s;
+}
+
+#login:hover {
+    background: #f1f1f1;
+    color: black;
+}
+
+/* Dropdown Styles */
+.dropdown { 
+    position: relative; 
+    display: inline-block; 
+    margin-left: 15px;
+}
+
+#account-icon {
+    font-size: 32px;
+    cursor: pointer;
+    color: #555;
+    transition: color 0.3s;
+}
+
+#account-icon:hover {
+    color: #00512f;
+}
+
+.dropdown .dropdown-menu { 
+    position: absolute; 
+    top: calc(100% + 6px); 
+    right: 0; 
+    display: none; 
+    min-width: 160px; 
+    background: #fff; 
+    border-radius: 6px; 
+    box-shadow: 0 8px 18px rgba(0,0,0,0.08); 
+    padding: 6px 0; 
+    z-index: 9999; 
+}
+.dropdown .dropdown-menu li{
+    list-style: none;
+}
+
+.dropdown .dropdown-menu a { 
+    display: block; 
+    padding: 8px 14px; 
+    text-decoration: none; 
+    color: #333; 
+}
+
+.dropdown .dropdown-menu a:hover { 
+    background: #f1f1f1; 
+}
+
+.dropdown.active .dropdown-menu { 
+    display: block; 
+}
+
+/* Navbar Styles */
+.nav {
+    background-color: #363a38; /* Subway green */
+    position: fixed;
+    top: 70px;
+    left: 0;
+    right: 0;
+    z-index: 999;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+nav { padding: 0 5%; }
+
+.menu-toggle {
+    display: none;
+    color: rgb(2, 2, 2);
+    padding: 15px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+#nav-menu {
+    display: flex;
+    list-style: none;
+}
+
+#nav-menu li {
+    position: relative;
+}
+
+#nav-menu li a {
+    display: block;
+    color: rgb(255, 255, 255);
+    text-decoration: none;
+    padding: 15px 20px;
+    transition: background 0.3s;
+}
+
+#nav-menu li a:hover {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+/* Navbar Dropdown */
+.nav-dropdown { position: relative; }
+
+.nav-dropdown-menu { 
+    position: absolute; 
+    display: none; 
+    background: #363a38; 
+    min-width: 160px; 
+    border-radius: 6px; 
+    box-shadow: 0 8px 18px rgba(0,0,0,0.08); 
+    padding: 6px 0; 
+    z-index: 9999; 
+}
+
+.nav-dropdown-menu li a { 
+    display: block; 
+    padding: 8px 14px; 
+    color: #333; 
+    text-decoration: none; 
+}
+
+.nav-dropdown-menu li a:hover { 
+    background: #f1f1f1; 
+}
+
+.nav-dropdown-menu.active { display: block; }
+
+/* Chatbot Styles */
+#chatbot-btn {
+  position: fixed; 
+  bottom: 20px; 
+  right: 20px; 
+  width: 60px; 
+  height: 60px;
+  border-radius: 50%; 
+  background: #363a38 !important; 
+  color: #fff; 
+  display: flex;
+  justify-content: center; 
+  align-items: center; 
+  font-size: 28px; 
+  cursor: pointer;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+  z-index: 10000; 
+  transition: transform 0.2s ease, background 0.3s ease;
+}
+
+#chatbot-btn:hover { 
+  background: #1d4ed8; 
+  transform: scale(1.05); 
+}
+
+#chat-wrapper {
+  position: fixed;
+  bottom: 90px; 
+  right: 20px; 
+  width: 360px; 
+  max-height: 500px;
+  background: white;
+  border-radius: 12px; 
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  display: none; 
+  flex-direction: column; 
+  overflow: hidden; 
+  z-index: 10000;
+}
+
+#chat-wrapper.active { display: flex; }
+
+/* Chatbox Internal */
+.chat-header {
+  background: #1f1f20; 
+  color: white; 
+  padding: 16px 20px; 
+  display: flex; 
+  gap: 12px; 
+  align-items: center;
+}
+
+.chat-header .avatar { 
+  width: 36px; 
+  height: 36px; 
+  background: #0ea5e9; 
+  border-radius: 50%; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+}
+
+.chat-header .avatar .material-symbols-outlined { color: white; font-size: 20px; }
+.chat-header .partner-details h3 { margin:0; font-size:16px; font-weight:600; }
+.chat-header .status { display:flex; align-items:center; gap:6px; font-size:12px; opacity:0.9; }
+
+.status-dot { 
+  width:8px; 
+  height:8px; 
+  border-radius:50%; 
+  background: #ef4444; 
+}
+
+.status.online .status-dot { background: #10b981; }
+
+.chat-box { 
+  flex:1; 
+  padding:12px; 
+  overflow-y:auto; 
+  background: #f8fafc; 
+  display:flex; 
+  flex-direction:column; 
+  gap:12px; 
+}
+
+.message {
+  display: flex;
+  max-width: 95%;
+  word-wrap: break-word;
+}
+
+.sent .message-content, .received .message-content {
+  max-width: 100%;
+}
+
+.message-content { 
+  padding:10px 14px; 
+  border-radius:18px; 
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+  word-wrap:break-word; 
+}
+
+.sent .message-content { 
+  background: white !important;
+  color: black !important;
+  border-left:3px solid #212725; 
+  border-bottom-right-radius:4px;
+}
+
+.received .message-content { 
+  background: #3c586b; 
+  border-left:3px solid #21313a; 
+  border-bottom-left-radius:4px;
+}
+
+.message-meta { 
+  display:flex; 
+  align-items:center; 
+  gap:6px; 
+  justify-content:flex-end; 
+  font-size:11px; 
+  color:#64748b; 
+}
+/* Make profile picture and icon round */
+.profile-stack {
+    display: flex;
+    flex-direction: column; /* stack vertically */
+    align-items: center;    /* horizontal center */
+    justify-content: center; /* vertical center if container has height */
+    gap: 5px;               /* space between image and icon */
+    cursor: pointer;
+}
+
+/* Profile image & account icon */
+/* Stack profile picture and icon vertically, perfectly centered */
+.profile-stack {
+    display: flex;
+    flex-direction: column; /* stack vertically */
+    align-items: center;    /* center horizontally */
+    justify-content: center; /* center vertically if container has height */
+    gap: 5px;               /* space between image and icon */
+    cursor: pointer;
+    margin: 0;              /* remove any unwanted offsets */
+    padding: 0;
+}
+
+/* Profile image & account icon */
+.profile-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    margin: 0;
+    padding: 0;
+}
+
+/* Make sure the image is strictly round */
+/* Dropdown wrapper */
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+/* Profile image & icon styling */
+.profile {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #ddd;
+    transition: transform 0.2s;
+}
+
+.profile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.profile:hover {
+    transform: scale(1.1);
+}
+
+/* Dropdown menu */
+.dropdown-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+    padding: 6px 0;
+    display: none;
+    min-width: 150px;
+    z-index: 999;
+}
+
+.dropdown-menu a {
+    display: block;
+    padding: 10px 14px;
+    text-decoration: none;
+    color: #333;
+    transition: background 0.3s;
+}
+
+.dropdown-menu a:hover {
+    background: #f1f1f1;
+}
+
+/* Active dropdown */
+.dropdown.active .dropdown-menu {
+    display: block;
+}
+
+
+
+.chat-input { 
+  padding:10px; 
+  display:flex; 
+  border-top:1px solid #e2e8f0; 
+  background:white; 
+}
+
+.input-form { 
+  flex:1; 
+  display:flex; 
+  gap:8px; 
+  align-items:center; 
+  background:#f8fafc; 
+  border-radius:24px; 
+  padding:0 8px;
+}
+
+#chat-input { 
+  flex:1; 
+  border:none; 
+  background:transparent; 
+  outline:none; 
+  padding:10px; 
+  font-size:14px;
+}
+
+#send-btn { 
+  width:36px; 
+  height:36px; 
+  border-radius:50%; 
+  border:none; 
+  background:#546588; 
+  color:white; 
+  cursor:pointer; 
+  display:flex; 
+  align-items:center; 
+  justify-content:center; 
+  transition: all 0.3s;
+}
+
+#send-btn:hover:not(:disabled){ 
+  background:#1d4ed8; 
+  transform:scale(1.05);
+}
+
+#send-btn:disabled{ 
+  background:#e0e3e9; 
+  cursor:not-allowed;
+}
+
+/* Responsive Design */
+@media (max-width: 992px) {
+    .search-form input { width: 200px; }
+}
+
+@media (max-width: 768px) {
+    .header { flex-wrap: wrap; padding: 10px; }
+    .header-center { order: 3; width: 100%; margin-top: 10px; }
+    .search-form { width: 100%; margin: 0; }
+    .search-form input { width: 100%; }
+    .menu-toggle { display: block; }
+    #nav-menu { display: none; flex-direction: column; width: 100%; }
+    #nav-menu.active { display: flex; }
+    .nav-dropdown-menu { position: static; width: 100%; box-shadow: none; display: none; }
+    .nav-dropdown-menu.active { display: block; }
+    .nav-dropdown-menu a { padding-left: 40px !important; }
+    #chatbox { width: 300px; right: 10px; bottom: 80px; }
+    #chat-wrapper { width: 100%; }
+}
+
+@media (max-width: 480px) {
+    .brand h1.logo { font-size: 20px; }
+    .cart-wrapper span:not(.cart-count) { display: none; }
+    #chatbox { width: calc(100% - 20px); right: 10px; }
+    #chat-wrapper { width: 90%; right: 5%; bottom: 80px; max-height: 70vh; }
+}

@@ -1,0 +1,103 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>shopiZ- Sign In</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/auth/sign-in.css' %}">
+    <style>
+        /* Floating popup (toast) message */
+        #popupMessage {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #f56565; /* red for error */
+            color: white;
+            padding: 14px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            font-size: 15px;
+            z-index: 1000;
+            animation: fadeIn 0.4s ease;
+        }
+
+        #popupMessage.success {
+            background: #48bb78; /* green for success */
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="brand">
+                <h1 class="logo"><i class="fa-solid fa-store"></i>shop<span>iZ</span></h1>
+            </div>
+
+            <h2>Welcome Back</h2>
+            <p class="subtitle">Sign in to continue shopping</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div id="popupMessage" class="{% if message.tags %}{{ message.tags }}{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" id="loginForm">
+                {% csrf_token %}
+                <div class="input-group">
+                    <label>Email or Username</label>
+                    <input type="text" name="username" placeholder="Enter your email or username" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" name="password" id="password" placeholder="Enter your password" required>
+                        <i class="far fa-eye toggle-password" id="togglePassword"></i>
+                    </div>
+                </div>
+
+                <div class="options">
+                    <label><input type="checkbox" name="remember"> Remember me</label>
+                    <a href="{% url 'password_reset_request' %}">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="btn-primary">Sign In</button>
+            </form>
+
+            <p class="signup-link">Don't have an account? <a href="{% url 'register' %}">Create one</a></p>
+        </div>
+    </div>
+
+    <script>
+        // Toggle password visibility
+        document.getElementById('togglePassword').addEventListener('click', function () {
+            const passwordField = document.getElementById('password');
+            const type = passwordField.type === 'password' ? 'text' : 'password';
+            passwordField.type = type;
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+
+        // Auto-hide popup after 3 seconds
+        const popup = document.getElementById('popupMessage');
+        if (popup) {
+            setTimeout(() => {
+                popup.style.transition = "opacity 0.5s ease, transform 0.5s ease";
+                popup.style.opacity = "0";
+                popup.style.transform = "translateY(-20px)";
+                setTimeout(() => popup.remove(), 500);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

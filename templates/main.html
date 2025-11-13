@@ -1,0 +1,81 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>shopiZ</title>
+    
+    <!-- External CSS & Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/store/navbar.css' %}">
+    <link rel="stylesheet" href="{% static 'css/store/hero.css' %}">
+    <link rel="stylesheet" href="{% static 'css/bot/bot.css' %}">
+    <link rel="stylesheet" href="{% static 'css/store/orders.css' %}">
+    <link rel="stylesheet" href="{% static 'css/messages/messages.css' %}">
+    <link rel="stylesheet" href="{% static 'css/store/about-us.css' %}">
+    <link rel="stylesheet" href="{% static 'css/store/home.css' %}">
+    <link rel="stylesheet" href="{% static 'css/store/profile-hero.css' %}">
+    <link rel="icon" href="{% static 'images/shopiZ.webp' %}" >
+
+    <style>
+        /* Reset + Full Height */
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background: #f8f9fa;
+        }
+
+        /* Layout wrapper to hold everything */
+        .page-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh; /* ensures footer stays at bottom */
+        }
+
+        /* Ensure navbar doesn't overlap main content */
+        main {
+            flex: 1;
+            padding-top: 140px; /* adjust based on your navbar height */
+            padding-bottom: 80px; /* space above footer */
+        }
+
+        /* Footer styling */
+        footer.footer {
+            /*background: #363a38;*/
+            /*color: white;*/
+            text-align: center;
+            padding: 15px;
+            margin-top: auto; /* keeps footer at bottom */
+        }
+
+        /* Optional: make sure footer text doesn’t shrink */
+        footer.footer small {
+            font-size: 14px;
+        }
+
+        /* Optional improvement for small screens */
+        @media (max-width: 768px) {
+            main {
+                padding-top: 160px; /* slightly more space if mobile navbar expands */
+                padding-bottom: 100px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-container">
+        {% include 'store/navbar.html' %}
+
+        <main>
+            {% block content %}
+            {% endblock %}
+        </main>
+
+        {% include 'store/footer.html' %}
+    </div>
+</body>
+</html>
