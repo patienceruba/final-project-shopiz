@@ -13,22 +13,37 @@
     {% endif %}
     <form method="POST" action="{% url 'add-product' %}" enctype="multipart/form-data">
         {% csrf_token %}
+        
         <div>
             <label>Product Name</label>
             <input type="text" name="title" required placeholder="Enter product name">
         </div>
+
         <div>
             <label>SKU</label>
-            <input type="text" name="sku" required placeholder="Enter SKU">
+            <input type="text" name="sku" placeholder="Enter SKU (optional)">
         </div>
+
         <div>
             <label>Stock Quantity</label>
             <input type="number" name="quantity" required placeholder="Enter quantity">
         </div>
+
         <div>
-            <label>Price</label>
+            <label>Price (RWF)</label>
             <input type="number" step="0.01" name="price" required placeholder="Enter price">
         </div>
+
+        <div>
+            <label>Discount (%)</label>
+            <input type="number" step="0.01" name="discount" min="0" max="100" placeholder="Enter discount percentage">
+        </div>
+
+        <div>
+            <label>Discount Duration (days)</label>
+            <input type="number" name="discount_days" min="1" placeholder="Enter discount duration in days">
+        </div>
+
         <div>
             <label>Category</label>
             <select name="category" required>
@@ -38,18 +53,21 @@
                 {% endfor %}
             </select>
         </div>
+
         <div>
             <label>Description</label>
             <textarea name="description" rows="4" placeholder="Enter product description"></textarea>
         </div>
+
         <div>
             <label>Product Image</label>
             <input type="file" name="image" accept="image/*">
         </div>
+
         <button type="submit" class="btn btn-secondary">Add Product</button>
     </form>
-
 </div>
+
 
 <!-- Inventory table -->
 <div class="inventory-table">

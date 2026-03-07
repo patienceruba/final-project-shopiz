@@ -1,3 +1,4 @@
+from .sbert import SBERTIndex
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
@@ -215,22 +216,93 @@ def websocket_status(request, conversation_id):
         return JsonResponse({'error': str(e)}, status=500)
     
 
+# @login_required
+# def start_bot_chat(request):
+#     """Start a chat with the chatbot"""
+#     try:
+#         bot_user = User.objects.get(username="chatbot")
+#         if request.user.role == 'client':
+#             conversation, created = Conversation.objects.get_or_create(
+#                 client=request.user,
+#                 support=bot_user
+#             )
+#             return redirect("chat_room", conversation_id=conversation.id)
+#         else:
+#             return render(request, 'chat/error.html', {
+#                 'error_message': 'Only clients can chat with the bot.'
+#             })
+#     except User.DoesNotExist:
+#         return render(request, 'chat/error.html', {
+#             'error_message': 'Chatbot is not available.'
+#         })
+
 @login_required
 def start_bot_chat(request):
-    """Start a chat with the chatbot"""
+    """Start a chat with the chatbot and get semantic KB reply"""
     try:
         bot_user = User.objects.get(username="chatbot")
-        if request.user.role == 'client':
-            conversation, created = Conversation.objects.get_or_create(
-                client=request.user,
-                support=bot_user
-            )
-            return redirect("chat_room", conversation_id=conversation.id)
-        else:
+
+        # Only clients can chat with the bot
+        if request.user.role != 'client':
             return render(request, 'chat/error.html', {
                 'error_message': 'Only clients can chat with the bot.'
             })
+
+        # Get or create conversation
+        conversation, created = Conversation.objects.get_or_create(
+            client=request.user,
+            support=bot_user
+        )
+
+        # If it's a POST request with a message
+        if request.method == "POST":
+            import json
+            try:
+                data = json.loads(request.body)
+                message_content = data.get('message', '').strip()
+            except json.JSONDecodeError:
+                return JsonResponse({'error': 'Invalid JSON', 'success': False}, status=400)
+
+            if not message_content:
+                return JsonResponse({'error': 'Message cannot be empty', 'success': False}, status=400)
+
+            # Save client message
+            Message.objects.create(
+                conversation=conversation,
+                sender=request.user,
+                recipient=bot_user,
+                content=message_content
+            )
+
+            # Query SBERT knowledge base
+            from .sbert import SBERTIndex
+            top_matches = SBERTIndex.query(message_content, top_k=5)
+
+            # Pick top match as bot reply
+            bot_reply = top_matches[0] if top_matches else "I am not sure how to answer that."
+
+            # Save bot reply message
+            Message.objects.create(
+                conversation=conversation,
+                sender=bot_user,
+                recipient=request.user,
+                content=bot_reply
+            )
+
+            return JsonResponse({
+                'success': True,
+                'bot_reply': bot_reply,
+                'top_matches': top_matches
+            })
+
+        # For GET requests, redirect to chat room
+        return redirect("chat_room", conversation_id=conversation.id)
+
     except User.DoesNotExist:
         return render(request, 'chat/error.html', {
             'error_message': 'Chatbot is not available.'
+        })
+    except Exception as e:
+        return render(request, 'chat/error.html', {
+            'error_message': f'Error starting chat: {str(e)}'
         })

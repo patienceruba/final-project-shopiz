@@ -1,0 +1,1252 @@
+{% extends 'main.html' %}
+{% load static %}
+
+{% block content %}
+<div class="orders-page">
+    <!-- Simple Header -->
+    <div class="page-header">
+    <!-- Left side with decorative element -->
+        <div class="header-left">
+            <div class="header-icon">
+                <i class="fas fa-shopping-bag"></i>
+            </div>
+            <div class="header-title">
+                <div class="title-wrapper">
+                    <h1>My Orders</h1>
+                    <span class="order-count-badge">{{ orders.count|default:"0" }}</span>
+                </div>
+                <div class="header-breadcrumb">
+                    <a href="/">Home</a>
+                    <i class="fas fa-chevron-right"></i>
+                    <span>Orders</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right side with actions -->
+        <div class="header-right">
+            <button class="btn-outline" id="exportOrders">
+                <i class="fas fa-download"></i>
+                <span>Export</span>
+            </button>
+            <button class="btn-primary" id="shopMore">
+                <i class="fas fa-plus"></i>
+                <span>Shop More</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="stats-grid">
+        <div class="stat-item">
+            <span class="stat-value">{{ orders.count|default:"0" }}</span>
+            <span class="stat-label">Total Orders</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-value">{{ pending_count|default:"0" }}</span>
+            <span class="stat-label">Pending</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-value">{{ completed_count|default:"0" }}</span>
+            <span class="stat-label">Completed</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-value">{{ total_spent|default:"0"|floatformat:0 }}</span>
+            <span class="stat-label">Total Spent (RWF)</span>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-section">
+        <div class="search-wrapper">
+            <i class="fas fa-search"></i>
+            <input 
+                type="text" 
+                class="search-input" 
+                placeholder="Search orders by ID or product..."
+                id="orderSearch"
+            >
+        </div>
+        
+        <div class="filter-tabs">
+            <button class="filter-tab active" data-filter="all">All</button>
+            <button class="filter-tab" data-filter="pending">Pending</button>
+            <button class="filter-tab" data-filter="processing">Processing</button>
+            <button class="filter-tab" data-filter="shipped">Shipped</button>
+            <button class="filter-tab" data-filter="completed">Completed</button>
+            <button class="filter-tab" data-filter="cancelled">Cancelled</button>
+        </div>
+    </div>
+
+    <!-- Orders List -->
+    <div class="orders-list">
+        {% if orders %}
+            {% for order in orders %}
+            <div class="order-card" data-status="{{ order.status }}" data-order-id="{{ order.id }}">
+                <!-- Order Header -->
+                <div class="order-header">
+                    <div class="order-info">
+                        <div class="order-number">
+                            <span class="label">Order #</span>
+                            <span class="value">{{ order.id }}</span>
+                        </div>
+                        <div class="order-date">
+                            <i class="far fa-calendar"></i>
+                            {{ order.created_at|date:"M d, Y" }}
+                        </div>
+                    </div>
+                    <div class="order-status">
+                        <span class="status-badge status-{{ order.status }}">
+                            {{ order.status|title }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Order Items -->
+                <div class="order-items">
+                    {% with items=order.orderitem_set.all %}
+                        {% for item in items|slice:":2" %}
+                        <div class="order-item">
+                            <div class="item-image">
+                                {% if item.product.image %}
+                                <img src="{{ item.product.image.url }}" alt="{{ item.product.title }}">
+                                {% else %}
+                                <div class="no-image">
+                                    <i class="fas fa-box"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="item-details">
+                                <h4>{{ item.product.title }}</h4>
+                                <div class="item-meta">
+                                    <span>Qty: {{ item.quantity }}</span>
+                                    <span>•</span>
+                                    <span>{{ item.price }} RWF</span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        
+                        {% if items.count > 2 %}
+                        <div class="more-items">
+                            +{{ items.count|add:"-2" }} more item{{ items.count|add:"-2"|pluralize }}
+                        </div>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+
+                <!-- Order Footer -->
+                <div class="order-footer">
+                    <div class="order-total">
+                        <span class="label">Total:</span>
+                        <span class="amount">{{ order.total_price|floatformat:0 }} RWF</span>
+                    </div>
+                    <div class="order-actions">
+                        {% if order.status == 'pending' %}
+                        <button class="btn-icon" onclick="cancelOrder('{{ order.id }}')" title="Cancel Order">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        {% endif %}
+                        <a href="{% url 'order-detail' order.id %}" class="btn-icon" title="View Details">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        {% if order.status == 'completed' %}
+                        <button class="btn-icon" onclick="reorder('{{ order.id }}')" title="Reorder">
+                            <i class="fas fa-redo"></i>
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            <!-- Pagination -->
+            {% if orders.has_other_pages %}
+            <div class="pagination">
+                {% if orders.has_previous %}
+                <a href="?page={{ orders.previous_page_number }}" class="page-link">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+                {% endif %}
+                
+                {% for num in orders.paginator.page_range %}
+                    {% if orders.number == num %}
+                    <span class="page-link active">{{ num }}</span>
+                    {% elif num > orders.number|add:'-3' and num < orders.number|add:'3' %}
+                    <a href="?page={{ num }}" class="page-link">{{ num }}</a>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if orders.has_next %}
+                <a href="?page={{ orders.next_page_number }}" class="page-link">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+        {% else %}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-shopping-bag"></i>
+            </div>
+            <h3>No orders yet</h3>
+            <p>Looks like you haven't placed any orders.<br>Start shopping to see your orders here!</p>
+            <a href="/shop/" class="btn-primary">
+                <i class="fas fa-shopping-cart"></i>
+                Start Shopping
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Cancel Order Modal -->
+<div class="modal" id="cancelModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Cancel Order</h3>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to cancel order <strong id="cancelOrderId"></strong>?</p>
+            <p class="text-muted small">This action cannot be undone.</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeModal()">No, Keep It</button>
+            <button class="btn-danger" onclick="confirmCancel()">Yes, Cancel Order</button>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Modern Minimalist Design */
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+}
+
+/* Base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-900);
+}
+
+/* Container */
+.orders-page {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+}
+
+/* Improved Header Design */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2.5rem;
+    background: white;
+    padding: 1.5rem 2rem;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+    border: 1px solid var(--gray-100);
+    transition: all 0.3s ease;
+    animation: headerSlideIn 0.4s ease-out;
+}
+
+.page-header:hover {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+    border-color: var(--gray-200);
+}
+
+/* Left section */
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.header-icon {
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, var(--primary), #4f46e5);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+.header-icon::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.page-header:hover .header-icon::after {
+    opacity: 1;
+}
+
+.header-icon i {
+    position: relative;
+    z-index: 1;
+}
+
+.header-title {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.title-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.header-title h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--gray-900), var(--gray-700));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 0;
+    letter-spacing: -0.5px;
+}
+
+.order-count-badge {
+    background: var(--gray-100);
+    color: var(--gray-600);
+    padding: 0.25rem 0.75rem;
+    border-radius: 30px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border: 1px solid var(--gray-200);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);
+}
+
+.header-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.header-breadcrumb a {
+    color: var(--gray-500);
+    text-decoration: none;
+    transition: color 0.2s;
+    font-weight: 500;
+}
+
+.header-breadcrumb a:hover {
+    color: var(--primary);
+}
+
+.header-breadcrumb i {
+    font-size: 0.7rem;
+    color: var(--gray-400);
+}
+
+.header-breadcrumb span {
+    color: var(--gray-800);
+    font-weight: 600;
+}
+
+/* Right section */
+.header-right {
+    display: flex;
+    gap: 0.75rem;
+}
+
+/* Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-item {
+    background: white;
+    padding: 1.25rem;
+    border-radius: 12px;
+    border: 1px solid var(--gray-200);
+    transition: all 0.2s ease;
+}
+
+.stat-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border-color: var(--gray-300);
+}
+
+.stat-value {
+    display: block;
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    line-height: 1.2;
+    margin-bottom: 0.25rem;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: var(--gray-500);
+}
+
+/* Filters */
+.filters-section {
+    margin-bottom: 2rem;
+}
+
+.search-wrapper {
+    position: relative;
+    margin-bottom: 1rem;
+}
+
+.search-wrapper i {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gray-400);
+    font-size: 0.9rem;
+}
+
+.search-input {
+    width: 100%;
+    padding: 0.75rem 1rem 0.75rem 2.5rem;
+    border: 1px solid var(--gray-300);
+    border-radius: 10px;
+    font-size: 0.95rem;
+    background: white;
+    transition: all 0.2s;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.filter-tabs {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.filter-tab {
+    padding: 0.5rem 1rem;
+    background: white;
+    border: 1px solid var(--gray-300);
+    border-radius: 8px;
+    color: var(--gray-600);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.filter-tab:hover {
+    background: var(--gray-50);
+    border-color: var(--gray-400);
+}
+
+.filter-tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+
+/* Orders List */
+.orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* Order Card */
+.order-card {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.2s;
+}
+
+.order-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transform: translateY(-2px);
+}
+
+/* Order Header */
+.order-header {
+    padding: 1.25rem;
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-200);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.order-info {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.order-number {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.order-number .label {
+    color: var(--gray-500);
+    font-size: 0.9rem;
+}
+
+.order-number .value {
+    font-weight: 600;
+    color: var(--gray-900);
+}
+
+.order-date {
+    color: var(--gray-500);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.order-date i {
+    font-size: 0.85rem;
+}
+
+/* Status Badge */
+.status-badge {
+    display: inline-block;
+    padding: 0.35rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-transform: capitalize;
+}
+
+.status-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-processing {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.status-shipped {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.status-completed {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.status-cancelled {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* Order Items */
+.order-items {
+    padding: 1.25rem;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.order-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.order-item:last-child {
+    margin-bottom: 0;
+}
+
+.item-image {
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--gray-100);
+    flex-shrink: 0;
+}
+
+.item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.no-image {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gray-400);
+}
+
+.item-details {
+    flex: 1;
+}
+
+.item-details h4 {
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+    color: var(--gray-900);
+}
+
+.item-meta {
+    font-size: 0.9rem;
+    color: var(--gray-500);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.more-items {
+    padding-top: 0.75rem;
+    margin-top: 0.75rem;
+    border-top: 1px dashed var(--gray-200);
+    font-size: 0.9rem;
+    color: var(--gray-500);
+}
+
+/* Order Footer */
+.order-footer {
+    padding: 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: white;
+}
+
+.order-total .label {
+    color: var(--gray-500);
+    font-size: 0.9rem;
+    margin-right: 0.5rem;
+}
+
+.order-total .amount {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--gray-900);
+}
+
+.order-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--gray-300);
+    background: white;
+    color: var(--gray-600);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-icon:hover {
+    background: var(--gray-50);
+    border-color: var(--gray-400);
+    color: var(--gray-700);
+    transform: translateY(-2px);
+}
+
+.btn-icon i {
+    font-size: 1rem;
+}
+
+/* Button Styles */
+.btn-outline {
+    padding: 0.75rem 1.5rem;
+    background: white;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 12px;
+    color: var(--gray-700);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-outline::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: var(--gray-100);
+    transform: translate(-50%, -50%);
+    transition: width 0.4s, height 0.4s;
+    z-index: 0;
+}
+
+.btn-outline:hover::before {
+    width: 200%;
+    height: 200%;
+}
+
+.btn-outline i,
+.btn-outline span {
+    position: relative;
+    z-index: 1;
+}
+
+.btn-outline:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+}
+
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1.5rem;
+    background: linear-gradient(135deg, var(--primary), #4f46e5);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    position: relative;
+    overflow: hidden;
+    text-decoration: none;
+}
+
+.btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn-primary:hover::before {
+    left: 100%;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+}
+
+.btn-primary i {
+    font-size: 0.9rem;
+}
+
+/* Pagination */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 2rem;
+}
+
+.page-link {
+    min-width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--gray-300);
+    border-radius: 8px;
+    color: var(--gray-700);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    background: white;
+}
+
+.page-link:hover:not(.active) {
+    background: var(--gray-50);
+    border-color: var(--gray-400);
+    transform: translateY(-2px);
+}
+
+.page-link.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+}
+
+.empty-icon {
+    font-size: 4rem;
+    color: var(--gray-300);
+    margin-bottom: 1.5rem;
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.empty-state h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--gray-900);
+}
+
+.empty-state p {
+    color: var(--gray-500);
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 400px;
+    animation: modalSlide 0.3s;
+}
+
+@keyframes modalSlide {
+    from {
+        transform: translateY(-20px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-header {
+    padding: 1.25rem;
+    border-bottom: 1px solid var(--gray-200);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 1.25rem;
+    cursor: pointer;
+    color: var(--gray-500);
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.modal-close:hover {
+    background: var(--gray-100);
+    color: var(--gray-700);
+}
+
+.modal-body {
+    padding: 1.25rem;
+}
+
+.modal-body p {
+    margin-bottom: 1rem;
+}
+
+.small {
+    font-size: 0.9rem;
+    color: var(--gray-500);
+}
+
+.modal-footer {
+    padding: 1.25rem;
+    border-top: 1px solid var(--gray-200);
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+.btn-secondary {
+    padding: 0.6rem 1.25rem;
+    border: 1px solid var(--gray-300);
+    border-radius: 6px;
+    background: white;
+    color: var(--gray-700);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-secondary:hover {
+    background: var(--gray-50);
+    transform: translateY(-1px);
+}
+
+.btn-danger {
+    padding: 0.6rem 1.25rem;
+    border: none;
+    border-radius: 6px;
+    background: var(--danger);
+    color: white;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-danger:hover {
+    background: #dc2626;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+/* Animations */
+@keyframes headerSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .orders-page {
+        padding: 1rem;
+    }
+    
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.5rem;
+        padding: 1.25rem;
+    }
+    
+    .header-right {
+        width: 100%;
+        justify-content: flex-end;
+    }
+    
+    .header-title h1 {
+        font-size: 1.75rem;
+    }
+    
+    .header-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 1.25rem;
+        border-radius: 14px;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+    
+    .order-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    
+    .filter-tabs {
+        overflow-x: auto;
+        padding-bottom: 0.5rem;
+        flex-wrap: nowrap;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    .filter-tab {
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 480px) {
+    .header-left {
+        width: 100%;
+    }
+    
+    .title-wrapper {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    
+    .header-right {
+        flex-direction: column;
+    }
+    
+    .btn-outline,
+    .btn-primary {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .order-footer {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+    
+    .order-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}
+
+/* Sticky Header on Scroll */
+.page-header.sticky {
+    position: sticky;
+    top: 1rem;
+    z-index: 10;
+    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.9);
+}
+
+/* Print Styles */
+@media print {
+    .page-header,
+    .filters-section,
+    .order-actions,
+    .btn-icon,
+    .pagination {
+        display: none !important;
+    }
+    
+    .order-card {
+        break-inside: avoid;
+        border: 1px solid #000;
+        box-shadow: none;
+    }
+    
+    .status-badge {
+        border: 1px solid #000;
+        background: none !important;
+        color: #000 !important;
+    }
+}
+</style>
+
+<script>
+// Simple JavaScript for functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('orderSearch');
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    const orderCards = document.querySelectorAll('.order-card');
+    const exportBtn = document.getElementById('exportOrders');
+
+    // Search functionality
+    if (searchInput) {
+        searchInput.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            
+            orderCards.forEach(card => {
+                const orderId = card.dataset.orderId;
+                const items = card.querySelectorAll('.item-details h4');
+                let matches = orderId.includes(searchTerm);
+                
+                items.forEach(item => {
+                    if (item.textContent.toLowerCase().includes(searchTerm)) {
+                        matches = true;
+                    }
+                });
+                
+                card.style.display = matches ? 'block' : 'none';
+            });
+        });
+    }
+
+    // Filter tabs
+    filterTabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            // Update active state
+            filterTabs.forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Filter orders
+            const filter = this.dataset.filter;
+            
+            orderCards.forEach(card => {
+                if (filter === 'all' || card.dataset.status === filter) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    });
+
+    // Export functionality
+    if (exportBtn) {
+        exportBtn.addEventListener('click', function() {
+            // Simple export as CSV
+            const orders = [];
+            orderCards.forEach(card => {
+                if (card.style.display !== 'none') {
+                    const orderId = card.dataset.orderId;
+                    const status = card.dataset.status;
+                    const total = card.querySelector('.amount')?.textContent || '';
+                    
+                    orders.push({
+                        id: orderId,
+                        status: status,
+                        total: total
+                    });
+                }
+            });
+            
+            // Create CSV
+            const csv = 'Order ID,Status,Total\n' + 
+                orders.map(o => `${o.id},${o.status},${o.total}`).join('\n');
+            
+            // Download
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `orders-${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+        });
+    }
+});
+
+// Modal functions
+let currentOrderId = null;
+
+function cancelOrder(orderId) {
+    currentOrderId = orderId;
+    document.getElementById('cancelOrderId').textContent = `#${orderId}`;
+    document.getElementById('cancelModal').classList.add('active');
+}
+
+function closeModal() {
+    document.getElementById('cancelModal').classList.remove('active');
+    currentOrderId = null;
+}
+
+function confirmCancel() {
+    if (currentOrderId) {
+        // Here you would typically make an API call
+        alert(`Order #${currentOrderId} cancelled`);
+        closeModal();
+    }
+}
+
+function reorder(orderId) {
+    alert(`Reorder functionality for order #${orderId}`);
+}
+
+// Close modal when clicking outside
+window.addEventListener('click', function(e) {
+    const modal = document.getElementById('cancelModal');
+    if (e.target === modal) {
+        closeModal();
+    }
+});
+</script>
+{% endblock %}

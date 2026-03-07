@@ -1,0 +1,598 @@
+{% extends 'main.html' %}
+{% load static %}
+{% load socialaccount %}
+
+{% block content %}
+
+<!-- ================= GOOGLE LOGIN PAGE ================= -->
+<section class="google-login-section">
+    <div class="container">
+        <div class="login-wrapper">
+            <!-- Left Side - Visual/Branding -->
+            <div class="login-visual">
+                <div class="visual-content">
+                    <div class="brand-logo-large">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span class="brand-name">ShopiZ</span>
+                    </div>
+                    <h2 class="visual-title">Welcome Back!</h2>
+                    <p class="visual-subtitle">Continue your shopping journey with us</p>
+                    
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="feature-text">
+                                <h4>Secure Login</h4>
+                                <p>Your account is protected with Google's security</p>
+                            </div>
+                        </div>
+                        
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            <div class="feature-text">
+                                <h4>Quick Access</h4>
+                                <p>One-click login with your Google account</p>
+                            </div>
+                        </div>
+                        
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-gift"></i>
+                            </div>
+                            <div class="feature-text">
+                                <h4>Exclusive Offers</h4>
+                                <p>Get personalized deals and recommendations</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Testimonial/Trust Badge -->
+                    <div class="trust-badge">
+                        <div class="stars">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <p>"Secure and hassle-free login"</p>
+                        <span>- 10,000+ happy users</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Side - Login Form -->
+            <div class="login-form-container">
+                <div class="form-header">
+                    <h3>Sign in with Google</h3>
+                    <p>Choose your preferred account to continue</p>
+                </div>
+                
+                <!-- Google Login Button -->
+                <div class="google-login-wrapper">
+                    <a href="{% provider_login_url 'google' %}" class="google-btn">
+                        <div class="google-icon-wrapper">
+                            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google logo" class="google-icon">
+                        </div>
+                        <span class="google-btn-text">Continue with Google</span>
+                    </a>
+                </div>
+                
+                <!-- Divider -->
+                <div class="divider">
+                    <span class="divider-text">OR</span>
+                </div>
+                
+                <!-- Alternative Options -->
+                <div class="alternative-login">
+                    <p class="alt-text">Other sign in options</p>
+                    <div class="alt-buttons">
+                        <a href="{% url 'account_login' %}" class="alt-btn email-btn">
+                            <i class="fas fa-envelope"></i>
+                            Email
+                        </a>
+                        <a href="{% url 'account_signup' %}" class="alt-btn signup-btn">
+                            <i class="fas fa-user-plus"></i>
+                            Sign Up
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Terms and Privacy -->
+                <div class="terms-privacy">
+                    <p>
+                        By continuing, you agree to our 
+                        <a href="#">Terms of Service</a> and 
+                        <a href="#">Privacy Policy</a>
+                    </p>
+                </div>
+                
+                <!-- Help Link -->
+                <div class="help-link">
+                    <i class="fas fa-question-circle"></i>
+                    <a href="#">Need help signing in?</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<style>
+    /* ================= GOOGLE LOGIN PAGE STYLES ================= */
+.google-login-section {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Animated background shapes */
+.google-login-section::before {
+    content: '';
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 50%);
+    animation: rotate 30s linear infinite;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.login-wrapper {
+    max-width: 1100px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 30px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+}
+
+/* ================= LEFT VISUAL SIDE ================= */
+.login-visual {
+    background: linear-gradient(145deg, #667eea, #764ba2);
+    padding: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.login-visual::before {
+    content: '';
+    position: absolute;
+    width: 150%;
+    height: 150%;
+    background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 60%);
+    top: -25%;
+    left: -25%;
+    animation: pulse 8s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+}
+
+.visual-content {
+    position: relative;
+    z-index: 1;
+    color: white;
+    text-align: center;
+}
+
+.brand-logo-large {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 2rem;
+}
+
+.brand-logo-large i {
+    font-size: 3rem;
+    color: #fff;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+}
+
+.brand-name {
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+}
+
+.visual-title {
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    line-height: 1.2;
+}
+
+.visual-subtitle {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin-bottom: 3rem;
+}
+
+.feature-list {
+    text-align: left;
+    margin: 3rem 0;
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding: 0.5rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(5px);
+    transition: transform 0.3s ease;
+}
+
+.feature-item:hover {
+    transform: translateX(10px);
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.feature-icon {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.feature-text h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.feature-text p {
+    font-size: 0.9rem;
+    opacity: 0.8;
+    margin: 0;
+}
+
+.trust-badge {
+    margin-top: 2rem;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 15px;
+    backdrop-filter: blur(5px);
+}
+
+.trust-badge .stars {
+    color: #ffd700;
+    margin-bottom: 0.5rem;
+}
+
+.trust-badge .stars i {
+    margin: 0 2px;
+}
+
+.trust-badge p {
+    font-size: 0.95rem;
+    font-style: italic;
+    margin: 0.5rem 0;
+}
+
+.trust-badge span {
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
+/* ================= RIGHT FORM SIDE ================= */
+.login-form-container {
+    padding: 3rem;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.form-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.form-header h3 {
+    font-size: 2rem;
+    color: #2d3748;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.form-header p {
+    color: #718096;
+    font-size: 1rem;
+}
+
+/* Google Button Styles */
+.google-login-wrapper {
+    margin: 2rem 0;
+}
+
+.google-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 12px 24px;
+    background: white;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.google-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(66, 133, 244, 0.1);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.google-btn:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.google-btn:hover {
+    border-color: #4285f4;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -5px rgba(66, 133, 244, 0.3);
+}
+
+.google-icon-wrapper {
+    width: 24px;
+    height: 24px;
+    margin-right: 12px;
+    position: relative;
+    z-index: 1;
+}
+
+.google-icon {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.google-btn-text {
+    color: #4a5568;
+    font-weight: 600;
+    font-size: 1.1rem;
+    position: relative;
+    z-index: 1;
+}
+
+.google-btn:hover .google-btn-text {
+    color: #4285f4;
+}
+
+/* Divider */
+.divider {
+    text-align: center;
+    margin: 2rem 0;
+    position: relative;
+}
+
+.divider::before,
+.divider::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: calc(50% - 30px);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
+}
+
+.divider::before {
+    left: 0;
+}
+
+.divider::after {
+    right: 0;
+}
+
+.divider-text {
+    background: white;
+    padding: 0 1rem;
+    color: #a0aec0;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* Alternative Options */
+.alternative-login {
+    margin-bottom: 2rem;
+}
+
+.alt-text {
+    text-align: center;
+    color: #718096;
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+}
+
+.alt-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.alt-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.email-btn {
+    background: #f7fafc;
+    color: #4a5568;
+    border-color: #e2e8f0;
+}
+
+.email-btn:hover {
+    background: #edf2f7;
+    border-color: #4299e1;
+    color: #2b6cb0;
+}
+
+.signup-btn {
+    background: #4299e1;
+    color: white;
+}
+
+.signup-btn:hover {
+    background: #3182ce;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(66, 153, 225, 0.4);
+}
+
+/* Terms and Privacy */
+.terms-privacy {
+    margin-top: 2rem;
+    text-align: center;
+}
+
+.terms-privacy p {
+    color: #718096;
+    font-size: 0.85rem;
+}
+
+.terms-privacy a {
+    color: #4299e1;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+.terms-privacy a:hover {
+    color: #2b6cb0;
+    text-decoration: underline;
+}
+
+/* Help Link */
+.help-link {
+    margin-top: 1.5rem;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.help-link i {
+    color: #a0aec0;
+    font-size: 0.9rem;
+}
+
+.help-link a {
+    color: #a0aec0;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.3s ease;
+}
+
+.help-link a:hover {
+    color: #4299e1;
+}
+
+/* ================= RESPONSIVE DESIGN ================= */
+@media (max-width: 968px) {
+    .login-wrapper {
+        grid-template-columns: 1fr;
+        max-width: 500px;
+    }
+    
+    .login-visual {
+        display: none;
+    }
+    
+    .login-form-container {
+        padding: 2rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .google-login-section {
+        padding: 1rem;
+    }
+    
+    .login-form-container {
+        padding: 1.5rem;
+    }
+    
+    .form-header h3 {
+        font-size: 1.5rem;
+    }
+    
+    .alt-buttons {
+        grid-template-columns: 1fr;
+    }
+    
+    .google-btn {
+        padding: 10px 20px;
+    }
+}
+
+/* Loading Animation (Optional) */
+.google-btn.loading {
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.google-btn.loading .google-icon-wrapper {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Success Animation */
+@keyframes checkmark {
+    0% { transform: scale(0); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+</style>
+{% endblock %}

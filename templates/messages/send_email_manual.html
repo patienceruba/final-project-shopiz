@@ -3,30 +3,531 @@
 
 {% block content %}
 <div class="email-container">
-    <h2>Send Email</h2>
-
+    <!-- Header Section -->
+    <div class="form-header">
+        <div class="form-icon">
+            <i class="fas fa-paper-plane"></i>
+        </div>
+        <div class="form-header-text">
+            <h3>Contact Us</h3>
+            <p>We'd love to hear from you. Send us a message and we'll respond as soon as possible.</p>
+        </div>
+    </div>
+    
+    <!-- Messages Section -->
     {% if message_sent %}
-        <p class="success-msg">✅ Email sent successfully!</p>
+        <div class="response-message success" id="success-message">
+            <i class="fas fa-check-circle"></i>
+            <span>Email sent successfully! We'll get back to you soon.</span>
+        </div>
     {% elif error_message %}
-        <p class="error-msg">⚠️ {{ error_message }}</p>
+        <div class="response-message error" id="error-message">
+            <i class="fas fa-exclamation-circle"></i>
+            <span>{{ error_message }}</span>
+        </div>
     {% endif %}
+    
+    <!-- Progress Indicator -->
+    <div class="progress-indicator">
+        <div class="progress-steps">
+            <div class="progress-step completed" id="step-1">1</div>
+            <div class="progress-step active" id="step-2">2</div>
+            <div class="progress-step" id="step-3">3</div>
+        </div>
+        <div class="progress-labels">
+            <div class="progress-label">Details</div>
+            <div class="progress-label">Message</div>
+            <div class="progress-label">Review</div>
+        </div>
+    </div>
 
-    <form method="POST" class="email-form">
+    <!-- Contact Form -->
+    <form method="POST" class="email-form" id="contact-form">
         {% csrf_token %}
         
-        <label for="name">Name</label>
-        <input type="text" id="name" name="name" class="email-input" placeholder="Your Name">
-
-        <label for="email">Email</label>
-        <input type="email" id="email" name="email" class="email-input" placeholder="Your Email">
-
-        <label for="subject">Subject</label>
-        <input type="text" id="subject" name="subject" class="email-input" placeholder="Subject">
-
-        <label for="message">Message</label>
-        <textarea id="message" name="message" class="email-textarea" rows="5" placeholder="Write your message..."></textarea>
-
-        <button type="submit">Send Email</button>
+        <!-- Personal Information Section -->
+        <div class="form-section" id="personal-section">
+            <h4><i class="fas fa-user"></i> Personal Information</h4>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-user"></i>
+                        <input type="text" 
+                               id="name" 
+                               name="name" 
+                               class="email-input" 
+                               placeholder="Enter your full name"
+                               required
+                               minlength="2"
+                               maxlength="100"
+                               autocomplete="name">
+                    </div>
+                    <div class="validation-message" id="name-validation"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" 
+                               id="email" 
+                               name="email" 
+                               class="email-input" 
+                               placeholder="your.email@example.com"
+                               required
+                               autocomplete="email">
+                    </div>
+                    <div class="validation-message" id="email-validation"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Message Section -->
+        <div class="form-section" id="message-section">
+            <h4><i class="fas fa-comment-alt"></i> Your Message</h4>
+            
+            <div class="form-group">
+                <label for="subject">Subject</label>
+                <div class="input-with-icon">
+                    <i class="fas fa-tag"></i>
+                    <input type="text" 
+                           id="subject" 
+                           name="subject" 
+                           class="email-input" 
+                           placeholder="What is this regarding?"
+                           required
+                           minlength="3"
+                           maxlength="200">
+                </div>
+                <div class="validation-message" id="subject-validation"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="message">Message</label>
+                <textarea id="message" 
+                          name="message" 
+                          class="email-textarea" 
+                          rows="6" 
+                          placeholder="Please provide as much detail as possible..."
+                          required
+                          minlength="10"
+                          maxlength="5000"></textarea>
+                <div class="char-counter">
+                    <span id="char-count">0</span>
+                    <span>/ 5000 characters</span>
+                </div>
+                <div class="validation-message" id="message-validation"></div>
+            </div>
+            
+            <!-- Optional Fields -->
+            <div class="form-group">
+                <label for="priority" class="optional">Priority</label>
+                <select id="priority" name="priority" class="email-input">
+                    <option value="low">Low Priority</option>
+                    <option value="normal" selected>Normal Priority</option>
+                    <option value="high">High Priority</option>
+                    <option value="urgent">Urgent</option>
+                </select>
+            </div>
+            
+            <!-- File Attachment -->
+            <div class="form-group">
+                <label for="attachment" class="optional">Attachment (Optional)</label>
+                <div class="custom-file-input">
+                    <input type="file" 
+                           id="attachment" 
+                           name="attachment" 
+                           accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                           aria-label="Upload attachment">
+                    <div class="file-display">
+                        <i class="fas fa-paperclip"></i>
+                        <span id="file-name">Choose a file (PDF, DOC, JPG, PNG)</span>
+                    </div>
+                </div>
+                <div class="validation-message" id="file-validation"></div>
+            </div>
+        </div>
+        
+        <!-- Submit Section -->
+        <div class="form-section" id="submit-section">
+            <div class="form-group">
+                <div class="checkbox-container">
+                    <input type="checkbox" 
+                           id="consent" 
+                           name="consent" 
+                           required
+                           aria-label="Consent to contact">
+                    <label for="consent">
+                        I consent to being contacted regarding this inquiry and agree to the 
+                        <a href="#" target="_blank">Privacy Policy</a>
+                    </label>
+                </div>
+                <div class="validation-message" id="consent-validation"></div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="button" 
+                        class="btn-secondary" 
+                        id="clear-form"
+                        aria-label="Clear form">
+                    <i class="fas fa-eraser"></i> Clear Form
+                </button>
+                <button type="submit" 
+                        id="submit-btn"
+                        aria-label="Send email">
+                    <i class="fas fa-paper-plane"></i>
+                    <span id="submit-text">Send Message</span>
+                    <span id="submit-loader" style="display: none;">
+                        <i class="fas fa-spinner fa-spin"></i> Sending...
+                    </span>
+                </button>
+            </div>
+        </div>
     </form>
+    
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-spinner"></div>
+    </div>
+    
+    <!-- Contact Information -->
+    <div class="contact-info">
+        <div class="contact-card">
+            <i class="fas fa-envelope"></i>
+            <div class="contact-card-content">
+                <h4>Email Us</h4>
+                <p>support@c-mind.com</p>
+            </div>
+        </div>
+        
+        <div class="contact-card">
+            <i class="fas fa-phone"></i>
+            <div class="contact-card-content">
+                <h4>Call Us</h4>
+                <p>+250 786418288</p>
+            </div>
+        </div>
+        
+        <div class="contact-card">
+            <i class="fas fa-clock"></i>
+            <div class="contact-card-content">
+                <h4>Response Time</h4>
+                <p>Within 24 hours</p>
+            </div>
+        </div>
+    </div>
 </div>
+
+<!-- JavaScript -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Elements
+        const form = document.getElementById('contact-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const submitText = document.getElementById('submit-text');
+        const submitLoader = document.getElementById('submit-loader');
+        const loadingOverlay = document.getElementById('loading-overlay');
+        const clearBtn = document.getElementById('clear-form');
+        const messageTextarea = document.getElementById('message');
+        const charCount = document.getElementById('char-count');
+        const fileInput = document.getElementById('attachment');
+        const fileName = document.getElementById('file-name');
+        
+        // Validation patterns
+        const patterns = {
+            name: /^[A-Za-z\s]{2,100}$/,
+            email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+            subject: /^.{3,200}$/
+        };
+        
+        // Character counter for message
+        messageTextarea.addEventListener('input', function() {
+            const length = this.value.length;
+            charCount.textContent = length;
+            
+            if (length > 4500) {
+                charCount.classList.add('warning');
+            } else if (length > 4900) {
+                charCount.classList.add('danger');
+            } else {
+                charCount.classList.remove('warning', 'danger');
+            }
+        });
+        
+        // File input display
+        fileInput.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                const file = this.files[0];
+                fileName.textContent = file.name;
+                
+                // Validate file size (max 10MB)
+                if (file.size > 10 * 1024 * 1024) {
+                    showValidation('file-validation', 'File size must be less than 10MB', false);
+                    this.value = '';
+                    fileName.textContent = 'Choose a file (PDF, DOC, JPG, PNG)';
+                } else {
+                    showValidation('file-validation', 'File selected', true);
+                }
+            } else {
+                fileName.textContent = 'Choose a file (PDF, DOC, JPG, PNG)';
+            }
+        });
+        
+        // Real-time validation
+        function setupValidation(inputId, pattern, message) {
+            const input = document.getElementById(inputId);
+            const validationEl = document.getElementById(`${inputId}-validation`);
+            
+            input.addEventListener('input', function() {
+                const value = this.value.trim();
+                const isValid = pattern.test(value);
+                
+                if (value.length === 0) {
+                    validationEl.style.display = 'none';
+                } else {
+                    showValidation(`${inputId}-validation`, message, isValid);
+                }
+                
+                // Update progress steps
+                updateProgress();
+            });
+        }
+        
+        // Setup validations
+        setupValidation('name', patterns.name, 'Valid name');
+        setupValidation('email', patterns.email, 'Valid email address');
+        setupValidation('subject', patterns.subject, 'Valid subject');
+        
+        // Message validation
+        messageTextarea.addEventListener('input', function() {
+            const value = this.value.trim();
+            const isValid = value.length >= 10;
+            
+            if (value.length === 0) {
+                document.getElementById('message-validation').style.display = 'none';
+            } else {
+                showValidation('message-validation', 
+                    isValid ? 'Valid message' : 'Message must be at least 10 characters', 
+                    isValid
+                );
+            }
+            
+            updateProgress();
+        });
+        
+        // Consent validation
+        document.getElementById('consent').addEventListener('change', function() {
+            const isValid = this.checked;
+            showValidation('consent-validation', 
+                isValid ? 'Consent given' : 'Please give consent to continue', 
+                isValid
+            );
+            updateProgress();
+        });
+        
+        // Show validation message
+        function showValidation(elementId, message, isValid) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = `validation-message ${isValid ? 'valid' : 'invalid'}`;
+            element.style.display = 'block';
+            
+            // Add icon
+            const icon = isValid ? 'fa-check-circle' : 'fa-exclamation-circle';
+            element.innerHTML = `<i class="fas ${icon}"></i> ${message}`;
+        }
+        
+        // Update progress indicator
+        function updateProgress() {
+            const inputs = ['name', 'email', 'subject', 'message'];
+            let completed = 0;
+            
+            inputs.forEach(id => {
+                const input = document.getElementById(id);
+                if (input && input.value.trim().length > 0) {
+                    if (id === 'email') {
+                        if (patterns.email.test(input.value.trim())) completed++;
+                    } else if (id === 'name') {
+                        if (patterns.name.test(input.value.trim())) completed++;
+                    } else if (id === 'subject') {
+                        if (patterns.subject.test(input.value.trim())) completed++;
+                    } else if (id === 'message') {
+                        if (input.value.trim().length >= 10) completed++;
+                    }
+                }
+            });
+            
+            // Update progress steps
+            const steps = document.querySelectorAll('.progress-step');
+            steps.forEach((step, index) => {
+                if (index < Math.floor(completed / inputs.length * steps.length)) {
+                    step.classList.add('completed');
+                    step.classList.remove('active');
+                } else if (index === Math.floor(completed / inputs.length * steps.length)) {
+                    step.classList.add('active');
+                    step.classList.remove('completed');
+                } else {
+                    step.classList.remove('active', 'completed');
+                }
+            });
+        }
+        
+        // Clear form
+        clearBtn.addEventListener('click', function() {
+            if (confirm('Are you sure you want to clear the form?')) {
+                form.reset();
+                fileName.textContent = 'Choose a file (PDF, DOC, JPG, PNG)';
+                charCount.textContent = '0';
+                
+                // Clear validation messages
+                document.querySelectorAll('.validation-message').forEach(el => {
+                    el.style.display = 'none';
+                });
+                
+                // Reset progress
+                updateProgress();
+            }
+        });
+        
+        // Form submission
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Validate all fields
+            const isValid = validateAllFields();
+            
+            if (!isValid) {
+                // Scroll to first error
+                const firstError = document.querySelector('.validation-message.invalid');
+                if (firstError) {
+                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return;
+            }
+            
+            // Show loading state
+            submitBtn.disabled = true;
+            submitBtn.classList.add('loading');
+            submitText.style.display = 'none';
+            submitLoader.style.display = 'inline';
+            loadingOverlay.classList.add('active');
+            
+            try {
+                // Create FormData
+                const formData = new FormData(form);
+                
+                // Send request
+                const response = await fetch('', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                
+                if (response.ok) {
+                    // Show success message
+                    showToast('Email sent successfully!', 'success');
+                    
+                    // Reset form
+                    setTimeout(() => {
+                        form.reset();
+                        fileName.textContent = 'Choose a file (PDF, DOC, JPG, PNG)';
+                        charCount.textContent = '0';
+                        updateProgress();
+                    }, 1500);
+                    
+                } else {
+                    throw new Error('Server error');
+                }
+                
+            } catch (error) {
+                showToast('Failed to send email. Please try again.', 'error');
+                console.error('Form submission error:', error);
+                
+            } finally {
+                // Reset loading state
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('loading');
+                submitText.style.display = 'inline';
+                submitLoader.style.display = 'none';
+                loadingOverlay.classList.remove('active');
+            }
+        });
+        
+        // Validate all fields
+        function validateAllFields() {
+            let isValid = true;
+            
+            // Name validation
+            if (!patterns.name.test(document.getElementById('name').value.trim())) {
+                showValidation('name-validation', 'Please enter a valid name (2-100 characters, letters only)', false);
+                isValid = false;
+            }
+            
+            // Email validation
+            if (!patterns.email.test(document.getElementById('email').value.trim())) {
+                showValidation('email-validation', 'Please enter a valid email address', false);
+                isValid = false;
+            }
+            
+            // Subject validation
+            if (!patterns.subject.test(document.getElementById('subject').value.trim())) {
+                showValidation('subject-validation', 'Subject must be 3-200 characters', false);
+                isValid = false;
+            }
+            
+            // Message validation
+            const message = document.getElementById('message').value.trim();
+            if (message.length < 10) {
+                showValidation('message-validation', 'Message must be at least 10 characters', false);
+                isValid = false;
+            }
+            
+            // Consent validation
+            if (!document.getElementById('consent').checked) {
+                showValidation('consent-validation', 'Please give consent to continue', false);
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+        
+        // Show toast message
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            toast.className = `response-message ${type}`;
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+            
+            // Click to dismiss
+            toast.addEventListener('click', () => toast.remove());
+        }
+        
+        // Auto-hide existing messages
+        const existingMessage = document.getElementById('success-message') || document.getElementById('error-message');
+        if (existingMessage) {
+            setTimeout(() => {
+                existingMessage.style.opacity = '0';
+                existingMessage.style.transform = 'translateX(100%)';
+                setTimeout(() => existingMessage.remove(), 300);
+            }, 5000);
+        }
+        
+        // Initialize progress
+        updateProgress();
+    });
+</script>
 {% endblock %}

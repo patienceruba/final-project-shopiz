@@ -1,0 +1,162 @@
+{% extends 'main.html' %}
+{% load humanize %}
+{% block content %}
+<div class="checkout-container">
+    <h1>Checkout</h1>
+
+    <div class="checkout-layout">
+
+        <!-- Cart Items -->
+        <div class="checkout-items">
+            <h2>Your Items</h2>
+            <ul>
+                {% for item in cart_items %}
+                <li class="checkout-item">
+                    <span class="item-title">{{ item.product.title }}</span>
+                    <span class="item-qty">x{{ item.quantity }}</span>
+                    <span class="item-total">{{ item.total|intcomma }} RWF</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="checkout-summary">
+            <h2>Order Summary</h2>
+            <div class="summary-row">
+                <span>Subtotal:</span>
+                <span>{{ total_price|intcomma }} RWF</span>
+            </div>
+            <div class="summary-row">
+                <span>Shipping:</span>
+                <span>
+                    {% if shipping_fee == 0 %}
+                        FREE
+                    {% else %}
+                        {{ shipping_fee|intcomma }} RWF
+                    {% endif %}
+                </span>
+            </div>
+            <div class="summary-row total">
+                <span>Total:</span>
+                <span>{{ grand_total|intcomma }} RWF</span>
+            </div>
+
+            <form method="post" action="{% url 'initiate-payment' 0 %}" id="checkout-form">
+                {% csrf_token %}
+                <input type="hidden" name="buy_now_item" value="">
+                <button type="submit" class="btn-pay">Pay with MoMo</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.checkout-container {
+    max-width: 1000px;
+    margin: 2rem auto;
+    padding: 1rem;
+}
+
+.checkout-container h1 {
+    text-align: center;
+    margin-bottom: 2rem;
+    font-size: 2rem;
+}
+
+.checkout-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem;
+}
+
+.checkout-items, .checkout-summary {
+    background: #fff;
+    padding: 1.5rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+.checkout-items h2, .checkout-summary h2 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.checkout-items ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.checkout-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #eee;
+}
+
+.checkout-item:last-child {
+    border-bottom: none;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+}
+
+.summary-row.total {
+    font-weight: 700;
+    font-size: 1.2rem;
+    border-top: 1px solid #ddd;
+    padding-top: 0.75rem;
+}
+
+.btn-pay {
+    display: block;
+    width: 100%;
+    padding: 1rem;
+    margin-top: 1.5rem;
+    background-color: #10b981;
+    color: white;
+    border: none;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.btn-pay:hover {
+    background-color: #059669;
+}
+
+@media (max-width: 768px) {
+    .checkout-layout {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+document.getElementById('checkout-form').addEventListener('submit', function(e){
+    e.preventDefault();
+
+    fetch("{% url 'initiate-payment' 0 %}", {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ all_items: true })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.success && data.payment_url){
+            window.location.href = data.payment_url;
+        } else {
+            alert(data.message || 'Payment initialization failed');
+        }
+    });
+});
+</script>
+{% endblock %}

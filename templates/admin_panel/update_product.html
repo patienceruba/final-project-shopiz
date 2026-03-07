@@ -44,6 +44,17 @@
         </div>
 
         <div>
+            <label>Discount (%)</label>
+            <input type="number" step="1" name="discount" value="{{ product.discount }}">
+        </div>
+
+        <div>
+            <label>Discount Duration (days)</label>
+            <input type="number" step="1" name="discount_days" value="{% if product.discount_end_date %}{{ product.discount_end_date|date:'U'|add:'0'|timeuntil:now }}{% endif %}">
+            <small>Number of days the discount will be active.</small>
+        </div>
+
+        <div>
             <label>Category</label>
             <select name="category" required>
                 {% for cat in categories %}
@@ -83,6 +94,7 @@
         <button type="submit" class="btn btn-secondary">Update Product</button>
     </form>
 </div>
+
 
 <style>
     .inventory-form {

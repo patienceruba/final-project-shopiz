@@ -1,6 +1,9 @@
 import os
 from pathlib import Path
+from django.urls import reverse_lazy
 
+
+PROJECT_VERSION = "1.0.0"
 # Base directory
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -15,6 +18,7 @@ ALLOWED_HOSTS = ["192.168.8.103", "localhost", "127.0.0.1", '192.168.1.136']
 
 # Application definition
 INSTALLED_APPS = [
+    "jazzmin",
     'daphne',
     'django.contrib.admin',
     'django.contrib.auth',
@@ -22,14 +26,30 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.staticfiles',
     'django.contrib.messages',
+    'django.contrib.sites',
     'channels',
     'store',
     'userAuthent',
     'bot',
     'momoapi',
     'django.contrib.humanize',
+    'customer_report',
+    'allauth',
+    'allauth.account',
+    'allauth.socialaccount',
+    'allauth.socialaccount.providers.google',
+    'allauth.socialaccount.providers.github',
+    'django_extensions',
 ]
 
+SITE_ID = 2
+
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend', 
+    'allauth.account.auth_backends.AuthenticationBackend', 
+]
+
+# settings.py
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',  # Moved to second position
@@ -37,6 +57,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'allauth.account.middleware.AccountMiddleware', 
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -56,6 +77,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'store.context_processors.cart_count',
                 'store.context_processors.order_count',
+                'customer_report.context_processors.order_context',
             ],
         },
     },
@@ -70,10 +92,20 @@ DATABASES = {
         'NAME': 'ecommerce',
         'USER': 'rubayita',
         'PASSWORD': 'star12',
-        'HOST': 'localhost',  # or your database server
-        'PORT': '5432',       # default PostgreSQL port
+        'HOST': '127.0.0.1',
+        'PORT': '5432',
     }
 }
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.postgresql',
+#         'NAME': 'ecommerce',
+#         'USER': 'rubayita',
+#         'PASSWORD': 'star12',
+#         'HOST': 'host.docker.internal',
+#         'PORT': '5432',
+#     }
+# }
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -117,8 +149,10 @@ EMAIL_HOST_PASSWORD = "aotu drro cubm wumh"
 
 # Login URL
 LOGIN_URL = '/login/'
-LOGIN_REDIRECT_URL = '/store/'
-LOGOUT_REDIRECT_URL = '/login/'
+
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/'
+
 
 CHANNEL_LAYERS = {
     "default": {
@@ -126,7 +160,14 @@ CHANNEL_LAYERS = {
         "CONFIG": {"hosts": [("127.0.0.1", 6379)]},
     },
 }
-
+# CHANNEL_LAYERS = {
+#     "default": {
+#         "BACKEND": "channels_redis.core.RedisChannelLayer",
+#         "CONFIG": {
+#             "hosts": [("redis", 6379)],
+#         },
+#     },
+# }
 # WhiteNoise configuration
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
@@ -134,3 +175,43 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
 
+# JAZZMIN CONFIGURATION
+
+JAZZMIN_SETTINGS = {
+
+    # Branding
+    "site_title": "ShopiZ Admin",
+    "site_header": "ShopiZ Dashboard",
+    "site_brand": "ShopiZ",
+
+    "site_logo": "static/images/logo.png",  # optional
+    "login_logo": None,
+
+    # Welcome text
+    "welcome_sign": "Welcome to ShopiZ Admin Panel",
+
+    # Theme
+    "theme": "darkly",  # dark, modern
+
+    # Top menu
+    "topmenu_links": [
+        {"name": "Home", "url": "/", "permissions": ["auth.view_user"]},
+        {"name": "Support", "url": "/bot/dashboard/"},
+    ],
+
+    # Sidebar
+    "show_sidebar": True,
+    "navigation_expanded": True,
+
+    # Icons (FontAwesome)
+    "icons": {
+        "auth": "fas fa-users-cog",
+        "auth.user": "fas fa-user",
+        "bot.conversation": "fas fa-comments",
+        "bot.message": "fas fa-message",
+    },
+
+    # UI tweaks
+    "use_google_fonts_cdn": True,
+    "show_ui_builder": False,
+}

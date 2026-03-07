@@ -1,0 +1,245 @@
+/* ================= ROOT ================= */
+
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --accent: #22c55e;
+    --bg-light: #f8fafc;
+    --text-dark: #0f172a;
+    --text-muted: #64748b;
+}
+
+
+/* ================= GLOBAL ================= */
+
+body {
+    background: var(--bg-light);
+    color: var(--text-dark);
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+
+.container {
+    width: 95%;
+    max-width: 1400px;
+    margin: 40px auto;
+}
+
+section {
+    margin-bottom: 80px;
+}
+
+.empty {
+    color: var(--text-muted);
+    font-style: italic;
+    text-align: center;
+}
+
+
+/* ================= HERO ================= */
+
+.hero {
+    width: 100%;
+    min-height: 280px;
+    background: linear-gradient(135deg,#2563eb,#4f46e5);
+    color: white;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    border-radius: 20px;
+    text-align: center;
+
+    padding: 40px 20px;
+
+    box-shadow: 0 20px 40px rgba(37,99,235,0.3);
+}
+
+.hero h2 {
+    font-size: 2.4rem;
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+}
+
+.hero p {
+    font-size: 1.05rem;
+    opacity: 0.95;
+}
+
+
+/* ================= PRODUCTS ================= */
+
+.products {
+    width: 100%;
+    text-align: center;
+}
+
+.products h3 {
+    font-size: 1.8rem;
+    margin-bottom: 40px;
+    font-weight: 600;
+}
+
+
+/* ================= GRID ================= */
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 28px;
+}
+
+
+/* ================= CARD ================= */
+
+.product-card {
+    background: rgba(255,255,255,0.85);
+
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+
+    border-radius: 18px;
+    overflow: hidden;
+
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+
+    transition: all 0.35s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-8px) scale(1.01);
+    box-shadow: 0 20px 45px rgba(0,0,0,0.15);
+}
+
+
+/* ================= IMAGE ================= */
+
+.product-card img.product-image {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+}
+
+
+/* ================= BODY ================= */
+
+.product-card h4 {
+    padding: 15px 15px 5px;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.product-card .price {
+    padding: 0 15px;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.product-card .qty {
+    padding: 5px 15px 12px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+
+/* ================= BUTTON ================= */
+
+.cart-btn {
+    display: block;
+    margin: 0 15px 15px;
+
+    padding: 12px;
+
+    background: linear-gradient(
+        135deg,
+        var(--primary),
+        var(--primary-dark)
+    );
+
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 600;
+
+    border-radius: 10px;
+    text-align: center;
+    text-decoration: none;
+
+    transition: 0.3s ease;
+}
+
+.cart-btn:hover {
+    transform: scale(1.03);
+    filter: brightness(1.1);
+}
+
+
+/* ================= ADS ================= */
+
+.ads {
+    background: linear-gradient(135deg,#0f172a,#1e293b);
+
+    color: white;
+
+    padding: 70px 30px;
+
+    text-align: center;
+
+    border-radius: 20px;
+
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+
+.ads h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.ads p {
+    font-size: 1rem;
+    opacity: 0.85;
+}
+
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 1024px) {
+
+    .hero h2 {
+        font-size: 2rem;
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .container {
+        width: 94%;
+    }
+
+    .hero {
+        min-height: 200px;
+    }
+
+    .hero h2 {
+        font-size: 1.7rem;
+    }
+
+    .product-card img.product-image {
+        height: 160px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .hero h2 {
+        font-size: 1.4rem;
+    }
+
+    .cart-btn {
+        font-size: 0.85rem;
+    }
+
+}

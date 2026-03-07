@@ -1,19 +1,697 @@
 <div class="sidebar">
-    <ul>
-        <li><a href="#"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
-        <li><a href="#"><i class="fas fa-box"></i> Products</a></li>
-        <li><a href="#"><i class="fas fa-users"></i> Users</a></li>
-        <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
-        <li><a href="#"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+    <div class="sidebar-header">
+        <div class="user-profile">
+            <div class="avatar">
+                {% if request.user.profile_picture %}
+                    <img src="{{ request.user.profile_picture.url }}" alt="{{ request.user.username }}">
+                {% else %}
+                    <i class="fas fa-user-circle"></i>
+                {% endif %}
+            </div>
+            <div class="user-info">
+                <h3>{{ request.user.get_full_name|default:request.user.username }}</h3>
+                <span class="user-role">{{ request.user.get_role_display }}</span>
+            </div>
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggle">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+    </div>
+    
+    <div class="sidebar-search">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Search menu...">
+    </div>
+    
+    <ul class="sidebar-menu">
+        <li>
+            <a href="#" class="menu-item active">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+                <span class="menu-badge">New</span>
+            </a>
+        </li>
+        
+        <li class="menu-section">
+            <span>MANAGEMENT</span>
+        </li>
+        
+        <li>
+            <a href="#" class="menu-item">
+                <i class="fas fa-box"></i>
+                <span>Products</span>
+                <span class="menu-badge">24</span>
+            </a>
+        </li>
+        
+        <li>
+            <a href="#" class="menu-item">
+                <i class="fas fa-users"></i>
+                <span>Users</span>
+            </a>
+        </li>
+        
+        <li>
+            <a href="#" class="menu-item has-submenu">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Orders</span>
+                <i class="fas fa-chevron-right submenu-toggle"></i>
+            </a>
+            <ul class="submenu">
+                <li><a href="#">Pending Orders</a></li>
+                <li><a href="#">Completed Orders</a></li>
+                <li><a href="#">Cancelled Orders</a></li>
+            </ul>
+        </li>
+        
+        <li>
+            <a href="#" class="menu-item">
+                <i class="fas fa-chart-bar"></i>
+                <span>Analytics</span>
+            </a>
+        </li>
+        
+        {% if request.user.is_authenticated and request.user.role == 'admin' %}
+        <li class="menu-section">
+            <span>ADMINISTRATION</span>
+        </li>
+        
+        <li>
+            <a href="#" class="menu-item">
+                <i class="fas fa-cog"></i>
+                <span>System Settings</span>
+            </a>
+        </li>
+        
+        <li>
+            <a href="#" class="menu-item">
+                <i class="fas fa-shield-alt"></i>
+                <span>Permissions</span>
+            </a>
+        </li>
+        
+        <li>
+            <a href="#" class="menu-item">
+                <i class="fas fa-database"></i>
+                <span>Backup & Restore</span>
+            </a>
+        </li>
+        {% endif %}
+        
+        {% if request.user.is_authenticated and request.user.role == 'manager' %}
+        <li class="menu-section">
+            <span>MANAGER</span>
+        </li>
+        
+        <li>
+            <a href="#" class="menu-item">
+                <i class="fas fa-clipboard-list"></i>
+                <span>Reports</span>
+            </a>
+        </li>
+        
+        <li>
+            <a href="#" class="menu-item">
+                <i class="fas fa-tasks"></i>
+                <span>Task Management</span>
+            </a>
+        </li>
+        {% endif %}
+        
+        <li class="menu-section">
+            <span>ACCOUNT</span>
+        </li>
+        
+        <li>
+            <a href="#" class="menu-item">
+                <i class="fas fa-user-cog"></i>
+                <span>My Profile</span>
+            </a>
+        </li>
+        
+        <li>
+            <a href="#" class="menu-item">
+                <i class="fas fa-bell"></i>
+                <span>Notifications</span>
+                <span class="menu-badge">3</span>
+            </a>
+        </li>
+        
+        <li>
+            <a href="{% url 'logout' %}" class="menu-item logout">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </li>
     </ul>
+    
+    <div class="sidebar-footer">
+        <div class="system-status">
+            <div class="status-indicator online"></div>
+            <span>System Online</span>
+        </div>
+        <div class="current-time" id="currentTime"></div>
+    </div>
 </div>
+
 <style>
-    body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    display: flex;
+:root {
+    --sidebar-bg: #1e293b;
+    --sidebar-color: #cbd5e1;
+    --sidebar-hover: #334155;
+    --sidebar-active: #3b82f6;
+    --sidebar-border: #475569;
+    --sidebar-width: 260px;
+    --sidebar-collapsed: 70px;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    display: flex;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
 
+/* Sidebar Styles */
+.sidebar {
+    width: var(--sidebar-width);
+    background: var(--sidebar-bg);
+    color: var(--sidebar-color);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1000;
+    transition: var(--transition);
+    box-shadow: 4px 0 20px rgba(0,0,0,0.2);
+}
 
+.sidebar.collapsed {
+    width: var(--sidebar-collapsed);
+}
+
+.sidebar-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--sidebar-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: var(--transition);
+}
+
+.sidebar.collapsed .user-info {
+    opacity: 0;
+    width: 0;
+    overflow: hidden;
+}
+
+.avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--sidebar-active), #8b5cf6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.user-info h3 {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: white;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-role {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    display: block;
+    margin-top: 0.2rem;
+}
+
+.sidebar-toggle {
+    background: var(--sidebar-hover);
+    border: none;
+    color: var(--sidebar-color);
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+}
+
+.sidebar-toggle:hover {
+    background: var(--sidebar-active);
+    color: white;
+}
+
+.sidebar.collapsed .sidebar-toggle i {
+    transform: rotate(180deg);
+}
+
+/* Search */
+.sidebar-search {
+    padding: 1rem;
+    position: relative;
+}
+
+.sidebar-search i {
+    position: absolute;
+    left: 1.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 0.75rem 1rem 0.75rem 2.5rem;
+    background: var(--sidebar-hover);
+    border: 1px solid var(--sidebar-border);
+    border-radius: 8px;
+    color: white;
+    font-size: 0.9rem;
+    transition: var(--transition);
+}
+
+.sidebar-search input:focus {
+    outline: none;
+    border-color: var(--sidebar-active);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+}
+
+.sidebar.collapsed .sidebar-search {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Menu */
+.sidebar-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.sidebar-menu::-webkit-scrollbar {
+    width: 4px;
+}
+
+.sidebar-menu::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sidebar-menu::-webkit-scrollbar-thumb {
+    background: var(--sidebar-border);
+    border-radius: 4px;
+}
+
+.menu-section {
+    padding: 1rem 1.5rem 0.5rem;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.sidebar.collapsed .menu-section {
+    display: none;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    padding: 0.85rem 1.5rem;
+    color: var(--sidebar-color);
+    text-decoration: none;
+    transition: var(--transition);
+    position: relative;
+    gap: 1rem;
+}
+
+.menu-item:hover {
+    background: var(--sidebar-hover);
+    color: white;
+    padding-left: 1.75rem;
+}
+
+.menu-item.active {
+    background: linear-gradient(90deg, rgba(59, 130, 246, 0.2), transparent);
+    color: white;
+    border-left: 3px solid var(--sidebar-active);
+}
+
+.menu-item i:first-child {
+    width: 20px;
+    text-align: center;
+    font-size: 1.1rem;
+}
+
+.menu-item span:not(.menu-badge) {
+    flex: 1;
+    white-space: nowrap;
+}
+
+.menu-badge {
+    background: var(--sidebar-active);
+    color: white;
+    font-size: 0.7rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 10px;
+    min-width: 20px;
+    text-align: center;
+}
+
+.sidebar.collapsed .menu-item span:not(.menu-badge),
+.sidebar.collapsed .menu-badge {
+    opacity: 0;
+    width: 0;
+    overflow: hidden;
+}
+
+/* Submenu */
+.has-submenu {
+    position: relative;
+}
+
+.submenu-toggle {
+    transition: var(--transition);
+}
+
+.menu-item.active .submenu-toggle {
+    transform: rotate(90deg);
+}
+
+.submenu {
+    list-style: none;
+    padding: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    background: rgba(0,0,0,0.1);
+}
+
+.submenu.active {
+    max-height: 200px;
+}
+
+.submenu a {
+    display: block;
+    padding: 0.6rem 1.5rem 0.6rem 3.5rem;
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: var(--transition);
+}
+
+.submenu a:hover {
+    background: rgba(255,255,255,0.05);
+    color: white;
+    padding-left: 3.75rem;
+}
+
+.sidebar.collapsed .submenu {
+    display: none;
+}
+
+/* Logout Button */
+.menu-item.logout {
+    color: #f87171;
+}
+
+.menu-item.logout:hover {
+    background: rgba(248, 113, 113, 0.1);
+    color: #fca5a5;
+}
+
+/* Sidebar Footer */
+.sidebar-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--sidebar-border);
+    background: rgba(0,0,0,0.1);
+}
+
+.system-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.status-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.status-indicator.online {
+    background: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+.status-indicator.offline {
+    background: #ef4444;
+}
+
+.current-time {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    font-family: monospace;
+}
+
+.sidebar.collapsed .sidebar-footer span {
+    display: none;
+}
+
+.sidebar.collapsed .current-time {
+    font-size: 0.7rem;
+    text-align: center;
+}
+
+/* Main Content Adjustment */
+.main-content {
+    margin-left: var(--sidebar-width);
+    transition: var(--transition);
+    width: calc(100% - var(--sidebar-width));
+}
+
+.sidebar.collapsed ~ .main-content {
+    margin-left: var(--sidebar-collapsed);
+    width: calc(100% - var(--sidebar-collapsed));
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+    
+    .sidebar.active {
+        transform: translateX(0);
+    }
+    
+    .main-content {
+        margin-left: 0;
+        width: 100%;
+    }
+    
+    .sidebar-toggle {
+        display: none;
+    }
+}
+
+/* Animation for menu items */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.sidebar-menu li {
+    animation: slideIn 0.3s ease forwards;
+}
+
+.sidebar-menu li:nth-child(1) { animation-delay: 0.1s; }
+.sidebar-menu li:nth-child(2) { animation-delay: 0.15s; }
+.sidebar-menu li:nth-child(3) { animation-delay: 0.2s; }
+.sidebar-menu li:nth-child(4) { animation-delay: 0.25s; }
+.sidebar-menu li:nth-child(5) { animation-delay: 0.3s; }
 </style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Sidebar Toggle
+    const sidebar = document.querySelector('.sidebar');
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const mainContent = document.querySelector('.main-content');
+    
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', function() {
+            sidebar.classList.toggle('collapsed');
+            
+            // Update icon
+            const icon = this.querySelector('i');
+            icon.classList.toggle('fa-chevron-left');
+            icon.classList.toggle('fa-chevron-right');
+            
+            // Save state to localStorage
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        });
+        
+        // Load saved state
+        const isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+        if (isCollapsed) {
+            sidebar.classList.add('collapsed');
+            const icon = sidebarToggle.querySelector('i');
+            icon.classList.remove('fa-chevron-left');
+            icon.classList.add('fa-chevron-right');
+        }
+    }
+    
+    // Submenu Toggle
+    const submenuToggles = document.querySelectorAll('.has-submenu');
+    submenuToggles.forEach(item => {
+        item.addEventListener('click', function(e) {
+            if (!sidebar.classList.contains('collapsed')) {
+                e.preventDefault();
+                const submenu = this.querySelector('.submenu');
+                const icon = this.querySelector('.submenu-toggle');
+                
+                // Close other submenus
+                document.querySelectorAll('.submenu.active').forEach(active => {
+                    if (active !== submenu) {
+                        active.classList.remove('active');
+                        active.previousElementSibling.querySelector('.submenu-toggle').style.transform = '';
+                    }
+                });
+                
+                // Toggle current submenu
+                submenu.classList.toggle('active');
+                icon.style.transform = submenu.classList.contains('active') 
+                    ? 'rotate(90deg)' 
+                    : '';
+            }
+        });
+    });
+    
+    // Menu Item Active State
+    const menuItems = document.querySelectorAll('.menu-item');
+    menuItems.forEach(item => {
+        item.addEventListener('click', function(e) {
+            if (!this.classList.contains('has-submenu')) {
+                menuItems.forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            }
+        });
+    });
+    
+    // Update Current Time
+    function updateTime() {
+        const timeElement = document.getElementById('currentTime');
+        if (timeElement) {
+            const now = new Date();
+            timeElement.textContent = now.toLocaleTimeString('en-US', {
+                hour12: true,
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+    }
+    
+    updateTime();
+    setInterval(updateTime, 60000);
+    
+    // Search Functionality
+    const searchInput = document.querySelector('.sidebar-search input');
+    if (searchInput) {
+        searchInput.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const menuItems = document.querySelectorAll('.menu-item');
+            
+            menuItems.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                const li = item.closest('li');
+                
+                if (text.includes(searchTerm)) {
+                    li.style.display = '';
+                } else {
+                    li.style.display = 'none';
+                }
+            });
+        });
+    }
+    
+    // Mobile Menu Toggle
+    function initMobileMenu() {
+        const mobileMenuBtn = document.createElement('button');
+        mobileMenuBtn.className = 'mobile-menu-btn';
+        mobileMenuBtn.innerHTML = '<i class="fas fa-bars"></i>';
+        document.body.appendChild(mobileMenuBtn);
+        
+        mobileMenuBtn.addEventListener('click', function() {
+            sidebar.classList.toggle('active');
+        });
+        
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(e) {
+            if (window.innerWidth <= 768 && 
+                !sidebar.contains(e.target) && 
+                !mobileMenuBtn.contains(e.target)) {
+                sidebar.classList.remove('active');
+            }
+        });
+    }
+    
+    if (window.innerWidth <= 768) {
+        initMobileMenu();
+    }
+    
+    // User Role Specific Features
+    const userRole = "{{ request.user.role }}";
+    
+    if (userRole === 'admin') {
+        console.log('Admin features enabled');
+        // Add admin-specific JS functionality here
+    }
+    
+    if (userRole === 'manager') {
+        console.log('Manager features enabled');
+        // Add manager-specific JS functionality here
+    }
+});
+</script>

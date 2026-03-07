@@ -2,56 +2,365 @@
 {% load static %}
 
 {% block content %}
+<!-- Decorative Background Elements -->
+<div class="decoration decoration-1"></div>
+<div class="decoration decoration-2"></div>
+
 <div class="about-container">
-    <section class="about-hero">
-        <h1>About Us</h1>
-        <p>Discover who we are, what we do, and why we’re passionate about delivering excellence.</p>
+    <!-- Hero Section -->
+    <section class="about-hero scroll-animate">
+        <div class="about-hero-content">
+            <h1>About Us</h1>
+            <p>Discover who we are, what we do, and why we're passionate about delivering excellence.</p>
+            
+            <!-- Stats Counter -->
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <span class="stat-number" data-count="5000">0</span>
+                    <span class="stat-label">Happy Customers</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" data-count="100">0</span>
+                    <span class="stat-label">Team Members</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" data-count="50">0</span>
+                    <span class="stat-label">Countries Served</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" data-count="99">0</span>
+                    <span class="stat-label">Satisfaction Rate</span>
+                </div>
+            </div>
+        </div>
     </section>
 
-    <section class="about-content">
+    <!-- Content Section -->
+    <section class="about-content scroll-animate">
         <div class="about-text">
             <h2>Our Story</h2>
             <p>
                 Founded with a vision to bring innovation and simplicity to everyday business,
-                <strong>ShopiZ</strong> is more than just an e-commerce platform — it’s a
+                <strong>ShopiZ</strong> version {{version}} is more than just an e-commerce platform — it's a
                 community of passionate creators and customers.
             </p>
             <p>
-                Shopiz is dedicated to providing the best online
-                shopping experience.
-                Our mission is to offer a
-                wide selection of high-quality products at
-                affordable prices, with fast and reliable shipping.
+                Starting from a small garage in 2015, we've grown into a global platform 
+                connecting millions of buyers and sellers. Our journey has been fueled by 
+                innovation, customer focus, and a commitment to excellence.
             </p>
+            <p>
+                Today, we continue to push boundaries, leveraging cutting-edge technology 
+                to create seamless shopping experiences that delight our customers every day.
+            </p>
+            
+            <!-- <div class="achievements">
+                <div class="achievement-item">
+                    <i class="fas fa-award"></i>
+                    <span>🏆 Award-Winning Platform</span>
+                </div>
+                <div class="achievement-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>🔒 100% Secure Transactions</span>
+                </div>
+                <div class="achievement-item">
+                    <i class="fas fa-shipping-fast"></i>
+                    <span>🚚 Global Shipping Network</span>
+                </div>
+            </div> -->
         </div>
-
+        
         <div class="about-image">
-            <img src="{% static 'images/desola-lanre-ologun-IgUR1iX0mqM-unsplash.jpg' %}" alt="Our Team">
+            <img src="{% static 'logo_shopiZ/Modern_e-commerce_logo_design.png' %}" 
+                 alt="Our Team at Work"
+                 loading="lazy">
         </div>
     </section>
 
-    <section class="about-values">
+    <!-- Values Section -->
+    <section class="about-values scroll-animate">
         <h2>Our Core Values</h2>
         <div class="values-grid">
             <div class="value-item">
-                <h3>Integrity</h3>
-                <p>At Shopiz, we value customer satisfaction above all else.
-                    We strive to provide excellent service,
-                    quality products, and a seamless shopping experience.</p>
+                <h3><i class="fas fa-heart"></i> Customer First</h3>
+                <p>At Shopiz, we value customer satisfaction above all else. Every decision we make is guided by what's best for our customers.</p>
             </div>
             <div class="value-item">
-                <h3>Innovation</h3>
-                <p>We constantly explore creative solutions to improve user experiences.</p>
+                <h3><i class="fas fa-lightbulb"></i> Innovation</h3>
+                <p>We constantly explore creative solutions and embrace new technologies to improve user experiences and stay ahead of trends.</p>
             </div>
             <div class="value-item">
-                <h3>Teamwork</h3>
-                <p>We believe collaboration drives success — together, we achieve more.</p>
+                <h3><i class="fas fa-handshake"></i> Integrity</h3>
+                <p>We believe in doing business the right way. Transparency, honesty, and ethical practices are at the core of everything we do.</p>
+            </div>
+            <div class="value-item">
+                <h3><i class="fas fa-users"></i> Collaboration</h3>
+                <p>Great things happen when people work together. We foster a culture of teamwork, respect, and shared success.</p>
+            </div>
+            <div class="value-item">
+                <h3><i class="fas fa-bolt"></i> Excellence</h3>
+                <p>We're committed to delivering the highest quality in everything we do, from our platform to our customer service.</p>
+            </div>
+            <div class="value-item">
+                <h3><i class="fas fa-globe"></i> Sustainability</h3>
+                <p>We're committed to building a sustainable future through eco-friendly practices and responsible business operations.</p>
             </div>
         </div>
     </section>
 
-    <section class="about-footer">
-        <!-- <p>📍 Kigali, Rwanda | 🌐 <a href="#">www.cmind.com</a> | ✉️ contact@cmind.com</p> -->
+    <!-- Team Section -->
+    <section class="about-team scroll-animate">
+        <h2>Meet Our Leadership</h2>
+        <div class="team-grid">
+            <div class="team-member">
+                <img src="{% static 'images/team/ceo.jpg' %}" 
+                     alt="Alex Johnson - CEO" 
+                     class="member-image"
+                     loading="lazy">
+                <div class="member-info">
+                    <h3>Alex Johnson</h3>
+                    <div class="member-role">CEO & Founder</div>
+                    <p class="member-bio">Visionary leader with 15+ years in e-commerce and technology innovation.</p>
+                </div>
+            </div>
+            <div class="team-member">
+                <img src="{% static 'images/team/cto.jpg' %}" 
+                     alt="Sarah Chen - CTO" 
+                     class="member-image"
+                     loading="lazy">
+                <div class="member-info">
+                    <h3>Sarah Chen</h3>
+                    <div class="member-role">Chief Technology Officer</div>
+                    <p class="member-bio">Tech expert specializing in scalable platforms and AI-driven solutions.</p>
+                </div>
+            </div>
+            <div class="team-member">
+                <img src="{% static 'images/team/cmo.jpg' %}" 
+                     alt="Marcus Rodriguez - CMO" 
+                     class="member-image"
+                     loading="lazy">
+                <div class="member-info">
+                    <h3>Marcus Rodriguez</h3>
+                    <div class="member-role">Chief Marketing Officer</div>
+                    <p class="member-bio">Brand strategist with a passion for creating memorable customer experiences.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline Section -->
+    <section class="about-timeline scroll-animate">
+        <h2>Our Journey</h2>
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-year">2015</div>
+                <div class="timeline-content">
+                    <h3>Foundation</h3>
+                    <p>ShopiZ was founded with a mission to revolutionize online shopping. Started from a small garage with just 3 team members.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">2017</div>
+                <div class="timeline-content">
+                    <h3>First Milestone</h3>
+                    <p>Reached 10,000 customers and expanded operations to 5 countries. Introduced our mobile app.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">2020</div>
+                <div class="timeline-content">
+                    <h3>Global Expansion</h3>
+                    <p>Expanded to 25 countries, launched AI-powered recommendations, and won "Best E-commerce Platform" award.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">2023</div>
+                <div class="timeline-content">
+                    <h3>Today & Beyond</h3>
+                    <p>Serving 5M+ customers worldwide with plans for AR shopping experiences and blockchain integration.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="about-cta scroll-animate">
+        <div class="about-cta-content">
+            <h2>Join Our Journey</h2>
+            <p>Be part of our story. Whether you're shopping, selling, or partnering with us, we're excited to have you on board.</p>
+            <div class="cta-buttons">
+                <a href="" class="cta-button primary">
+                    <i class="fas fa-envelope"></i> Contact Us
+                </a>
+                <a href="" class="cta-button secondary">
+                    <i class="fas fa-shopping-cart"></i> Start Shopping
+                </a>
+                <a href="" class="cta-button secondary">
+                    <i class="fas fa-briefcase"></i> Join Our Team
+                </a>
+            </div>
+        </div>
     </section>
 </div>
+
+<!-- JavaScript -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Stats Counter Animation
+        function animateStats() {
+            const stats = document.querySelectorAll('.stat-number');
+            stats.forEach(stat => {
+                const target = parseInt(stat.getAttribute('data-count'));
+                const duration = 2000; // 2 seconds
+                const increment = target / (duration / 16); // 60fps
+                let current = 0;
+                
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    stat.textContent = Math.floor(current) + (stat.getAttribute('data-count') === '99' ? '%' : '+');
+                }, 16);
+            });
+        }
+
+        // Scroll Animation
+        function checkScroll() {
+            const elements = document.querySelectorAll('.scroll-animate');
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.classList.add('visible');
+                }
+            });
+        }
+
+        // Image hover effect
+        document.querySelectorAll('.team-member').forEach(member => {
+            member.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-15px) scale(1.02)';
+            });
+            
+            member.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(-10px)';
+            });
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Parallax effect for hero section
+        window.addEventListener('scroll', function() {
+            const scrolled = window.pageYOffset;
+            const hero = document.querySelector('.about-hero');
+            if (hero) {
+                hero.style.transform = `translateY(${scrolled * 0.5}px)`;
+            }
+        });
+
+        // Initialize
+        animateStats();
+        checkScroll();
+        window.addEventListener('scroll', checkScroll);
+
+        // Intersection Observer for better performance
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.scroll-animate').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Add hover effects to value items
+        document.querySelectorAll('.value-item').forEach(item => {
+            item.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-15px)';
+                const icon = this.querySelector('i');
+                if (icon) {
+                    icon.style.transform = 'scale(1.2) rotate(5deg)';
+                    icon.style.transition = 'transform 0.3s ease';
+                }
+            });
+            
+            item.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(-10px)';
+                const icon = this.querySelector('i');
+                if (icon) {
+                    icon.style.transform = 'scale(1) rotate(0)';
+                }
+            });
+        });
+
+        // Timeline animation
+        document.querySelectorAll('.timeline-item').forEach((item, index) => {
+            item.style.animationDelay = `${index * 0.2}s`;
+        });
+
+        // Add ripple effect to CTA buttons
+        document.querySelectorAll('.cta-button').forEach(button => {
+            button.addEventListener('click', function(e) {
+                const ripple = document.createElement('span');
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                const x = e.clientX - rect.left - size / 2;
+                const y = e.clientY - rect.top - size / 2;
+                
+                ripple.style.cssText = `
+                    position: absolute;
+                    border-radius: 50%;
+                    background: rgba(255, 255, 255, 0.7);
+                    transform: scale(0);
+                    animation: ripple 0.6s linear;
+                    width: ${size}px;
+                    height: ${size}px;
+                    top: ${y}px;
+                    left: ${x}px;
+                `;
+                
+                this.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+
+        // Add CSS for ripple animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    });
+</script>
 {% endblock %}

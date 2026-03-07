@@ -2,8 +2,10 @@ from django.core.mail import EmailMultiAlternatives
 from django.shortcuts import render
 from django.utils.html import format_html
 from store.models import Category
+from django.conf import settings
 
 def send_email_manual(request):
+    version = settings.PROJECT_VERSION
     categories = Category.objects.all()
     message_sent = False
     error_message = ""
@@ -88,5 +90,6 @@ def send_email_manual(request):
     return render(request, "messages/send_email_manual.html", {
         "message_sent": message_sent,
         "error_message": error_message,
-        "categories":categories
+        "categories":categories,
+        "version":version,
     })

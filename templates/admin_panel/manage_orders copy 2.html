@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Vendor Orders - Manage Orders{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6">
+    <link rel="stylesheet" href="{% static 'css/admin_panel/manage_orders.css' %}">
+
+    <h1 class="text-2xl font-semibold mb-4">Manage Orders - Vendor View</h1>
+    
+    <!-- Vendor Info -->
+    <div class="vendor-info">
+        Welcome back, {{ request.user.vendor.store_name|default:request.user.username }} 
+        | <strong>Your Products Only</strong>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+        <div class="card">
+            <h3>Total Orders</h3>
+            <p class="number">{{ total_vendor_orders|default:"0" }}</p>
+        </div>
+        <div class="card pending">
+            <h3>Pending</h3>
+            <p class="number">{{ pending_count|default:"0" }}</p>
+        </div>
+        <div class="card processing">
+            <h3>Processing</h3>
+            <p class="number">{{ processing_count|default:"0" }}</p>
+        </div>
+        <div class="card completed">
+            <h3>Delivered</h3>
+            <p class="number">{{ delivered_count|default:"0" }}</p>
+        </div>
+        <div class="card cancelled">
+            <h3>Revenue</h3>
+            <p class="number">RWF {{ total_revenue|default:"0" }}</p>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <div class="status-filter">
+            <label for="status">Filter by Status:</label>
+            <select id="status" onchange="filterByStatus(this.value)">
+                <option value="all">All Orders</option>
+                <option value="pending">Pending</option>
+                <option value="processing">Processing</option>
+                <option value="shipped">Shipped</option>
+                <option value="delivered">Delivered</option>
+                <option value="cancelled">Cancelled</option>
+            </select>
+        </div>
+        
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search by Order ID or Customer...">
+            <button onclick="searchOrders()">Search</button>
+        </div>
+    </div>
+
+    {% if vendor_orders %}
+    <table class="w-full border border-gray-300 shadow-sm">
+        <thead class="bg-gray-100">
+            <tr>
+                <th class="border px-4 py-2">Order ID</th>
+                <th class="border px-4 py-2">Customer</th>
+                <th class="border px-4 py-2">Transaction ID</th>
+                <th class="border px-4 py-2">Your Items</th>
+                <th class="border px-4 py-2">Your Subtotal</th>
+                <th class="border px-4 py-2">Status</th>
+                <th class="border px-4 py-2">Order Date</th>
+                <th class="border px-4 py-2">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in vendor_orders %}
+            <tr class="text-center align-top">
+                <td class="border px-4 py-2" data-label="Order ID">#{{ order.id }}</td>
+                <td class="border px-4 py-2" data-label="Customer">
+                    {{ order.user.get_full_name|default:order.user.username }}
+                </td>
+                <td class="border px-4 py-2" data-label="Transaction ID">
+                    {{ order.transaction_id|default:"-"|truncatechars:10 }}
+                </td>
+                <td class="border px-4 py-2 text-left" data-label="Your Items">
+                    <ul class="list-disc pl-5">
+                        {% for item in order.vendor_items %}
+                            <li>
+                                {{ item.product.name }} 
+                                (x{{ item.quantity }}) 
+                                - RWF {{ item.subtotal }}
+                            </li>
+                        {% empty %}
+                            <li>No items from you</li>
+                        {% endfor %}
+                    </ul>
+                </td>
+                <td class="border px-4 py-2" data-label="Your Subtotal">
+                    <span class="profit-amount">RWF {{ order.vendor_subtotal|default:"0.00" }}</span>
+                </td>
+                <td class="border px-4 py-2" data-label="Status">
+                    <span class="status-badge status-{{ order.status|lower }}">
+                        {{ order.status }}
+                    </span>
+                </td>
+                <td class="border px-4 py-2" data-label="Order Date">
+                    {{ order.created_at|date:"M d, Y H:i" }}
+                </td>
+                <td class="border px-4 py-2" data-label="Actions">
+                    <div class="action-buttons">
+                        <!-- View Details -->
+                        <a href="{% url 'vendor_order_detail' order.id %}" class="btn btn-view">
+                            View
+                        </a>
+                        
+                        <!-- Update Status Form -->
+                        <form method="POST" action="{% url 'update_vendor_order_status' order.id %}" 
+                              class="status-form">
+                            {% csrf_token %}
+                            <select name="status" onchange="this.form.submit()">
+                                <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>
+                                    Pending
+                                </option>
+                                <option value="processing" {% if order.status == 'processing' %}selected{% endif %}>
+                                    Processing
+                                </option>
+                                <option value="shipped" {% if order.status == 'shipped' %}selected{% endif %}>
+                                    Shipped
+                                </option>
+                                <option value="delivered" {% if order.status == 'delivered' %}selected{% endif %}>
+                                    Delivered
+                                </option>
+                                <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>
+                                    Cancelled
+                                </option>
+                            </select>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page=1">&laquo; First</a>
+            <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+        {% endif %}
+
+        <span class="current">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}">Next</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="no-data">
+        <p>No orders found for your products.</p>
+        <p style="font-size: 14px; margin-top: 10px;">
+            When customers order your products, they will appear here.
+        </p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- JavaScript for filtering -->
+<script>
+function filterByStatus(status) {
+    // Implement status filtering logic
+    const url = new URL(window.location.href);
+    if (status === 'all') {
+        url.searchParams.delete('status');
+    } else {
+        url.searchParams.set('status', status);
+    }
+    window.location.href = url.toString();
+}
+
+function searchOrders() {
+    const searchTerm = document.getElementById('searchInput').value;
+    const url = new URL(window.location.href);
+    if (searchTerm.trim()) {
+        url.searchParams.set('search', searchTerm.trim());
+    } else {
+        url.searchParams.delete('search');
+    }
+    window.location.href = url.toString();
+}
+
+// Set current filter in select
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const status = urlParams.get('status');
+    if (status) {
+        document.getElementById('status').value = status;
+        document.getElementById('status').value = status;
+    }
+    
+    const search = urlParams.get('search');
+    if (search) {
+        document.getElementById('searchInput').value = search;
+    }
+});
+</script>
+{% endblock %}

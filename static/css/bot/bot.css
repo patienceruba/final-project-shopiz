@@ -126,7 +126,7 @@
 }
 
 .message.sent .message-content {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #d7d8db 0%, #9b9cd8 100%);
     color: white;
     border-bottom-right-radius: 5px;
 }

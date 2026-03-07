@@ -1,0 +1,283 @@
+{% extends 'main.html' %}
+{% load static %}
+{% load humanize %}
+{% load math_filters %}
+{% load custom_filters %}
+
+{% block content %}
+
+<!-- ================= USER PANEL ================= -->
+{% if request.user.is_authenticated %}
+<section class="user-panel-modern">
+    <div class="container">
+        <div class="profile-card">
+            <div class="profile-avatar">
+                {% if user.userprofile.profile_picture %}
+                    <img src="{{ user.userprofile.profile_picture.url }}" class="profile-img" alt="Profile Picture">
+                {% else %}
+                    <div class="avatar-placeholder">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="profile-info">
+                <div class="profile-header">
+                    <h3 class="profile-name">{{ user.username }}</h3>
+                    <span class="profile-badge">Verified Shopper</span>
+                </div>
+                <p class="profile-email">{{ user.email }}</p>
+                <!-- {% if profile.phone %}
+                <p class="profile-phone">
+                    <i class="fas fa-phone-alt"></i> {{ profile.phone }}
+                </p> -->
+                {% if masked_phone %}
+                <p class="profile-phone">
+                    <i class="fas fa-phone-alt"></i> {{ masked_phone }}
+                </p>
+                {% endif %}
+
+                {% endif %}
+                
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <span class="stat-number">{{ order_count }}</span>
+                        <span class="stat-label">Orders</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">{{ cart_count }}</span>
+                        <span class="stat-label">Wishlist</span>
+                    </div>
+                </div>
+                
+                <div class="profile-actions">
+                    <a href="{% url 'profile' %}" class="btn btn-primary">
+                        <i class="fas fa-user-edit"></i> Edit Profile
+                    </a>
+                    <a href="{% url 'order_history' %}" class="btn btn-outline">
+                        <i class="fas fa-history"></i> Order History
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+
+<!-- ================= HERO ================= -->
+<section class="hero-modern">
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 class="hero-title">Shop Smart with <span class="brand-highlight">ShopiZ</span></h1>
+                <p class="hero-subtitle">Discover premium products, exclusive deals, and seamless shopping experience</p>
+                
+                <div class="hero-features">
+                    <div class="feature">
+                        <i class="fas fa-shipping-fast"></i>
+                        <span>Free Shipping</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Secure Payment</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-headset"></i>
+                        <span>24/7 Support</span>
+                    </div>
+                </div>
+                
+                <div class="hero-cta">
+                    <a href="#products" class="btn btn-secondary btn-large">
+                        <i class="fas fa-shopping-bag"></i> Shop Now
+                    </a>
+                    <a href="#categories" class="btn btn-outline btn-large">
+                        Browse Categories
+                    </a>
+                </div>
+            </div>
+            
+            <div class="hero-visual">
+                <div class="visual-card">
+                    <div class="badge">Trending</div>
+                    <img src="{% static 'images/hero-visual.svg' %}" alt="Shopping Illustration">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ================= PRODUCTS ================= -->
+<section class="products-modern" id="products">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Featured Products</h2>
+            <p class="section-subtitle">Carefully curated selection of premium items</p>
+            <a href="{% url 'all_products' %}" class="section-link">
+                View All <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        
+        <div class="product-grid-modern">
+            {% for product in products %}
+            <div class="product-card-modern">
+                <div class="product-image">
+                    {% with product.images.all|first as first_image %}
+                        {% if first_image %}
+                            <img src="{{ first_image.image.url }}" alt="{{ product.title }}">
+                        {% else %}
+                            <div class="image-placeholder">
+                                <i class="fas fa-image"></i>
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+                    
+                    <!-- Only show sale badge if discount exists and is greater than 0 -->
+                    {% if product.discounted_price and product.discounted_price < product.price %}
+                    <div class="product-badge sale">Sale</div>
+                    {% endif %}
+                    
+                    <div class="product-actions">
+                        <button class="action-btn wishlist" title="Add to Wishlist">
+                            <i class="far fa-heart"></i>
+                        </button>
+                        <button class="action-btn quickview" title="Quick View">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="product-body">
+                    <div class="product-category">{{ product.category.name }}</div>
+                    <h4 class="product-title">{{ product.title }}</h4>
+                    
+                    <!-- Updated price section with zero discount check -->
+                    <div class="product-price">
+                        {% if product.discounted_price and product.discounted_price < product.price %}
+                        <div class="price-container">
+                            <span class="current-price">
+                                RWF {{ product.discounted_price|floatformat:0|intcomma }}
+                            </span>
+                            <span class="original-price">
+                                RWF {{ product.price|floatformat:0|intcomma }}
+                            </span>
+                            <span class="discount-percent">
+                                -{{ product.price|calculate_discount_percent:product.discounted_price }}%
+                            </span>
+                        </div>
+                        {% else %}
+                        <div class="price-container">
+                            <span class="current-price">
+                                RWF {{ product.price|floatformat:0|intcomma }}
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="product-meta">
+                        <span class="stock-status {% if product.quantity > 0 %}in-stock{% else %}out-of-stock{% endif %}">
+                            {% if product.quantity > 0 %}
+                            <i class="fas fa-check-circle"></i> {{ product.quantity }} in stock
+                            {% else %}
+                            <i class="fas fa-times-circle"></i> Out of stock
+                            {% endif %}
+                        </span>
+                    </div>
+                    
+                    <div class="product-footer">
+                        <a href="{% url 'cart-basket' product.id %}" class="btn btn-cart">
+                            <i class="fas fa-shopping-cart"></i> Add to Cart
+                        </a>
+                        <a href="{% url 'product_detail' product.id %}" class="btn btn-outline">
+                            Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fas fa-box-open"></i>
+                <h3>No Products Available</h3>
+                <p>Check back soon for new arrivals</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+
+<!-- ================= ADS ================= -->
+<section class="ads-modern">
+    <div class="container">
+        <div class="ads-content">
+            <div class="ads-text">
+                <h2 class="ads-title">Elevate Your Shopping Experience</h2>
+                <p class="ads-subtitle">Join thousands of satisfied customers who trust ShopiZ for quality and reliability</p>
+                
+                <div class="trust-indicators">
+                    <div class="indicator">
+                        <span class="number">100%</span>
+                        <span class="label">Secure Payment</span>
+                    </div>
+                    <div class="indicator">
+                        <span class="number">24/7</span>
+                        <span class="label">Customer Support</span>
+                    </div>
+                    <div class="indicator">
+                        <span class="number">30-Day</span>
+                        <span class="label">Returns</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="ads-visual">
+                <div class="visual-wrapper">
+                    <img src="{% static 'images/trust-badge.svg' %}" alt="Security Badge">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ================= CATEGORIES ================= -->
+<section class="categories-modern" id="categories">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Shop by Category</h2>
+            <p class="section-subtitle">Browse our extensive collection by category</p>
+        </div>
+        
+        <div class="category-grid-modern">
+            {% for category in categories %}
+            <a href="{% url 'category_room' category.id %}" class="category-card-modern">
+                <div class="category-image">
+                    {% if category.image %}
+                        <img src="{{ category.image.url }}" alt="{{ category.name }}">
+                    {% else %}
+                        <div class="category-placeholder">
+                            <i class="fas fa-tag"></i>
+                        </div>
+                    {% endif %}
+                    <div class="category-overlay"></div>
+                </div>
+                
+                <div class="category-info">
+                    <h4 class="category-name">{{ category.name }}</h4>
+                    <span class="category-count">{{ category.product_set.count }} items</span>
+                </div>
+            </a>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fas fa-tags"></i>
+                <h3>No Categories</h3>
+                <p>Categories will appear here</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}

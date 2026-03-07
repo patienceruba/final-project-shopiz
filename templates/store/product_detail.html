@@ -1,0 +1,384 @@
+{% extends 'main.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block content %}
+
+<div class="product-detail-page">
+    <!-- Breadcrumb -->
+    <div class="product-breadcrumb">
+        <div class="container">
+            <a href="{% url 'home' %}">Home</a>
+            <span>/</span>
+            <a href="{% url 'all_products' %}">Products</a>
+            <span>/</span>
+            <a href="{% url 'category_products' product.category.id %}">{{ product.category.name }}</a>
+            <span>/</span>
+            <span>{{ product.title }}</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="product-detail-wrapper">
+            <!-- Product Images -->
+            <div class="product-images-section">
+                {% if images %}
+                <div class="product-main-image">
+                    <img src="{{ images.first.image.url }}" alt="{{ product.title }}" id="product-main-image">
+                </div>
+                
+                {% if images.count > 1 %}
+                <div class="product-thumbnails">
+                    {% for image in images %}
+                    <div class="product-thumbnail {% if forloop.first %}active{% endif %}" onclick="changeMainProductImage('{{ image.image.url }}')">
+                        <img src="{{ image.image.url }}" alt="{{ product.title }}">
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% else %}
+                <div class="product-main-image">
+                    <div class="product-image-placeholder">
+                        <i class="fas fa-image fa-3x"></i>
+                        <p>No image available</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Product Info -->
+            <div class="product-details-section">
+                <div class="product-header-info">
+                    <h1 class="product-detail-title">{{ product.title }}</h1>
+                    <div class="product-metadata">
+                        <span class="product-sku-code">SKU: {{ product.sku }}</span>
+                        <span class="product-category-name">Category: {{ product.category.name }}</span>
+                    </div>
+                </div>
+
+                <div class="product-price-section">
+                    <span class="product-current-price">RWF {{ product.price|floatformat:0|intcomma }}</span>
+                </div>
+
+                <div class="product-stock-status">
+                    {% if product.in_stock %}
+                    <div class="stock-indicator in-stock">
+                        <i class="fas fa-check-circle"></i>
+                        <span>{{ product.quantity }} in stock</span>
+                    </div>
+                    {% else %}
+                    <div class="stock-indicator out-of-stock">
+                        <i class="fas fa-times-circle"></i>
+                        <span>Out of stock</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="product-description-content">
+                    <h3>Description</h3>
+                    <p>{{ product.description|linebreaks }}</p>
+                </div>
+
+                <!-- Add to Cart -->
+                <div class="product-cart-section">
+                    {% if product.in_stock %}
+                    <form method="POST" action="{% url 'add_to_cart_from_product' product.id %}" id="product-cart-form">
+                        {% csrf_token %}
+                        <div class="product-quantity-selector">
+                            <label for="product-quantity">Quantity:</label>
+                            <div class="quantity-control-wrapper">
+                                <button type="button" class="quantity-btn decrease-btn" onclick="decreaseProductQuantity()">-</button>
+                                <input type="number" 
+                                       id="product-quantity" 
+                                       name="quantity" 
+                                       value="1" 
+                                       min="1" 
+                                       max="{{ product.quantity }}"
+                                       class="product-quantity-input">
+                                <button type="button" class="quantity-btn increase-btn" onclick="increaseProductQuantity()">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="product-cart-actions">
+                            <button type="submit" class="btn btn-primary add-to-cart-button">
+                                <i class="fas fa-shopping-cart"></i> Add to Cart
+                            </button>
+                            
+                            {% if in_cart %}
+                            <a href="{% url 'cart' %}" class="btn btn-secondary view-cart-button">
+                                <i class="fas fa-eye"></i> View in Cart ({{ cart_quantity }})
+                            </a>
+                            {% endif %}
+                        </div>
+                    </form>
+                    {% else %}
+                    <div class="product-out-of-stock">
+                        <p>This product is currently out of stock. Check back soon!</p>
+                        <button class="btn btn-outline notify-me-button" onclick="notifyMeAboutProduct({{ product.id }})">
+                            <i class="fas fa-bell"></i> Notify Me
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="product-additional-info">
+                    <div class="info-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>Added: {{ product.created|date:"F d, Y" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-user"></i>
+                        <span>Seller: {{ product.created_by.username }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Products -->
+        {% if related_products %}
+        <section class="related-products-section">
+            <h2 class="related-products-title">Related Products</h2>
+            <div class="related-products-grid">
+                {% for related in related_products %}
+                <div class="related-product-card">
+                    <div class="related-product-image">
+                        <a href="{% url 'product_detail' related.slug %}">
+                            {% with related.images.first as image %}
+                            {% if image %}
+                            <img src="{{ image.image.url }}" alt="{{ related.title }}">
+                            {% else %}
+                            <div class="related-image-placeholder">
+                                <i class="fas fa-image"></i>
+                            </div>
+                            {% endif %}
+                            {% endwith %}
+                        </a>
+                    </div>
+                    <div class="related-product-info">
+                        <h3>
+                            <a href="{% url 'product_detail' related.slug %}">{{ related.title }}</a>
+                        </h3>
+                        <div class="related-product-price">RWF {{ related.price|floatformat:0|intcomma }}</div>
+                        <a href="{% url 'product_detail' related.slug %}" class="btn btn-outline btn-sm related-product-link">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function changeMainProductImage(imageUrl) {
+    const mainImage = document.getElementById('product-main-image');
+    mainImage.src = imageUrl;
+    
+    // Update active thumbnail
+    document.querySelectorAll('.product-thumbnail').forEach(thumb => {
+        thumb.classList.remove('active');
+    });
+    event.currentTarget.classList.add('active');
+}
+
+function increaseProductQuantity() {
+    const input = document.getElementById('product-quantity');
+    const max = parseInt(input.max);
+    if (input.value < max) {
+        input.value = parseInt(input.value) + 1;
+        animateQuantityChange(input, 'increase');
+    }
+}
+
+function decreaseProductQuantity() {
+    const input = document.getElementById('product-quantity');
+    if (input.value > 1) {
+        input.value = parseInt(input.value) - 1;
+        animateQuantityChange(input, 'decrease');
+    }
+}
+
+function animateQuantityChange(inputElement, direction) {
+    inputElement.classList.add('quantity-change');
+    setTimeout(() => {
+        inputElement.classList.remove('quantity-change');
+    }, 300);
+}
+
+function notifyMeAboutProduct(productId) {
+    if (confirm('Would you like to be notified when this product is back in stock?')) {
+        const button = event.currentTarget;
+        const originalText = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+        button.disabled = true;
+        
+        fetch(`/products/${productId}/notify/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('You will be notified when this product is back in stock!', 'success');
+                button.innerHTML = '<i class="fas fa-check"></i> Notifications Active';
+            } else {
+                showNotification(data.message || 'Failed to set up notifications.', 'error');
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('Network error. Please try again.', 'error');
+            button.innerHTML = originalText;
+            button.disabled = false;
+        });
+    }
+}
+
+// Form submission handler
+document.addEventListener('DOMContentLoaded', function() {
+    const cartForm = document.getElementById('product-cart-form');
+    if (cartForm) {
+        cartForm.addEventListener('submit', function(e) {
+            const submitButton = this.querySelector('.add-to-cart-button');
+            const originalText = submitButton.innerHTML;
+            
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
+            submitButton.disabled = true;
+            
+            // Optional: Add timeout to reset button if request fails
+            setTimeout(() => {
+                submitButton.innerHTML = originalText;
+                submitButton.disabled = false;
+            }, 5000);
+        });
+    }
+    
+    // Keyboard shortcuts for quantity
+    document.addEventListener('keydown', function(e) {
+        if (e.target.tagName === 'INPUT' && e.target.type === 'number') return;
+        
+        if (e.key === '+' || e.key === '=') {
+            e.preventDefault();
+            increaseProductQuantity();
+        } else if (e.key === '-' || e.key === '_') {
+            e.preventDefault();
+            decreaseProductQuantity();
+        }
+    });
+    
+    // Quantity input validation
+    const quantityInput = document.getElementById('product-quantity');
+    if (quantityInput) {
+        quantityInput.addEventListener('input', function() {
+            const max = parseInt(this.max);
+            const min = parseInt(this.min);
+            let value = parseInt(this.value);
+            
+            if (isNaN(value)) value = min;
+            if (value > max) value = max;
+            if (value < min) value = min;
+            
+            this.value = value;
+        });
+        
+        quantityInput.addEventListener('focus', function() {
+            this.select();
+        });
+    }
+});
+
+// Helper function for notifications
+function showNotification(message, type = 'info') {
+    // Remove existing notifications
+    const existingNotifications = document.querySelectorAll('.product-notification');
+    existingNotifications.forEach(n => n.remove());
+    
+    // Create notification
+    const notification = document.createElement('div');
+    notification.className = `product-notification notification-${type}`;
+    notification.innerHTML = `
+        <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i>
+        <span>${message}</span>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Show with animation
+    setTimeout(() => notification.classList.add('show'), 10);
+    
+    // Auto remove after 3 seconds
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+
+// Get CSRF token helper
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+
+<style>
+/* Add specific styles for the product page */
+.quantity-change {
+    animation: pulseQuantity 0.3s ease;
+}
+
+@keyframes pulseQuantity {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.product-notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: white;
+    color: #111827;
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    z-index: 1000;
+    max-width: 400px;
+    transform: translateX(120%);
+    transition: transform 0.3s ease;
+    border-left: 4px solid #3b82f6;
+}
+
+.product-notification.notification-success {
+    border-left-color: #10b981;
+}
+
+.product-notification.notification-error {
+    border-left-color: #ef4444;
+}
+
+.product-notification.show {
+    transform: translateX(0);
+}
+</style>
+
+{% endblock %}

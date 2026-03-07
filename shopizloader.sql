@@ -3,103 +3,103 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 BEGIN;
 
--- Drop existing tables if they exist
-DROP TABLE IF EXISTS store_cart CASCADE;
-DROP TABLE IF EXISTS store_orderitem CASCADE;
-DROP TABLE IF EXISTS store_order CASCADE;
-DROP TABLE IF EXISTS store_productimage CASCADE;
-DROP TABLE IF EXISTS store_product CASCADE;
-DROP TABLE IF EXISTS store_category CASCADE;
-DROP TABLE IF EXISTS bot_message CASCADE;
-DROP TABLE IF EXISTS bot_conversation CASCADE;
-DROP TABLE IF EXISTS bot_knowledgebase CASCADE;
+-- -- Drop existing tables if they exist
+-- DROP TABLE IF EXISTS store_cart CASCADE;
+-- DROP TABLE IF EXISTS store_orderitem CASCADE;
+-- DROP TABLE IF EXISTS store_order CASCADE;
+-- DROP TABLE IF EXISTS store_productimage CASCADE;
+-- DROP TABLE IF EXISTS store_product CASCADE;
+-- DROP TABLE IF EXISTS store_category CASCADE;
+-- DROP TABLE IF EXISTS bot_message CASCADE;
+-- DROP TABLE IF EXISTS bot_conversation CASCADE;
+-- DROP TABLE IF EXISTS bot_knowledgebase CASCADE;
 
--- Store category table
-CREATE TABLE store_category (
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    slug VARCHAR(100) NOT NULL UNIQUE
-);
+-- -- Store category table
+-- CREATE TABLE store_category (
+--     id SERIAL PRIMARY KEY,
+--     name VARCHAR(100) NOT NULL,
+--     slug VARCHAR(100) NOT NULL UNIQUE
+-- );
 
-INSERT INTO store_category VALUES
-(1,'electronics','electronics'),
-(2,'Furniture','furniture'),
-(3,'fashion','fashion'),
-(4,'Hair and beauty','hair and beauty');
+-- INSERT INTO store_category VALUES
+-- (1,'electronics','electronics'),
+-- (2,'Furniture','furniture'),
+-- (3,'fashion','fashion'),
+-- (4,'Hair and beauty','hair and beauty');
 
--- Store product table
-CREATE TABLE store_product (
-    id SERIAL PRIMARY KEY,
-    title VARCHAR(200) NOT NULL,
-    slug VARCHAR(200) NOT NULL UNIQUE,
-    description TEXT NOT NULL,
-    price DECIMAL NOT NULL,
-    quantity INTEGER NOT NULL CHECK (quantity >= 0),
-    in_stock BOOLEAN NOT NULL,
-    is_active BOOLEAN NOT NULL,
-    created TIMESTAMP NOT NULL,
-    updated TIMESTAMP NOT NULL,
-    category_id BIGINT NOT NULL,
-    created_by_id BIGINT NOT NULL,
-    sku VARCHAR(50) NULL UNIQUE
-);
+-- -- Store product table
+-- CREATE TABLE store_product (
+--     id SERIAL PRIMARY KEY,
+--     title VARCHAR(200) NOT NULL,
+--     slug VARCHAR(200) NOT NULL UNIQUE,
+--     description TEXT NOT NULL,
+--     price DECIMAL NOT NULL,
+--     quantity INTEGER NOT NULL CHECK (quantity >= 0),
+--     in_stock BOOLEAN NOT NULL,
+--     is_active BOOLEAN NOT NULL,
+--     created TIMESTAMP NOT NULL,
+--     updated TIMESTAMP NOT NULL,
+--     category_id BIGINT NOT NULL,
+--     created_by_id BIGINT NOT NULL,
+--     sku VARCHAR(50) NULL UNIQUE
+-- );
 
-INSERT INTO store_product VALUES
-(1,'Hp elitebook 865','laptop','120 GB of SSD  16BG Memory',125000,2,true,true,'2025-09-12 17:11:34.451601','2025-10-19 17:46:16.698102',1,2,'None'),
-(2,'Brender','brender','juice making machine',3454,122,true,true,'2025-09-14 00:02:26.421426','2025-10-19 16:10:29.371336',1,2,'brn'),
-(3,'VR equipment','vr-equipment','Visual reality with high definition',566,4,true,true,'2025-09-14 00:06:31.290091','2025-10-19 14:18:03.842786',1,2,'vr');
+-- INSERT INTO store_product VALUES
+-- (1,'Hp elitebook 865','laptop','120 GB of SSD  16BG Memory',125000,2,true,true,'2025-09-12 17:11:34.451601','2025-10-19 17:46:16.698102',1,2,'None'),
+-- (2,'Brender','brender','juice making machine',3454,122,true,true,'2025-09-14 00:02:26.421426','2025-10-19 16:10:29.371336',1,2,'brn'),
+-- (3,'VR equipment','vr-equipment','Visual reality with high definition',566,4,true,true,'2025-09-14 00:06:31.290091','2025-10-19 14:18:03.842786',1,2,'vr');
 
--- Store product image table
-CREATE TABLE store_productimage (
-    id SERIAL PRIMARY KEY,
-    image VARCHAR(100) NOT NULL,
-    product_id BIGINT NOT NULL
-);
+-- -- Store product image table
+-- CREATE TABLE store_productimage (
+--     id SERIAL PRIMARY KEY,
+--     image VARCHAR(100) NOT NULL,
+--     product_id BIGINT NOT NULL
+-- );
 
-INSERT INTO store_productimage VALUES
-(1,'product_images/thisisengineering--GoKFTYnRoQ-unsplash.jpg',1),
-(2,'product_images/thisisengineering-HDPbafemBI4-unsplash.jpg',2),
-(3,'product_images/uriel-soberanes-MxVkWPiJALs-unsplash.jpg',3),
-(4,'product_images/wesson-wang-y0_vFxOHayg-unsplash_YDcDCpw.jpg',3),
-(5,'product_images/thisisengineering-zBLtU0zbJcU-unsplash.jpg',2);
+-- INSERT INTO store_productimage VALUES
+-- (1,'product_images/thisisengineering--GoKFTYnRoQ-unsplash.jpg',1),
+-- (2,'product_images/thisisengineering-HDPbafemBI4-unsplash.jpg',2),
+-- (3,'product_images/uriel-soberanes-MxVkWPiJALs-unsplash.jpg',3),
+-- (4,'product_images/wesson-wang-y0_vFxOHayg-unsplash_YDcDCpw.jpg',3),
+-- (5,'product_images/thisisengineering-zBLtU0zbJcU-unsplash.jpg',2);
 
--- Store order table
-CREATE TABLE store_order (
-    id SERIAL PRIMARY KEY,
-    created_at TIMESTAMP NOT NULL,
-    status VARCHAR(10) NOT NULL,
-    transaction_id BIGINT NULL UNIQUE,
-    user_id BIGINT NOT NULL
-);
-
-
-
--- Store order item table
-CREATE TABLE store_orderitem (
-    id SERIAL PRIMARY KEY,
-    quantity INTEGER NOT NULL CHECK (quantity >= 0),
-    order_id BIGINT NOT NULL,
-    product_id BIGINT NOT NULL
-);
+-- -- Store order table
+-- CREATE TABLE store_order (
+--     id SERIAL PRIMARY KEY,
+--     created_at TIMESTAMP NOT NULL,
+--     status VARCHAR(10) NOT NULL,
+--     transaction_id BIGINT NULL UNIQUE,
+--     user_id BIGINT NOT NULL
+-- );
 
 
 
--- Store cart table
-CREATE TABLE store_cart (
-    id SERIAL PRIMARY KEY,
-    quantity INTEGER NOT NULL CHECK (quantity >= 0),
-    reserved_until TIMESTAMP NULL,
-    product_id BIGINT NOT NULL,
-    user_id BIGINT NOT NULL
-);
+-- -- Store order item table
+-- CREATE TABLE store_orderitem (
+--     id SERIAL PRIMARY KEY,
+--     quantity INTEGER NOT NULL CHECK (quantity >= 0),
+--     order_id BIGINT NOT NULL,
+--     product_id BIGINT NOT NULL
+-- );
 
--- Bot knowledgebase table
-CREATE TABLE bot_knowledgebase (
-    id SERIAL PRIMARY KEY,
-    question TEXT NOT NULL,
-    answer TEXT NOT NULL,
-    embedding TEXT NULL
-);
+
+
+-- -- Store cart table
+-- CREATE TABLE store_cart (
+--     id SERIAL PRIMARY KEY,
+--     quantity INTEGER NOT NULL CHECK (quantity >= 0),
+--     reserved_until TIMESTAMP NULL,
+--     product_id BIGINT NOT NULL,
+--     user_id BIGINT NOT NULL
+-- );
+
+-- -- Bot knowledgebase table
+-- CREATE TABLE bot_knowledgebase (
+--     id SERIAL PRIMARY KEY,
+--     question TEXT NOT NULL,
+--     answer TEXT NOT NULL,
+--     embedding TEXT NULL
+-- );
 
 -- Insert ALL 138 knowledgebase records
 INSERT INTO bot_knowledgebase (id, question, answer, embedding) VALUES

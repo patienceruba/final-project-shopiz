@@ -4,60 +4,806 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}C-Mind Store{% endblock %}</title>
+    <meta name="description" content="C-Mind Store - Your trusted online shopping destination">
+    <meta name="keywords" content="ecommerce, shopping, online store, C-Mind">
+    <title>{% block title %}C-Mind Store - Premium Online Shopping{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
 </head>
 <body>
+    <!-- Skip to content link for accessibility -->
+    <a href="#main-content" class="skip-to-content">Skip to main content</a>
+    
+    <!-- Page Container -->
+    <div class="page-container">
+        <!-- Top Announcement Bar -->
+        <div class="announcement-bar">
+            <div class="announcement-content">
+                <span class="announcement-text">
+                    <i class="fas fa-shipping-fast"></i> Free shipping on orders over RWF 100,000
+                </span>
+                <span class="announcement-text">
+                    <i class="fas fa-gift"></i> Holiday Sale: Up to 40% off
+                </span>
+                <span class="announcement-text">
+                    <i class="fas fa-shield-alt"></i> Secure checkout
+                </span>
+            </div>
+            <button class="announcement-close" aria-label="Close announcement">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
         <!-- Main Content -->
-        <main class="content">
+        <main id="main-content" class="content">
             {% block content %}
             {% endblock %}
         </main>
-        <br>
-        <br>
-        <hr>
+
         <!-- Footer -->
         <footer class="footer">
-            <small>&copy; C-Mind 2025, all rights reserved</small>
+            <div class="footer-container">
+                <!-- Footer Top Section -->
+                <div class="footer-top">
+                    <div class="footer-brand">
+                        <div class="footer-logo-container">
+                            <div class="footer-logo">
+                                <img src="{% static 'logo_shopiZ/Modern_e-commerce_logo_design.png' %}" 
+                                    alt="ShopiZ" 
+                                    style="width:150px; height:150px; border-radius:50%; object-fit:cover;">
+                            </div>
+                            <p class="footer-tagline">Your trusted destination for premium products</p>
+                        </div>
+                        <div class="social-links">
+                            <a href="#" class="social-link" aria-label="Facebook">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="#" class="social-link" aria-label="Twitter">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="#" class="social-link" aria-label="Instagram">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <a href="#" class="social-link" aria-label="LinkedIn">
+                                <i class="fab fa-linkedin-in"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="footer-links">
+                        <div class="link-column">
+                            <h3 class="link-title">Shop</h3>
+                            <ul class="link-list">
+                                <li><a href="{% url 'home' %}">All Products</a></li>
+                                <li><a href="#">New Arrivals</a></li>
+                                <li><a href="#">Best Sellers</a></li>
+                                <li><a href="#">Sale Items</a></li>
+                                <li><a href="#">Gift Cards</a></li>
+                            </ul>
+                        </div>
+
+                        <div class="link-column">
+                            <h3 class="link-title">Support</h3>
+                            <ul class="link-list">
+                                <li><a href="#">Help Center</a></li>
+                                <li><a href="#">Contact Us</a></li>
+                                <li><a href="#">Shipping Info</a></li>
+                                <li><a href="#">Returns & Exchanges</a></li>
+                                <li><a href="#">FAQ</a></li>
+                            </ul>
+                        </div>
+
+                        <div class="link-column">
+                            <h3 class="link-title">Company</h3>
+                            <ul class="link-list">
+                                <li><a href="#">About Us</a></li>
+                                <li><a href="#">Careers</a></li>
+                                <li><a href="#">Privacy Policy</a></li>
+                                <li><a href="#">Terms of Service</a></li>
+                                <li><a href="#">Sustainability</a></li>
+                            </ul>
+                        </div>
+
+                        <div class="link-column">
+                            <h3 class="link-title">Contact</h3>
+                            <ul class="link-list">
+                                <li>
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span>123 Store Street, Kigali, Rwanda</span>
+                                </li>
+                                <li>
+                                    <i class="fas fa-phone"></i>
+                                    <span>+250786418288</span>
+                                </li>
+                                <li>
+                                    <i class="fas fa-envelope"></i>
+                                    <span>rubayitap7@gmail.com</span>
+                                </li>
+                                <li>
+                                    <i class="fas fa-clock"></i>
+                                    <span>Mon-Sub: 9AM-6PM</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Middle Section -->
+                <!-- <div class="footer-middle">
+                    <div class="newsletter">
+                        <h3 class="newsletter-title">Stay Updated</h3>
+                        <p class="newsletter-text">Subscribe to our newsletter for exclusive deals</p>
+                        <form class="newsletter-form">
+                            <input type="email" placeholder="Enter your email" class="newsletter-input" required>
+                            <button type="submit" class="newsletter-btn">
+                                <i class="fas fa-paper-plane"></i> Subscribe
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="payment-methods">
+                        <h3 class="payment-title">We Accept</h3>
+                        <div class="payment-icons"> -->
+                            <!-- <i class="fab fa-cc-visa" title="Visa"></i> -->
+                            <!-- <i class="fab fa-cc-mastercard" title="Mastercard"></i>
+                            <i class="fab fa-cc-amex" title="American Express"></i> -->
+                            <!-- <i class="fab fa-cc-paypal" title="PayPal"></i>
+                            <i class="fab fa-apple-pay" title="Apple Pay"></i>
+                            <i class="fab fa-google-pay" title="Google Pay"></i> -->
+                            <!-- <i class="fas fa-mobile-alt" title="MoMo Pay"></i>
+                            <i class="fas fa-money-bill-wave" title="Cash Pay"></i>
+                        </div>
+                    </div>
+                </div> -->
+
+                <!-- Footer Bottom Section -->
+                <div class="footer-bottom">
+                    <div class="copyright">
+                        <small>&copy; <span id="current-year"></span> C-Mind Store. All rights reserved.</small>
+                    </div>
+                    
+                    <div class="footer-legal">
+                        <a href="#" class="legal-link">Privacy Policy</a>
+                        <span class="separator">•</span>
+                        <a href="#" class="legal-link">Terms of Service</a>
+                        <span class="separator">•</span>
+                        <a href="#" class="legal-link">Cookie Policy</a>
+                    </div>
+
+                    <div class="back-to-top">
+                        <button class="back-to-top-btn" aria-label="Back to top">
+                            <i class="fas fa-chevron-up"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
         </footer>
     </div>
+
+    {% block extra_js %}{% endblock %}
+    
+    <script>
+        // Set current year in copyright
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        // Close announcement bar
+        document.querySelector('.announcement-close').addEventListener('click', function() {
+            document.querySelector('.announcement-bar').style.display = 'none';
+        });
+
+        // Back to top button
+        const backToTopBtn = document.querySelector('.back-to-top-btn');
+        
+        window.addEventListener('scroll', function() {
+            if (window.pageYOffset > 300) {
+                backToTopBtn.classList.add('visible');
+            } else {
+                backToTopBtn.classList.remove('visible');
+            }
+        });
+
+        backToTopBtn.addEventListener('click', function() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // Newsletter form submission
+        const newsletterForm = document.querySelector('.newsletter-form');
+        newsletterForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = this.querySelector('.newsletter-input').value;
+            // Here you would typically send this to your backend
+            alert('Thank you for subscribing with: ' + email);
+            this.reset();
+        });
+
+        // Add loading state to all buttons
+        document.addEventListener('click', function(e) {
+            if (e.target.tagName === 'BUTTON' || e.target.closest('button')) {
+                const button = e.target.tagName === 'BUTTON' ? e.target : e.target.closest('button');
+                if (!button.classList.contains('no-loading')) {
+                    button.classList.add('loading');
+                    setTimeout(() => {
+                        button.classList.remove('loading');
+                    }, 1000);
+                }
+            }
+        });
+    </script>
 </body>
 <style>
-    /* Reset */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+    /* ===== CSS Variables ===== */
+    :root {
+        --primary-color: #2563eb;
+        --primary-dark: #1d4ed8;
+        --primary-light: #dbeafe;
+        --secondary-color: #7e22ce;
+        --accent-color: #f59e0b;
+        --text-dark: #1f2937;
+        --text-light: #6b7280;
+        --bg-light: #f8fafc;
+        --bg-white: #ffffff;
+        --border-color: #e5e7eb;
+        --success-color: #10b981;
+        --warning-color: #f59e0b;
+        --error-color: #ef4444;
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        --radius-sm: 0.375rem;
+        --radius-md: 0.5rem;
+        --radius-lg: 0.75rem;
+        --radius-xl: 1rem;
+        --transition-fast: 150ms ease;
+        --transition-normal: 300ms ease;
+        --transition-slow: 500ms ease;
+    }
 
-/* Make the page take full height */
-html, body {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-}
+    /* ===== Base Styles ===== */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
 
-/* Flex layout container */
-.page-container {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-}
+    html {
+        scroll-behavior: smooth;
+    }
 
-/* Content area grows and pushes footer down */
-.content {
-    flex: 1;
-    padding: 20px;
-}
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        line-height: 1.6;
+        color: var(--text-dark);
+        background-color: var(--bg-light);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
 
-/* Footer fixed at bottom (only if content is short) */
-.footer {
-    background: rgba(122, 185, 222, 0.16);
-    color: black;
-    text-align: center;
-    padding: 15px;
-}
+    /* ===== Accessibility ===== */
+    .skip-to-content {
+        position: absolute;
+        top: -40px;
+        left: 0;
+        background: var(--primary-color);
+        color: white;
+        padding: 8px 16px;
+        text-decoration: none;
+        z-index: 9999;
+        transition: top 0.3s;
+    }
 
+    .skip-to-content:focus {
+        top: 0;
+    }
 
+    /* ===== Page Container ===== */
+    .page-container {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        width: 100%;
+    }
+
+    /* ===== Announcement Bar ===== */
+    .announcement-bar {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        padding: 10px 0;
+        position: relative;
+        z-index: 100;
+    }
+
+    .announcement-content {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 40px;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 20px;
+        position: relative;
+    }
+
+    .announcement-text {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .announcement-close {
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: white;
+        cursor: pointer;
+        padding: 4px;
+        border-radius: var(--radius-sm);
+        transition: background-color var(--transition-fast);
+    }
+
+    .announcement-close:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* ===== Main Content ===== */
+    .content {
+        flex: 1;
+        width: 100%;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    /* ===== Footer ===== */
+    .footer {
+        background: linear-gradient(to bottom, var(--text-dark), #111827);
+        color: white;
+        margin-top: auto;
+    }
+
+    .footer-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 60px 20px 30px;
+    }
+
+    /* Footer Top */
+    .footer-top {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 60px;
+        margin-bottom: 50px;
+    }
+
+    .footer-brand {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .footer-logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: white;
+        border-radius: 50%;
+    }
+
+    .footer-logo i {
+        color: var(--accent-color);
+        font-size: 2rem;
+    }
+
+    .footer-tagline {
+        color: #9ca3af;
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+    .social-links {
+        display: flex;
+        gap: 15px;
+        margin-top: 10px;
+    }
+
+    .social-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        color: white;
+        text-decoration: none;
+        transition: all var(--transition-normal);
+    }
+
+    .social-link:hover {
+        background: var(--primary-color);
+        transform: translateY(-3px);
+    }
+
+    .footer-links {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 40px;
+    }
+
+    .link-column {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .link-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: white;
+        margin-bottom: 10px;
+    }
+
+    .link-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .link-list li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .link-list a,
+    .link-list span {
+        color: #9ca3af;
+        text-decoration: none;
+        transition: color var(--transition-fast);
+        font-size: 0.95rem;
+    }
+
+    .link-list a:hover {
+        color: white;
+    }
+
+    .link-list i {
+        width: 20px;
+        color: var(--accent-color);
+    }
+
+    /* Footer Middle */
+    .footer-middle {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
+        padding: 40px 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        margin-bottom: 30px;
+    }
+
+    .newsletter {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .newsletter-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: white;
+    }
+
+    .newsletter-text {
+        color: #9ca3af;
+        font-size: 0.95rem;
+    }
+
+    .newsletter-form {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .newsletter-input {
+        flex: 1;
+        padding: 12px 16px;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        border-radius: var(--radius-md);
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        font-size: 1rem;
+        transition: border-color var(--transition-fast);
+    }
+
+    .newsletter-input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+    }
+
+    .newsletter-input::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .newsletter-btn {
+        padding: 12px 24px;
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all var(--transition-normal);
+    }
+
+    .newsletter-btn:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+    }
+
+    .payment-methods {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .payment-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: white;
+    }
+
+    .payment-icons {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .payment-icons i {
+        font-size: 2rem;
+        color: #9ca3af;
+        transition: color var(--transition-fast);
+    }
+
+    .payment-icons i:hover {
+        color: white;
+    }
+
+    /* Footer Bottom */
+    .footer-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 30px;
+    }
+
+    .copyright small {
+        color: #9ca3af;
+        font-size: 0.9rem;
+    }
+
+    .footer-legal {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .legal-link {
+        color: #9ca3af;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: color var(--transition-fast);
+    }
+
+    .legal-link:hover {
+        color: white;
+    }
+
+    .separator {
+        color: #6b7280;
+        font-size: 0.9rem;
+    }
+
+    .back-to-top {
+        position: relative;
+    }
+    .footer-logo-container {
+        display: flex;
+        flex-direction: column; /* stack logo and tagline vertically */
+        align-items: center;    /* center horizontally */
+        text-align: center;     /* center text inside paragraph */
+        gap: 10px;              /* optional space between logo and text */
+    }
+
+    .back-to-top-btn {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 50px;
+        height: 50px;
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(20px);
+        transition: all var(--transition-normal);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 999;
+    }
+
+    .back-to-top-btn.visible {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    .back-to-top-btn:hover {
+        background: var(--primary-dark);
+        transform: translateY(-5px);
+    }
+
+    /* ===== Loading State ===== */
+    button.loading {
+        position: relative;
+        color: transparent;
+    }
+
+    button.loading::after {
+        content: '';
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* ===== Responsive Design ===== */
+    @media (max-width: 1200px) {
+        .footer-top {
+            grid-template-columns: 1fr;
+            gap: 40px;
+        }
+
+        .footer-links {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px 60px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .announcement-content {
+            flex-direction: column;
+            gap: 10px;
+            padding-right: 40px;
+        }
+
+        .announcement-close {
+            right: 10px;
+        }
+
+        .content {
+            padding: 20px 15px;
+        }
+
+        .footer-container {
+            padding: 40px 20px 20px;
+        }
+
+        .footer-middle {
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .footer-bottom {
+            flex-direction: column;
+            gap: 20px;
+            text-align: center;
+        }
+
+        .footer-legal {
+            order: -1;
+        }
+
+        .back-to-top-btn {
+            bottom: 20px;
+            right: 20px;
+            width: 45px;
+            height: 45px;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .footer-links {
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .newsletter-form {
+            flex-direction: column;
+        }
+
+        .footer-legal {
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .separator {
+            display: none;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .announcement-text {
+            font-size: 0.8rem;
+        }
+
+        .footer-logo {
+            font-size: 1.5rem;
+        }
+
+        .link-title {
+            font-size: 1rem;
+        }
+
+        .payment-icons {
+            justify-content: center;
+        }
+
+        .back-to-top-btn {
+            bottom: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+        }
+    }
+
+    /* ===== Print Styles ===== */
+    @media print {
+        .announcement-bar,
+        .footer,
+        .back-to-top-btn,
+        .social-links {
+            display: none !important;
+        }
+
+        body {
+            background: white;
+        }
+
+        .content {
+            padding: 0;
+        }
+    }
 </style>
 </html>

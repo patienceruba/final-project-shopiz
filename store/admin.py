@@ -1,6 +1,6 @@
 from django.contrib import admin
+from django.utils.html import format_html
 from .models import Category, Product, Cart, ProductImage, OrderItem, Order, UserProfile
-
 
 @admin.register(UserProfile)
 class UserProfileAdmin(admin.ModelAdmin):
@@ -8,9 +8,11 @@ class UserProfileAdmin(admin.ModelAdmin):
 
     def profile_thumbnail(self, obj):
         if obj.profile_picture:
-            return f'<img src="{obj.profile_picture.url}" width="50" height="50" style="object-fit: cover; border-radius:50%;" />'
+            return format_html(
+                '<img src="{}" width="50" height="50" style="object-fit: cover; border-radius:50%;" />',
+                obj.profile_picture.url
+            )
         return "No Image"
-    profile_thumbnail.allow_tags = True
     profile_thumbnail.short_description = "Profile Image"
 
 @admin.register(Category)
@@ -25,24 +27,23 @@ class ProductAdmin(admin.ModelAdmin):
     list_editable = ['price', 'in_stock']
     prepopulated_fields = {'slug': ('title',)}
 
-
 @admin.register(Cart)
 class CartAdmin(admin.ModelAdmin):
-    list_display = ['id', 'product']
+    list_display = ['id', 'user', 'product', 'quantity']
 
 @admin.register(ProductImage)
-class CartAdmin(admin.ModelAdmin):
-    list_display = ['id', 'image']
+class ProductImageAdmin(admin.ModelAdmin):
+    list_display = ['id', 'product', 'image']
 
-
+class OrderItemInline(admin.TabularInline):
+    model = OrderItem
+    extra = 0
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
     list_display = ['id', 'user', 'created_at', 'status']
-    # Optionally, show products inline (recommended)
-    inlines = []
+    inlines = [OrderItemInline]
 
 @admin.register(OrderItem)
 class OrderItemAdmin(admin.ModelAdmin):
     list_display = ['id', 'order', 'product', 'quantity']
-

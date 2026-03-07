@@ -4,88 +4,431 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Register - shopWay</title>
+  <title>Create Account - shopWay</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="{% static 'css/auth/sign-up.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .register {
+      width: 100%;
+      max-width: 480px;
+      background: white;
+      border-radius: 24px;
+      padding: 40px 32px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: #333;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #666;
+      text-align: center;
+      margin-bottom: 32px;
+      font-size: 15px;
+    }
+
+    /* Messages */
+    .message {
+      background: #ef4444;
+      color: white;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      text-align: center;
+      display: none;
+    }
+
+    .message.success {
+      background: #10b981;
+    }
+
+    .message.error {
+      background: #ef4444;
+    }
+
+    /* Form */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .input-group i {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #3b82f6;
+      font-size: 16px;
+      z-index: 1;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 14px 16px 14px 45px;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      font-size: 15px;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .input-group input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+    }
+
+    .input-group input.input-error {
+      border-color: #ef4444;
+    }
+
+    /* File input */
+    .file-input-group {
+      margin-bottom: 16px;
+    }
+
+    .file-input-label {
+      display: block;
+      margin-bottom: 8px;
+      color: #555;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .custom-file-input {
+      position: relative;
+      margin-bottom: 8px;
+    }
+
+    .custom-file-input input[type="file"] {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .file-display {
+      padding: 12px 16px;
+      border: 1px dashed #e0e0e0;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #666;
+    }
+
+    .file-display i {
+      color: #3b82f6;
+      font-size: 20px;
+    }
+
+    .preview-image {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #e0e0e0;
+      display: none;
+    }
+
+    /* Password requirements */
+    .password-hints {
+      font-size: 12px;
+      color: #666;
+      margin: 8px 0 4px;
+    }
+
+    .requirements {
+      margin: 8px 0;
+    }
+
+    .requirement {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .requirement i {
+      font-size: 12px;
+      width: 14px;
+    }
+
+    .requirement i.fa-check-circle {
+      color: #10b981;
+    }
+
+    .requirement i.fa-times-circle {
+      color: #ef4444;
+    }
+
+    /* Checkbox */
+    .checkbox-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .checkbox-container input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .checkbox-container label {
+      font-size: 14px;
+      color: #555;
+    }
+
+    .checkbox-container a {
+      color: #3b82f6;
+      text-decoration: none;
+    }
+
+    .checkbox-container a:hover {
+      text-decoration: underline;
+    }
+
+    /* Button */
+    button[type="submit"] {
+      width: 100%;
+      padding: 14px;
+      background: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+      margin-bottom: 20px;
+    }
+
+    button[type="submit"]:hover {
+      background: #2563eb;
+    }
+
+    button[type="submit"]:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    /* Error messages */
+    .error-message {
+      color: #ef4444;
+      font-size: 12px;
+      margin-top: 4px;
+      display: none;
+    }
+
+    /* Sign in link */
+    .signin-link {
+      text-align: center;
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    .signin-link a {
+      color: #3b82f6;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .signin-link a:hover {
+      text-decoration: underline;
+    }
+
+    /* Trust badges */
+    .trust-badges {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #666;
+    }
+
+    .badge i {
+      color: #3b82f6;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .register {
+        padding: 32px 20px;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .trust-badges {
+        gap: 12px;
+      }
+    }
   </style>
 </head>
 <body>
   <section class="login-reg">
     <div class="register">
       <h1>Create Your Account</h1>
+      <p class="subtitle">Join thousands of happy shoppers</p>
 
-      <div class="message">
-        <!-- Messages will appear here -->
-      </div>
+      <!-- Messages container -->
+      <div class="message" id="global-message"></div>
 
       <form method="POST" enctype="multipart/form-data" id="register-form">
         {% csrf_token %}
         
+        <!-- Name row -->
         <div class="form-row">
           <div class="input-group">
             <i class="fas fa-user"></i>
-            <input type="text" name="f-name" placeholder="First name" id="f-name" required />
+            <input type="text" name="f-name" placeholder="First name" id="f-name" required 
+                   autocomplete="given-name"/>
           </div>
           
           <div class="input-group">
             <i class="fas fa-user"></i>
-            <input type="text" name="l-name" placeholder="Last name" id="l-name" required />
+            <input type="text" name="l-name" placeholder="Last name" id="l-name" required 
+                   autocomplete="family-name"/>
           </div>
         </div>
         
+        <!-- Username -->
         <div class="input-group">
           <i class="fas fa-user-circle"></i>
-          <input type="text" name="username" placeholder="Username" id="username" required />
+          <input type="text" name="username" placeholder="Username" id="username" required 
+                 autocomplete="username"/>
+          <div class="error-message" id="username-error"></div>
         </div>
         
+        <!-- Email -->
         <div class="input-group">
           <i class="fas fa-envelope"></i>
-          <input type="email" name="email" placeholder="Email" id="email" required />
+          <input type="email" name="email" placeholder="Email address" id="email" required 
+                 autocomplete="email"/>
+          <div class="error-message" id="email-error"></div>
         </div>
         
+        <!-- Profile Picture -->
         <div class="file-input-group">
           <label class="file-input-label">Profile Picture (Optional)</label>
           <div class="custom-file-input">
-            <input type="file" name="profile_picture" id="profile_picture" />
+            <input type="file" name="profile_picture" id="profile_picture" 
+                   accept="image/*"/>
             <div class="file-display">
               <i class="fas fa-cloud-upload-alt"></i>
               <span id="file-name">Choose a file...</span>
             </div>
           </div>
+          <img id="preview-image" class="preview-image" alt="Profile preview">
+          <div class="error-message" id="file-error"></div>
         </div>
         
+        <!-- Password -->
         <div class="input-group">
-          <!-- <i class="fas fa-lock"></i> -->
-          <input type="password" name="password" placeholder="Password" id="password" required />
-          <!-- <div class="password-strength">
-             <div class="strength-meter" id="strength-meter"></div> 
-          </div> -->
-          <div class="password-hints" id="password-hints">Must be at least 6 characters with a number and special character</div>
+          <i class="fas fa-lock"></i>
+          <input type="password" name="password" placeholder="Create password" id="password" required 
+                 autocomplete="new-password" minlength="6"/>
+          
+          <!-- Password hints -->
+          <div class="password-hints" id="password-hints">
+            Must be at least 6 characters with a number and special character
+          </div>
+          
+          <!-- Password requirements checklist -->
+          <div class="requirements" id="password-requirements">
+            <div class="requirement" data-rule="length">
+              <i class="far fa-times-circle"></i> At least 6 characters
+            </div>
+            <div class="requirement" data-rule="number">
+              <i class="far fa-times-circle"></i> Contains a number
+            </div>
+            <div class="requirement" data-rule="special">
+              <i class="far fa-times-circle"></i> Contains a special character
+            </div>
+          </div>
+          
           <div class="error-message" id="password-error"></div>
         </div>
         
+        <!-- Confirm Password -->
         <div class="input-group">
           <i class="fas fa-lock"></i>
-          <input type="password" name="password1" placeholder="Re-enter password" id="password1" required />
+          <input type="password" name="password1" placeholder="Confirm password" id="password1" required 
+                 autocomplete="new-password"/>
           <div class="error-message" id="password1-error"></div>
         </div>
         
+        <!-- Terms & Conditions -->
         <div class="checkbox-container">
-          <input type="checkbox" name="terms" id="terms" required />
-          <label for="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
+          <input type="checkbox" name="terms" id="terms" required/>
+          <label for="terms">
+            I agree to the <a href="#">Terms of Service</a> 
+            and <a href="#">Privacy Policy</a>
+          </label>
         </div>
         
-        <input type="submit" name="register" value="Create Account" id="register" />
+        <!-- Submit Button -->
+        <button type="submit" name="register" id="register">
+          <span id="button-text">Create Account</span>
+          <span id="button-loader" style="display: none;">
+            <i class="fas fa-spinner fa-spin"></i> Creating Account...
+          </span>
+        </button>
       </form>
+      
+      <!-- Sign In Link -->
       <div class="signin-link">
-          I have an account? click <a href="{% url 'login' %}">here</a>
+        Already have an account? <a href="{% url 'login' %}">Sign in here</a>
       </div>
 
+      <!-- Trust Badges -->
       <div class="trust-badges">
-        <div class="badge"><i class="fas fa-lock"></i> Secure registration</div>
-        <div class="badge"><i class="fas fa-shield-alt"></i> Privacy protected</div>
+        <div class="badge"><i class="fas fa-lock"></i> Secure</div>
+        <div class="badge"><i class="fas fa-shield-alt"></i> Protected</div>
+        <div class="badge"><i class="fas fa-bolt"></i> Quick</div>
       </div>
     </div>
   </section>
@@ -93,125 +436,150 @@
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       const form = document.getElementById('register-form');
+      const submitBtn = document.getElementById('register');
+      const buttonText = document.getElementById('button-text');
+      const buttonLoader = document.getElementById('button-loader');
+      const globalMessage = document.getElementById('global-message');
+      
+      const fName = document.getElementById('f-name');
+      const lName = document.getElementById('l-name');
+      const username = document.getElementById('username');
+      const email = document.getElementById('email');
       const password = document.getElementById('password');
       const password1 = document.getElementById('password1');
-      const strengthMeter = document.getElementById('strength-meter');
-      const passwordHints = document.getElementById('password-hints');
-      const passwordError = document.getElementById('password-error');
-      const password1Error = document.getElementById('password1-error');
       const fileInput = document.getElementById('profile_picture');
+      const previewImage = document.getElementById('preview-image');
       const fileName = document.getElementById('file-name');
       
-      // File input display
+      const requirementItems = document.querySelectorAll('.requirement');
+      
+      // File input handler
       fileInput.addEventListener('change', function() {
-        if (this.files.length > 0) {
-          fileName.textContent = this.files[0].name;
+        const file = this.files[0];
+        if (file) {
+          // Validate file size (max 5MB)
+          if (file.size > 5 * 1024 * 1024) {
+            showError(fileError, 'File size must be less than 5MB');
+            this.value = '';
+            return;
+          }
+          
+          // Validate file type
+          if (!file.type.startsWith('image/')) {
+            showError(fileError, 'Please select an image file');
+            this.value = '';
+            return;
+          }
+          
+          fileName.textContent = file.name;
+          
+          // Preview image
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            previewImage.src = e.target.result;
+            previewImage.style.display = 'block';
+          };
+          reader.readAsDataURL(file);
         } else {
           fileName.textContent = 'Choose a file...';
+          previewImage.style.display = 'none';
         }
       });
       
-      // Password strength meter
+      // Update password requirements
       password.addEventListener('input', function() {
-        const val = password.value;
-        const result = zxcvbn(val);
+        const val = this.value;
         
-        // Update the strength meter
-        let strength = 0;
-        let message = 'Very weak';
-        let color = '#e53e3e';
+        const rules = {
+          length: val.length >= 6,
+          number: /\d/.test(val),
+          special: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(val)
+        };
         
-        if (val.length > 0) {
-          strength = (result.score + 1) * 20; // Convert to percentage
+        requirementItems.forEach(item => {
+          const rule = item.dataset.rule;
+          const icon = item.querySelector('i');
+          const isValid = rules[rule];
           
-          switch(result.score) {
-            case 0:
-              message = 'Very weak';
-              color = '#e53e3e';
-              break;
-            case 1:
-              message = 'Weak';
-              color = '#dd6b20';
-              break;
-            case 2:
-              message = 'Fair';
-              color = '#d69e2e';
-              break;
-            case 3:
-              message = 'Good';
-              color = '#38a169';
-              break;
-            case 4:
-              message = 'Strong';
-              color = '#25855a';
-              break;
-          }
+          icon.className = isValid ? 'fas fa-check-circle' : 'far fa-times-circle';
+        });
+      });
+      
+      // Show error
+      function showError(element, message) {
+        element.textContent = message;
+        element.style.display = 'block';
+      }
+      
+      // Show global message
+      function showGlobalMessage(message, type = 'info') {
+        globalMessage.textContent = message;
+        globalMessage.className = `message ${type}`;
+        globalMessage.style.display = 'block';
+        
+        setTimeout(() => {
+          globalMessage.style.opacity = '0';
+          setTimeout(() => {
+            globalMessage.style.display = 'none';
+            globalMessage.style.opacity = '1';
+          }, 300);
+        }, 4000);
+      }
+      
+      // Form submission
+      form.addEventListener('submit', async function(event) {
+        event.preventDefault();
+        
+        // Simple validation
+        if (password.value !== password1.value) {
+          showGlobalMessage('Passwords do not match', 'error');
+          return;
         }
         
-        strengthMeter.style.width = strength + '%';
-        strengthMeter.style.background = color;
+        if (!document.getElementById('terms').checked) {
+          showGlobalMessage('Please agree to the Terms of Service', 'error');
+          return;
+        }
         
-        if (val.length > 0) {
-          passwordHints.textContent = message + ' • ' + result.feedback.suggestions.join(' • ') || 'Consider adding more special characters';
-          passwordHints.style.color = color;
-        } else {
-          passwordHints.textContent = 'Must be at least 6 characters with a number and special character';
-          passwordHints.style.color = '#718096';
+        // Show loading state
+        submitBtn.disabled = true;
+        buttonText.style.display = 'none';
+        buttonLoader.style.display = 'block';
+        
+        try {
+          const formData = new FormData(form);
+          
+          const response = await fetch('', {
+            method: 'POST',
+            body: formData,
+            headers: {
+              'X-Requested-With': 'XMLHttpRequest'
+            }
+          });
+          
+          if (response.ok) {
+            const data = await response.json();
+            
+            if (data.success) {
+              showGlobalMessage('Account created successfully!', 'success');
+              setTimeout(() => {
+                window.location.href = '/login/';
+              }, 2000);
+            } else {
+              showGlobalMessage(data.message || 'Registration failed', 'error');
+            }
+          }
+        } catch (error) {
+          showGlobalMessage('Network error. Please try again.', 'error');
+        } finally {
+          submitBtn.disabled = false;
+          buttonText.style.display = 'block';
+          buttonLoader.style.display = 'none';
         }
       });
       
-      // Confirm password validation
-      password1.addEventListener('input', function() {
-        if (password1.value !== password.value) {
-          password1Error.textContent = 'Passwords do not match';
-          password1Error.style.display = 'block';
-          password1.classList.add('input-error');
-        } else {
-          password1Error.style.display = 'none';
-          password1.classList.remove('input-error');
-        }
-      });
-
-      form.addEventListener('submit', function (event) {
-        let isValid = true;
-        const pw = password.value;
-        const pw1 = password1.value;
-        const pattern = /^(?=.*[0-9])(?=.*[!@#$%^&*])[A-Za-z0-9!@#$%^&*]{6,}$/;
-
-        // Reset errors
-        passwordError.style.display = 'none';
-        password.classList.remove('input-error');
-        password1Error.style.display = 'none';
-        password1.classList.remove('input-error');
-
-        if (!pw) {
-          passwordError.textContent = 'Please enter a password';
-          passwordError.style.display = 'block';
-          password.classList.add('input-error');
-          isValid = false;
-        } else if (!pattern.test(pw)) {
-          passwordError.textContent = 'Password must be at least 6 characters long, including at least one number and one special character.';
-          passwordError.style.display = 'block';
-          password.classList.add('input-error');
-          isValid = false;
-        }
-
-        if (!pw1) {
-          password1Error.textContent = 'Please confirm your password';
-          password1Error.style.display = 'block';
-          password1.classList.add('input-error');
-          isValid = false;
-        } else if (pw !== pw1) {
-          password1Error.textContent = 'Passwords do not match';
-          password1Error.style.display = 'block';
-          password1.classList.add('input-error');
-          isValid = false;
-        }
-
-        if (!isValid) {
-          event.preventDefault();
-        }
-      });
+      // Focus first input
+      fName.focus();
     });
   </script>
 </body>

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>shopiZ</title>
+    <title>shopiZ V{{version}}</title>
     
     <!-- External CSS & Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
@@ -12,12 +12,15 @@
     <link rel="stylesheet" href="{% static 'css/store/navbar.css' %}">
     <link rel="stylesheet" href="{% static 'css/store/hero.css' %}">
     <link rel="stylesheet" href="{% static 'css/bot/bot.css' %}">
-    <link rel="stylesheet" href="{% static 'css/store/orders.css' %}">
+    <!-- <link rel="stylesheet" href="{% static 'css/store/orders.css' %}"> -->
     <link rel="stylesheet" href="{% static 'css/messages/messages.css' %}">
     <link rel="stylesheet" href="{% static 'css/store/about-us.css' %}">
     <link rel="stylesheet" href="{% static 'css/store/home.css' %}">
     <link rel="stylesheet" href="{% static 'css/store/profile-hero.css' %}">
-    <link rel="icon" href="{% static 'images/shopiZ.webp' %}" >
+    <link rel="stylesheet" href="{% static 'css/store/order_history.css' %}">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <!-- <link rel="stylesheet" href="{% static 'css/store/cart-basket.css' %}"> -->
+    <link rel="icon" href="{% static 'logo_shopiZ/Modern_e-commerce_logo_design.png' %}" >
 
     <style>
         /* Reset + Full Height */

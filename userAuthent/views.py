@@ -181,27 +181,61 @@ def activate(request, uidb64, token):
 
 
 # -------------------- Password Reset --------------------
+# def password_reset_request(request):
+#     if request.method == "POST":
+#         email = request.POST.get("email")
+#         user = User.objects.filter(email=email).first()
+#         if user:
+#             subject = "Chat Password Reset"
+#             context = {
+#                 "email": user.email,
+#                 "domain": request.get_host(),
+#                 "protocol": "http",
+#                 "uid": urlsafe_base64_encode(force_bytes(user.pk)),
+#                 "token": default_token_generator.make_token(user),
+#             }
+#             message = render_to_string("auth/password_reset_email.html", context)
+#             email_message = EmailMessage(subject, message, settings.DEFAULT_FROM_EMAIL, [user.email])
+#             email_message.content_subtype = "html"
+#             email_message.send()
+#         messages.success(request, "If an account exists, a reset link has been sent.")
+#         return redirect("password_reset_done")
+#     return render(request, "auth/request-to-reset-password.html")
+
 def password_reset_request(request):
     if request.method == "POST":
         email = request.POST.get("email")
-        user = User.objects.filter(email=email).first()
-        if user:
-            subject = "Chat Password Reset"
-            context = {
-                "email": user.email,
-                "domain": request.get_host(),
-                "protocol": "http",
-                "uid": urlsafe_base64_encode(force_bytes(user.pk)),
-                "token": default_token_generator.make_token(user),
-            }
-            message = render_to_string("auth/password_reset_email.html", context)
-            email_message = EmailMessage(subject, message, settings.DEFAULT_FROM_EMAIL, [user.email])
-            email_message.content_subtype = "html"
-            email_message.send()
-        messages.success(request, "If an account exists, a reset link has been sent.")
-        return redirect("password_reset_done")
-    return render(request, "auth/request-to-reset-password.html")
 
+        user = User.objects.filter(email=email).first()
+
+        if not user:
+            messages.error(request, "No account found with this email address.")
+            return redirect("password_reset_request")
+
+        subject = "Chat Password Reset"
+        context = {
+            "email": user.email,
+            "domain": request.get_host(),
+            "protocol": "http",
+            "uid": urlsafe_base64_encode(force_bytes(user.pk)),
+            "token": default_token_generator.make_token(user),
+        }
+
+        message = render_to_string("auth/password_reset_email.html", context)
+
+        email_message = EmailMessage(
+            subject,
+            message,
+            settings.DEFAULT_FROM_EMAIL,
+            [user.email]
+        )
+        email_message.content_subtype = "html"
+        email_message.send()
+
+        messages.success(request, "Password reset link sent to your email.")
+        return redirect("password_reset_done")
+
+    return render(request, "auth/request-to-reset-password.html")
 
 def password_reset_confirm(request, uidb64, token):
     try:
