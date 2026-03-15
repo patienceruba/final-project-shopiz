@@ -43,7 +43,10 @@
             <label>Discount Duration (days)</label>
             <input type="number" name="discount_days" min="1" placeholder="Enter discount duration in days">
         </div>
-
+        <div>
+            <label>featured</label>
+            <input type="checkbox" name="is_featured" {% if product.is_featured %}checked{% endif %}>
+        </div>
         <div>
             <label>Category</label>
             <select name="category" required>

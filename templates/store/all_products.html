@@ -19,7 +19,7 @@
                 <nav class="breadcrumb-nav" aria-label="breadcrumb">
                     <ol class="breadcrumb-list">
                         <li class="breadcrumb-item">
-                            <a href="{% url 'home' %}"><i class="fas fa-home"></i> Home</a>
+                            <a href="{% url 'store:home' %}"><i class="fas fa-home"></i> Home</a>
                         </li>
                         <li class="breadcrumb-separator">/</li>
                         <li class="breadcrumb-item active" aria-current="page">Products</li>
@@ -92,7 +92,7 @@
                             </div>
                             <div class="filter-body">
                                 <div class="search-filter">
-                                    <form method="GET" action="{% url 'all_products' %}" id="search-form">
+                                    <form method="GET" action="{% url 'store:all_products' %}" id="search-form">
                                         <div class="input-group">
                                             <input type="text" 
                                                    name="q" 
@@ -429,7 +429,7 @@
                         <article class="product-card">
                             <!-- Product Image -->
                             <div class="product-image-wrapper">
-                                <a href="{% url 'product_detail' product.slug %}" class="product-image-link">
+                                <div class="product-image-link">
                                     {% with product.images.first as image %}
                                     {% if image %}
                                     <img src="{{ image.image.url }}" 
@@ -442,7 +442,7 @@
                                     </div>
                                     {% endif %}
                                     {% endwith %}
-                                </a>
+                                </div>
                                 
                                 <!-- Product Badges -->
                                 <div class="product-badges">
@@ -452,7 +452,7 @@
                                     </span>
                                     {% endif %}
                                     
-                                    {% if product.discounted_price and product.discounted_price < product.price %}
+                                    {% if product.discount and product.discount < product.price %}
                                     <span class="badge badge-sale">
                                         <i class="fas fa-fire"></i> Sale
                                     </span>
@@ -492,11 +492,8 @@
                                 </div>
                                 
                                 <!-- Add to Cart Button -->
-                                <button class="btn-add-to-cart" 
-                                        onclick="addToCart({{ product.id }}, event)"
-                                        {% if not product.in_stock %}disabled{% endif %}>
-                                    <i class="fas fa-shopping-cart"></i>
-                                    <span>Add to Cart</span>
+                                <button class="btn btn-cart" onclick="addToCart({{ product.id }}, event)" data-product-id="{{ product.id }}">
+                                    <i class="fas fa-shopping-cart"></i> Add to Cart
                                 </button>
                             </div>
                             
@@ -514,7 +511,7 @@
                                 
                                 <!-- Title -->
                                 <h3 class="product-title">
-                                    <a href="{% url 'product_detail' product.slug %}">
+                                    <a href="{% url 'store:product_detail' product.slug %}">
                                         {{ product.title }}
                                     </a>
                                 </h3>
@@ -526,27 +523,27 @@
                                 
                                 <!-- Price -->
                                 <div class="product-price">
-                                    {% if product.discounted_price and product.discounted_price < product.price %}
-                                    <div class="price-container">
-                                        <span class="current-price">
-                                             {{ product.discounted_price|floatformat:0|intcomma }}
-                                        </span>
-                                        <span class="original-price">
-                                             {{ product.price|floatformat:0|intcomma }}
-                                        </span>
-                                        <span class="discount-percent">
-                                            -{{ product.price|calculate_discount_percent:product.discounted_price }}%
-                                        </span>
-                                    </div>
+                                    {% if product.discount and product.discount > 0 %}
+                                        <div class="price-container">
+                                            <span class="current-price">
+                                                {{ product.discounted_price|floatformat:0|intcomma }}
+                                            </span>
+                                            <span class="original-price">
+                                                {{ product.price|floatformat:0|intcomma }}
+                                            </span>
+                                            <span class="discount-percent">
+                                                -{{ product.discount }}%
+                                            </span>
+                                        </div>
                                     {% else %}
-                                    <div class="price-container">
-                                        <span class="current-price">
-                                             {{ product.price|floatformat:0|intcomma }}
-                                        </span>
-                                    </div>
+                                        <div class="price-container">
+                                            <span class="current-price">
+                                                {{ product.price|floatformat:0|intcomma }}
+                                            </span>
+                                        </div>
                                     {% endif %}
                                 </div>
-                                
+                                                                
                                 <!-- Stock Status -->
                                 <div class="product-stock">
                                     {% if product.in_stock %}
@@ -603,7 +600,7 @@
                                 <button class="btn btn-primary" onclick="clearAllFilters()">
                                     <i class="fas fa-broom"></i> Clear All Filters
                                 </button>
-                                <a href="{% url 'all_products' %}" class="btn btn-outline">
+                                <a href="{% url 'store:all_products' %}" class="btn btn-outline">
                                     <i class="fas fa-redo"></i> Reset to Default
                                 </a>
                             </div>
@@ -701,11 +698,11 @@
     </main>
 </div>
 
-<!-- Quick View Modal -->
+<!-- Quick View Modal - FIXED: No double scroll -->
 <div id="quickViewModal" class="modal">
     <div class="modal-overlay" onclick="closeQuickView()"></div>
     <div class="modal-container">
-        <div class="modal-content quick-view-modal">
+        <div class="modal-content">
             <button class="modal-close" onclick="closeQuickView()" aria-label="Close">
                 <i class="fas fa-times"></i>
             </button>
@@ -733,7 +730,7 @@
 <script src="{% static 'js/store/all_products.js' %}"></script>
 
 <style>
-    /* Quick View Modal Styles */
+    /* ========== MODAL STYLES - FIXED: No double scroll ========== */
     .modal {
         display: none;
         position: fixed;
@@ -745,7 +742,7 @@
     }
     
     .modal-overlay {
-        position: absolute;
+        position: fixed;
         top: 0;
         left: 0;
         width: 100%;
@@ -755,20 +752,27 @@
     }
     
     .modal-container {
-        position: relative;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
         width: 90%;
         max-width: 1000px;
-        margin: 50px auto;
+        max-height: 90vh;
         background: white;
         border-radius: 12px;
         box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
         animation: slideIn 0.3s ease;
-        max-height: calc(100vh - 100px);
-        overflow-y: auto;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
     }
     
     .modal-content {
-        position: relative;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
     }
     
     .modal-close {
@@ -795,6 +799,9 @@
     
     .modal-body {
         padding: 30px;
+        overflow-y: auto;
+        flex: 1;
+        min-height: 0;
     }
     
     /* Quick View Product Styles */
@@ -823,12 +830,12 @@
     
     @keyframes slideIn {
         from {
-            transform: translateY(-30px);
             opacity: 0;
+            transform: translate(-50%, -40%);
         }
         to {
-            transform: translateY(0);
             opacity: 1;
+            transform: translate(-50%, -50%);
         }
     }
     
@@ -846,6 +853,34 @@
     @keyframes pulse {
         0% { transform: scale(1); }
         50% { transform: scale(1.2); }
+        100% { transform: scale(1); }
+    }
+    
+    @keyframes modalSlideIn {
+        0% {
+            opacity: 0;
+            transform: translate(-50%, -45%) scale(0.95);
+        }
+        100% {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+    }
+    
+    @keyframes contentFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes buttonPop {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
         100% { transform: scale(1); }
     }
     
@@ -874,8 +909,7 @@
     @media (max-width: 768px) {
         .modal-container {
             width: 95%;
-            margin: 20px auto;
-            max-height: calc(100vh - 40px);
+            max-height: 95vh;
         }
         
         .modal-body {
@@ -979,29 +1013,194 @@ window.openQuickView = function(productId, event) {
     const btn = event?.currentTarget;
     const originalText = btn ? btn.innerHTML : '';
     
-    // Show loading state on button if provided
+    // Show loading state on button
     if (btn) {
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
         btn.disabled = true;
+        btn.style.transform = 'scale(0.95)';
+        btn.style.transition = 'transform 0.2s ease';
     }
     
     const modal = document.getElementById('quickViewModal');
     const content = document.getElementById('quick-view-content');
     
-    // Show modal with loading state
-    modal.style.display = 'block';
+    // Disable body scroll and prevent layout shift
     document.body.style.overflow = 'hidden';
+    document.body.style.paddingRight = '15px';
     
-    // Loading state
+    // Show modal
+    modal.style.display = 'block';
+    
+    // Loading skeleton
     content.innerHTML = `
-        <div class="text-center p-5">
-            <i class="fas fa-spinner fa-spin fa-3x text-primary"></i>
-            <p class="mt-3 text-muted">Loading product details...</p>
+        <div class="quick-view-skeleton">
+            <div class="skeleton-left">
+                <div class="skeleton-image"></div>
+                <div class="skeleton-thumbnails">
+                    <div class="skeleton-thumb"></div>
+                    <div class="skeleton-thumb"></div>
+                    <div class="skeleton-thumb"></div>
+                </div>
+            </div>
+            <div class="skeleton-right">
+                <div class="skeleton-category"></div>
+                <div class="skeleton-title"></div>
+                <div class="skeleton-price"></div>
+                <div class="skeleton-stock"></div>
+                <div class="skeleton-description">
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line"></div>
+                </div>
+                <div class="skeleton-actions">
+                    <div class="skeleton-button"></div>
+                    <div class="skeleton-button-small"></div>
+                </div>
+            </div>
         </div>
+        <style>
+            .quick-view-skeleton {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 30px;
+                padding: 20px;
+                animation: skeletonFade 1.5s infinite ease-in-out;
+            }
+            
+            .skeleton-left, .skeleton-right {
+                display: flex;
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .skeleton-image {
+                width: 100%;
+                height: 300px;
+                background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+                background-size: 200% 100%;
+                animation: skeletonLoading 1.5s infinite;
+                border-radius: 12px;
+            }
+            
+            .skeleton-thumbnails {
+                display: flex;
+                gap: 10px;
+            }
+            
+            .skeleton-thumb {
+                width: 70px;
+                height: 70px;
+                background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+                background-size: 200% 100%;
+                animation: skeletonLoading 1.5s infinite;
+                border-radius: 8px;
+            }
+            
+            .skeleton-category {
+                width: 120px;
+                height: 24px;
+                background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+                background-size: 200% 100%;
+                animation: skeletonLoading 1.5s infinite;
+                border-radius: 4px;
+            }
+            
+            .skeleton-title {
+                width: 100%;
+                height: 32px;
+                background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+                background-size: 200% 100%;
+                animation: skeletonLoading 1.5s infinite;
+                border-radius: 4px;
+            }
+            
+            .skeleton-price {
+                width: 200px;
+                height: 48px;
+                background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+                background-size: 200% 100%;
+                animation: skeletonLoading 1.5s infinite;
+                border-radius: 4px;
+            }
+            
+            .skeleton-stock {
+                width: 150px;
+                height: 28px;
+                background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+                background-size: 200% 100%;
+                animation: skeletonLoading 1.5s infinite;
+                border-radius: 20px;
+            }
+            
+            .skeleton-description {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .skeleton-line {
+                width: 100%;
+                height: 16px;
+                background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+                background-size: 200% 100%;
+                animation: skeletonLoading 1.5s infinite;
+                border-radius: 4px;
+            }
+            
+            .skeleton-line:last-child {
+                width: 80%;
+            }
+            
+            .skeleton-actions {
+                display: flex;
+                gap: 15px;
+                margin-top: 20px;
+            }
+            
+            .skeleton-button {
+                flex: 1;
+                height: 48px;
+                background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+                background-size: 200% 100%;
+                animation: skeletonLoading 1.5s infinite;
+                border-radius: 8px;
+            }
+            
+            .skeleton-button-small {
+                width: 48px;
+                height: 48px;
+                background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+                background-size: 200% 100%;
+                animation: skeletonLoading 1.5s infinite;
+                border-radius: 8px;
+            }
+            
+            @keyframes skeletonLoading {
+                0% { background-position: 200% 0; }
+                100% { background-position: -200% 0; }
+            }
+            
+            @keyframes skeletonFade {
+                0%, 100% { opacity: 1; }
+                50% { opacity: 0.8; }
+            }
+            
+            @media (max-width: 768px) {
+                .quick-view-skeleton {
+                    grid-template-columns: 1fr;
+                }
+            }
+        </style>
     `;
     
-    // Load product data via AJAX
-    fetch(`/quick-view/${productId}/`, {
+    // Add animation to modal container
+    const modalContainer = modal.querySelector('.modal-container');
+    if (modalContainer) {
+        modalContainer.style.animation = 'modalSlideIn 0.4s ease';
+    }
+    
+    // Fetch product data
+    fetch(`/api/product-detail/${productId}/`, {
         method: 'GET',
         headers: {
             'X-Requested-With': 'XMLHttpRequest',
@@ -1015,63 +1214,154 @@ window.openQuickView = function(productId, event) {
         return response.json();
     })
     .then(data => {
-        if (data.success) {
-            // Insert product details - use the HTML directly from the response
-            content.innerHTML = data.html;
-            
-            // Add any event listeners for buttons inside the quick view
-            attachQuickViewEvents(productId);
-        } else {
-            throw new Error(data.error || 'Failed to load product details');
-        }
+        // Fade out skeleton
+        content.style.opacity = '0';
+        content.style.transition = 'opacity 0.3s ease';
         
-        // Reset button state
-        if (btn) {
-            btn.innerHTML = originalText;
-            btn.disabled = false;
-        }
+        setTimeout(() => {
+            const html = buildQuickViewHTML(data);
+            content.innerHTML = html;
+            content.style.opacity = '1';
+            
+            // Add entrance animation for content
+            const quickViewProduct = content.querySelector('.qv-container');
+            if (quickViewProduct) {
+                quickViewProduct.style.animation = 'contentFadeIn 0.5s ease';
+            }
+            
+            // Reset button state
+            if (btn) {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                btn.style.transform = 'scale(1)';
+                
+                btn.style.animation = 'buttonPop 0.4s ease';
+                setTimeout(() => {
+                    btn.style.animation = '';
+                }, 400);
+            }
+        }, 300);
     })
     .catch(error => {
         console.error('Quick View Error:', error);
         
         content.innerHTML = `
-            <div class="text-center p-5">
-                <i class="fas fa-exclamation-circle fa-3x text-danger mb-3"></i>
-                <h4 class="text-danger">Failed to Load Product</h4>
-                <p class="text-muted mb-4">${error.message || 'Unable to load product details.'}</p>
-                <div class="d-flex gap-2 justify-content-center">
-                    <button class="btn btn-primary" onclick="openQuickView(${productId}, event)">
+            <div class="quick-view-error">
+                <div class="error-icon">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <h4 class="error-title">Oops! Something went wrong</h4>
+                <p class="error-message">${error.message || 'Unable to load product details.'}</p>
+                <div class="error-actions">
+                    <button class="error-btn primary" onclick="openQuickView(${productId}, event)">
                         <i class="fas fa-redo"></i> Try Again
                     </button>
-                    <button class="btn btn-secondary" onclick="closeQuickView()">
+                    <button class="error-btn secondary" onclick="closeQuickView()">
                         <i class="fas fa-times"></i> Close
                     </button>
                 </div>
             </div>
+            <style>
+                .quick-view-error {
+                    text-align: center;
+                    padding: 60px 40px;
+                    animation: errorFadeIn 0.5s ease;
+                }
+                
+                .error-icon {
+                    width: 80px;
+                    height: 80px;
+                    margin: 0 auto 20px;
+                    background: linear-gradient(135deg, #fee2e2, #fecaca);
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    animation: errorShake 0.5s ease;
+                }
+                
+                .error-icon i {
+                    font-size: 40px;
+                    color: #dc2626;
+                }
+                
+                .error-title {
+                    font-size: 24px;
+                    font-weight: 600;
+                    color: #111827;
+                    margin-bottom: 10px;
+                }
+                
+                .error-message {
+                    color: #6b7280;
+                    margin-bottom: 30px;
+                }
+                
+                .error-actions {
+                    display: flex;
+                    gap: 15px;
+                    justify-content: center;
+                }
+                
+                .error-btn {
+                    padding: 12px 30px;
+                    border: none;
+                    border-radius: 8px;
+                    font-size: 16px;
+                    font-weight: 500;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 8px;
+                }
+                
+                .error-btn.primary {
+                    background: linear-gradient(135deg, #3b82f6, #2563eb);
+                    color: white;
+                    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+                }
+                
+                .error-btn.primary:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+                }
+                
+                .error-btn.secondary {
+                    background: #f3f4f6;
+                    color: #4b5563;
+                }
+                
+                .error-btn.secondary:hover {
+                    background: #e5e7eb;
+                }
+                
+                @keyframes errorShake {
+                    0%, 100% { transform: translateX(0); }
+                    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+                    20%, 40%, 60%, 80% { transform: translateX(5px); }
+                }
+                
+                @keyframes errorFadeIn {
+                    from {
+                        opacity: 0;
+                        transform: translateY(20px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+            </style>
         `;
         
-        // Reset button state
         if (btn) {
             btn.innerHTML = originalText;
             btn.disabled = false;
+            btn.style.transform = 'scale(1)';
         }
     });
 };
-
-// Helper function to attach events to quick view buttons
-function attachQuickViewEvents(productId) {
-    // Find and attach event to Add to Cart button inside quick view
-    const addToCartBtn = document.querySelector('#quick-view-content .btn-secondary');
-    if (addToCartBtn) {
-        addToCartBtn.onclick = function(e) {
-            e.preventDefault();
-            addToCart(productId, e);
-            closeQuickView(); // Optional: close modal after adding to cart
-        };
-    }
-    
-    // You can add more event handlers here if needed
-}
 
 window.closeQuickView = function() {
     const modal = document.getElementById('quickViewModal');
@@ -1079,7 +1369,10 @@ window.closeQuickView = function() {
     
     if (modal) {
         modal.style.display = 'none';
+        
+        // Restore body scroll
         document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
         
         // Clear content after animation
         setTimeout(() => {
@@ -1090,15 +1383,847 @@ window.closeQuickView = function() {
     }
 };
 
-// Make sure the modal overlay click works
-document.addEventListener('DOMContentLoaded', function() {
-    const modal = document.getElementById('quickViewModal');
-    const overlay = document.querySelector('.modal-overlay');
-    
-    if (overlay) {
-        overlay.addEventListener('click', closeQuickView);
+// Build Quick View HTML
+function buildQuickViewHTML(product) {
+    // Format price with commas
+    const formatPrice = (price) => {
+        if (!price) return '0';
+        return new Intl.NumberFormat('en-US', {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+        }).format(price);
+    };
+
+    // Build images HTML
+    let imagesHtml = '';
+    if (product.images && product.images.length > 0) {
+        imagesHtml = `
+            <div class="qv-gallery">
+                <div class="qv-main-image-wrapper">
+                    <img src="${product.images[0].image}" 
+                         alt="${product.title}" 
+                         class="qv-main-image" 
+                         id="qv-main-image">
+                    <button class="qv-fullscreen-btn" onclick="openFullscreen('${product.images[0].image}')">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+                ${product.images.length > 1 ? `
+                <div class="qv-thumbnails">
+                    ${product.images.map((img, index) => `
+                        <div class="qv-thumbnail ${index === 0 ? 'active' : ''}" 
+                             onclick="changeQvImage('${img.image}', this)">
+                            <img src="${img.image}" alt="Thumbnail ${index + 1}">
+                        </div>
+                    `).join('')}
+                </div>
+                ` : ''}
+            </div>
+        `;
+    } else {
+        imagesHtml = `
+            <div class="qv-no-image">
+                <i class="fas fa-image"></i>
+                <p>No image available</p>
+            </div>
+        `;
     }
-});
+
+    // Build price HTML
+    let priceHtml = '';
+    if (product.discounted_price && product.discounted_price < product.price) {
+        const savings = product.price - product.discounted_price;
+        const savingsPercent = Math.round((savings / product.price) * 100);
+        priceHtml = `
+            <div class="qv-price-wrapper">
+                <span class="qv-current-price">RWF ${formatPrice(product.discounted_price)}</span>
+                <span class="qv-original-price">RWF ${formatPrice(product.price)}</span>
+                <span class="qv-savings">Save ${savingsPercent}%</span>
+            </div>
+        `;
+    } else {
+        priceHtml = `
+            <div class="qv-price-wrapper">
+                <span class="qv-current-price">RWF ${formatPrice(product.price)}</span>
+            </div>
+        `;
+    }
+
+    // Generate stars
+    const rating = product.rating || 0;
+    const fullStars = Math.floor(rating);
+    const hasHalfStar = rating % 1 >= 0.5;
+    let starsHtml = '';
+    for (let i = 0; i < fullStars; i++) starsHtml += '<i class="fas fa-star"></i>';
+    if (hasHalfStar) starsHtml += '<i class="fas fa-star-half-alt"></i>';
+    for (let i = 0; i < (5 - Math.ceil(rating)); i++) starsHtml += '<i class="far fa-star"></i>';
+
+    return `
+        <div class="qv-container">
+            <div class="qv-grid">
+                <!-- Left Column - Gallery -->
+                <div class="qv-left">
+                    ${imagesHtml}
+                </div>
+                
+                <!-- Right Column - Info -->
+                <div class="qv-right">
+                    <!-- Breadcrumb -->
+                    <div class="qv-breadcrumb">
+                        <a href="/">Home</a>
+                        <i class="fas fa-chevron-right"></i>
+                        <a href="?category=${product.category_id}">${product.category_name}</a>
+                    </div>
+                    
+                    <!-- Title -->
+                    <h2 class="qv-title">${product.title}</h2>
+                    
+                    <!-- Rating & SKU -->
+                    <div class="qv-meta">
+                        <div class="qv-rating">
+                            <div class="qv-stars">${starsHtml}</div>
+                            <span class="qv-review-count">${product.review_count || 0} reviews</span>
+                        </div>
+                        ${product.sku ? `
+                        <div class="qv-sku">
+                            <span class="qv-sku-label">SKU:</span>
+                            <span class="qv-sku-value">${product.sku}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                    
+                    <!-- Price -->
+                    <div class="qv-price-section">
+                        ${priceHtml}
+                    </div>
+                    
+                    <!-- Stock Status -->
+                    <div class="qv-stock ${product.in_stock ? 'in-stock' : 'out-of-stock'}">
+                        <i class="fas ${product.in_stock ? 'fa-check-circle' : 'fa-times-circle'}"></i>
+                        <div class="qv-stock-info">
+                            <span class="qv-stock-status">
+                                ${product.in_stock ? 'In Stock' : 'Out of Stock'}
+                            </span>
+                            ${product.in_stock ? `
+                            <span class="qv-stock-count">${product.quantity} items available</span>
+                            ` : ''}
+                        </div>
+                    </div>
+                    
+                    <!-- Short Description -->
+                    ${product.description ? `
+                    <div class="qv-description">
+                        <p>${product.description.substring(0, 200)}${product.description.length > 200 ? '...' : ''}</p>
+                    </div>
+                    ` : ''}
+                    
+                    <!-- Quantity & Actions -->
+                    <div class="qv-actions">
+                        <div class="qv-quantity">
+                            <label for="qv-qty">Quantity:</label>
+                            <div class="qv-qty-selector">
+                                <button class="qv-qty-btn" onclick="qvDecrement()" ${!product.in_stock ? 'disabled' : ''}>
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <input type="number" 
+                                       id="qv-qty" 
+                                       value="1" 
+                                       min="1" 
+                                       max="${product.quantity}" 
+                                       class="qv-qty-input"
+                                       ${!product.in_stock ? 'disabled' : ''}>
+                                <button class="qv-qty-btn" onclick="qvIncrement(${product.quantity})" ${!product.in_stock ? 'disabled' : ''}>
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="qv-buttons">
+                            <button class="qv-btn qv-btn-primary" 
+                                    onclick="qvAddToCart(${product.id})"
+                                    ${!product.in_stock ? 'disabled' : ''}>
+                                <i class="fas fa-shopping-cart"></i>
+                                <span>Add to Cart</span>
+                            </button>
+                            <button class="qv-btn qv-btn-icon" onclick="qvToggleWishlist(${product.id})" title="Add to wishlist">
+                                <i class="far fa-heart"></i>
+                            </button>
+                            <button class="qv-btn qv-btn-icon" onclick="qvShare(${product.id})" title="Share product">
+                                <i class="fas fa-share-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Features -->
+                    <div class="qv-features">
+                        <div class="qv-feature">
+                            <i class="fas fa-truck"></i>
+                            <div class="qv-feature-text">
+                                <span class="qv-feature-title">Free Shipping</span>
+                                <span class="qv-feature-desc">On orders over RWF 100k</span>
+                            </div>
+                        </div>
+                        <div class="qv-feature">
+                            <i class="fas fa-undo-alt"></i>
+                            <div class="qv-feature-text">
+                                <span class="qv-feature-title">Easy Returns</span>
+                                <span class="qv-feature-desc">30-day return policy</span>
+                            </div>
+                        </div>
+                        <div class="qv-feature">
+                            <i class="fas fa-shield-alt"></i>
+                            <div class="qv-feature-text">
+                                <span class="qv-feature-title">Secure Payment</span>
+                                <span class="qv-feature-desc">100% protected</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- View Full Details Link -->
+                    <a href="/product/${product.slug}/" class="qv-full-details">
+                        View Full Details
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <style>
+        .qv-container {
+            background: #fff;
+            border-radius: 24px;
+            overflow: hidden;
+        }
+
+        .qv-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+
+        /* Left Column - Gallery */
+        .qv-left {
+            background: #f8fafc;
+            padding: 30px;
+        }
+
+        .qv-gallery {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .qv-main-image-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1;
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        }
+
+        .qv-main-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+
+        .qv-main-image-wrapper:hover .qv-main-image {
+            transform: scale(1.05);
+        }
+
+        .qv-fullscreen-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            color: #1e293b;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+
+        .qv-main-image-wrapper:hover .qv-fullscreen-btn {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .qv-fullscreen-btn:hover {
+            background: #fff;
+            color: #3b82f6;
+            transform: scale(1.1);
+        }
+
+        .qv-thumbnails {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding: 5px 0;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 #e2e8f0;
+        }
+
+        .qv-thumbnails::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .qv-thumbnails::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+
+        .qv-thumbnails::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .qv-thumbnails::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .qv-thumbnail {
+            flex: 0 0 70px;
+            width: 70px;
+            height: 70px;
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+            opacity: 0.6;
+        }
+
+        .qv-thumbnail:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .qv-thumbnail.active {
+            border-color: #3b82f6;
+            opacity: 1;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+
+        .qv-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .qv-no-image {
+            width: 100%;
+            aspect-ratio: 1;
+            background: #f1f5f9;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            gap: 10px;
+        }
+
+        .qv-no-image i {
+            font-size: 48px;
+        }
+
+        /* Right Column - Info */
+        .qv-right {
+            padding: 40px;
+            background: #fff;
+        }
+
+        .qv-breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .qv-breadcrumb a {
+            color: #64748b;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .qv-breadcrumb a:hover {
+            color: #3b82f6;
+        }
+
+        .qv-breadcrumb i {
+            color: #94a3b8;
+            font-size: 10px;
+        }
+
+        .qv-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        .qv-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+
+        .qv-rating {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .qv-stars {
+            color: #fbbf24;
+            display: flex;
+            gap: 2px;
+            font-size: 14px;
+        }
+
+        .qv-review-count {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .qv-sku {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+        }
+
+        .qv-sku-label {
+            color: #64748b;
+        }
+
+        .qv-sku-value {
+            color: #0f172a;
+            font-weight: 500;
+        }
+
+        .qv-price-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 16px;
+        }
+
+        .qv-price-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .qv-current-price {
+            font-size: 36px;
+            font-weight: 700;
+            color: #3b82f6;
+            line-height: 1;
+        }
+
+        .qv-original-price {
+            font-size: 20px;
+            color: #94a3b8;
+            text-decoration: line-through;
+        }
+
+        .qv-savings {
+            background: #dcfce7;
+            color: #16a34a;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .qv-stock {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .qv-stock.in-stock {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+        }
+
+        .qv-stock.out-of-stock {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+        }
+
+        .qv-stock.in-stock i {
+            color: #16a34a;
+            font-size: 24px;
+        }
+
+        .qv-stock.out-of-stock i {
+            color: #dc2626;
+            font-size: 24px;
+        }
+
+        .qv-stock-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .qv-stock-status {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .qv-stock-count {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .qv-description {
+            margin-bottom: 30px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .qv-description p {
+            color: #475569;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .qv-actions {
+            margin-bottom: 30px;
+        }
+
+        .qv-quantity {
+            margin-bottom: 20px;
+        }
+
+        .qv-quantity label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #0f172a;
+            margin-bottom: 10px;
+        }
+
+        .qv-qty-selector {
+            display: inline-flex;
+            align-items: center;
+            background: #f1f5f9;
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .qv-qty-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: #fff;
+            border-radius: 10px;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .qv-qty-btn:hover:not(:disabled) {
+            background: #3b82f6;
+            color: #fff;
+            transform: scale(0.95);
+        }
+
+        .qv-qty-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .qv-qty-input {
+            width: 60px;
+            height: 40px;
+            text-align: center;
+            border: none;
+            background: transparent;
+            font-weight: 600;
+            color: #0f172a;
+            font-size: 15px;
+        }
+
+        .qv-qty-input:focus {
+            outline: none;
+        }
+
+        .qv-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .qv-btn {
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .qv-btn-primary {
+            flex: 1;
+            height: 52px;
+            background: #3b82f6;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 15px;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.2);
+        }
+
+        .qv-btn-primary:hover:not(:disabled) {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .qv-btn-primary:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .qv-btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .qv-btn-icon {
+            width: 52px;
+            height: 52px;
+            background: #f1f5f9;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .qv-btn-icon:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+            transform: translateY(-2px);
+        }
+
+        .qv-features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .qv-feature {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .qv-feature i {
+            font-size: 18px;
+            color: #3b82f6;
+        }
+
+        .qv-feature-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .qv-feature-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .qv-feature-desc {
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .qv-full-details {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #3b82f6;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: gap 0.2s ease;
+        }
+
+        .qv-full-details:hover {
+            gap: 12px;
+        }
+
+        /* Animations */
+        @keyframes qvFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .qv-container {
+            animation: qvFadeIn 0.4s ease;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .qv-right {
+                padding: 30px;
+            }
+            
+            .qv-title {
+                font-size: 24px;
+            }
+            
+            .qv-current-price {
+                font-size: 30px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .qv-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .qv-left {
+                padding: 20px;
+            }
+            
+            .qv-right {
+                padding: 30px 20px;
+            }
+            
+            .qv-features {
+                grid-template-columns: 1fr;
+            }
+            
+            .qv-buttons {
+                flex-wrap: wrap;
+            }
+            
+            .qv-btn-icon {
+                width: 48px;
+                height: 48px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .qv-price-wrapper {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .qv-meta {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .qv-buttons {
+                flex-direction: column;
+            }
+            
+            .qv-btn-icon {
+                width: 100%;
+            }
+        }
+        </style>
+    `;
+}
+
+// Quick View Helper Functions
+window.changeQvImage = function(imageSrc, element) {
+    const mainImage = document.getElementById('qv-main-image');
+    if (mainImage) {
+        mainImage.style.opacity = '0';
+        setTimeout(() => {
+            mainImage.src = imageSrc;
+            mainImage.style.opacity = '1';
+        }, 200);
+    }
+    
+    document.querySelectorAll('.qv-thumbnail').forEach(el => {
+        el.classList.remove('active');
+    });
+    element.classList.add('active');
+};
+
+window.qvDecrement = function() {
+    const input = document.getElementById('qv-qty');
+    if (input && parseInt(input.value) > 1) {
+        input.value = parseInt(input.value) - 1;
+    }
+};
+
+window.qvIncrement = function(max) {
+    const input = document.getElementById('qv-qty');
+    if (input && parseInt(input.value) < max) {
+        input.value = parseInt(input.value) + 1;
+    }
+};
+
+window.qvToggleWishlist = function(productId) {
+    const btn = event.currentTarget;
+    const icon = btn.querySelector('i');
+    
+    if (icon.classList.contains('far')) {
+        icon.classList.remove('far');
+        icon.classList.add('fas');
+        btn.style.color = '#ef4444';
+        showNotification('Added to wishlist!', 'success');
+    } else {
+        icon.classList.remove('fas');
+        icon.classList.add('far');
+        btn.style.color = '';
+        showNotification('Removed from wishlist', 'info');
+    }
+};
+
+window.qvShare = function(productId) {
+    if (navigator.share) {
+        navigator.share({
+            title: document.querySelector('.qv-title')?.textContent || 'Product',
+            url: window.location.href
+        });
+    } else {
+        navigator.clipboard.writeText(window.location.href);
+        showNotification('Link copied to clipboard!', 'success');
+    }
+};
+
+window.openFullscreen = function(imageSrc) {
+    window.open(imageSrc, '_blank');
+};
 
 // ==================== FILTER FUNCTIONS ====================
 
@@ -1248,7 +2373,7 @@ function removeSearchFilter() {
 }
 
 function clearAllFilters() {
-    window.location.href = "{% url 'all_products' %}";
+    window.location.href = "{% url 'store:all_products' %}";
 }
 
 function applyFilters() {
@@ -1319,6 +2444,14 @@ function addToCompare(productId) {
 // ==================== CART FUNCTIONS ====================
 
 window.addToCart = function(productId, event) {
+    // Prevent any default behavior
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    
+    console.log('Adding to cart - Product ID:', productId);
+    
     const btn = event?.currentTarget;
     const originalText = btn ? btn.innerHTML : '';
     
@@ -1327,14 +2460,100 @@ window.addToCart = function(productId, event) {
         btn.disabled = true;
     }
     
-    fetch(`/add-to-cart/${productId}/`, {
+    // Get CSRF token
+    const csrftoken = getCookie('csrftoken');
+    if (!csrftoken) {
+        console.error('CSRF token not found');
+        showNotification('Security token not found. Please refresh the page.', 'error');
+        if (btn) {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+        return;
+    }
+    
+    // Use the correct URL from your urls.py - quick-add/<int:product_id>/
+    fetch(`/quick-add/${productId}/`, {
         method: 'POST',
         headers: {
             'X-Requested-With': 'XMLHttpRequest',
-            'X-CSRFToken': getCookie('csrftoken'),
+            'X-CSRFToken': csrftoken,
             'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ quantity: 1 })
+        body: JSON.stringify({ 
+            quantity: 1
+        })
+    })
+    .then(response => {
+        console.log('Response status:', response.status);
+        if (!response.ok) {
+            return response.json().then(err => { 
+                throw new Error(err.error || `Server error: ${response.status}`); 
+            });
+        }
+        return response.json();
+    })
+    .then(data => {
+        console.log('Success:', data);
+        showNotification(data.message || 'Product added to cart!', 'success');
+        
+        // Update cart count if provided
+        if (data.cart_count !== undefined) {
+            updateCartCount(data.cart_count);
+        } else {
+            // If cart count not returned, fetch it
+            fetchCartCount();
+        }
+        
+        // Visual feedback
+        if (btn) {
+            btn.innerHTML = '<i class="fas fa-check"></i> Added!';
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }, 1500);
+        }
+    })
+    .catch(error => {
+        console.error('Cart Error:', error);
+        showNotification(error.message || 'Failed to add to cart. Please try again.', 'error');
+        
+        if (btn) {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+    });
+};
+
+// Quick View Add to Cart
+window.qvAddToCart = function(productId) {
+    console.log('Quick View Add to Cart - Product ID:', productId);
+    
+    const qtyInput = document.getElementById('qv-qty');
+    const quantity = qtyInput ? parseInt(qtyInput.value) || 1 : 1;
+    
+    const btn = document.querySelector('.qv-btn-primary');
+    const originalText = btn ? btn.innerHTML : 'Add to Cart';
+    
+    if (btn) {
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
+        btn.disabled = true;
+    }
+    
+    // Get CSRF token
+    const csrftoken = getCookie('csrftoken');
+    
+    // Use the correct URL from your urls.py - quick-add/<int:product_id>/
+    fetch(`/quick-add/${productId}/`, {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': csrftoken,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ 
+            quantity: quantity
+        })
     })
     .then(response => {
         if (!response.ok) {
@@ -1345,26 +2564,58 @@ window.addToCart = function(productId, event) {
         return response.json();
     })
     .then(data => {
-        showNotification(data.message || 'Product added to cart!', 'success');
-        updateCartCount(data.cart_count);
-        
         if (btn) {
-            btn.innerHTML = originalText;
-            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-check"></i> Added!';
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }, 1500);
         }
+        
+        showNotification(data.message || 'Product added to cart!', 'success');
+        
+        // Update cart count
+        if (data.cart_count !== undefined) {
+            updateCartCount(data.cart_count);
+        } else {
+            fetchCartCount();
+        }
+        
+        // Close modal after a short delay
+        setTimeout(() => {
+            closeQuickView();
+        }, 1500);
     })
     .catch(error => {
         console.error('Cart Error:', error);
-        showNotification(error.message || 'Failed to add to cart', 'error');
-        
         if (btn) {
             btn.innerHTML = originalText;
             btn.disabled = false;
         }
+        showNotification(error.message || 'Failed to add to cart', 'error');
     });
 };
 
+// Function to fetch cart count from API
+function fetchCartCount() {
+    fetch('/api/cart/count/', {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.count !== undefined) {
+            updateCartCount(data.count);
+        }
+    })
+    .catch(error => console.error('Error fetching cart count:', error));
+}
+
+// Update cart count in all places
 function updateCartCount(count) {
+    console.log('Updating cart count to:', count);
     const cartCountElements = document.querySelectorAll('.cart-count');
     cartCountElements.forEach(el => {
         el.textContent = count;
@@ -1452,6 +2703,9 @@ document.addEventListener('DOMContentLoaded', function() {
             imageObserver.observe(img);
         });
     }
+    
+    // Fetch initial cart count on page load
+    fetchCartCount();
 });
 </script>
 {% endblock %}

@@ -1,0 +1,327 @@
+{% extends 'main.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="wishlist-container">
+    <h1>My Wishlist <span class="count">({{ wishlist_items|length }})</span></h1>
+    
+    {% if wishlist_items %}
+    <div class="wishlist-grid">
+        {% for item in wishlist_items %}
+        <div class="wishlist-card" data-id="{{ item.id }}">
+            <div class="product-image">
+                {% if item.product.images.first %}
+                <img src="{{ item.product.images.first.image.url }}" alt="{{ item.product.title }}">
+                {% else %}
+                <div class="no-image">
+                    <i class="fas fa-box"></i>
+                </div>
+                {% endif %}
+                
+                {% if item.product.discounted_price < item.product.price %}
+                <span class="discount-badge">-{{ item.product.discount }}%</span>
+                {% endif %}
+                
+                <button class="remove-wishlist" onclick="removeFromWishlist({{ item.id }})">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="product-info">
+                <h3 class="product-title">
+                    <a href="{% url 'store:product_detail' item.product.slug %}">
+                        {{ item.product.title }}
+                    </a>
+                </h3>
+                
+                <div class="product-price">
+                    {% if item.product.discounted_price < item.product.price %}
+                    <span class="current-price">{{ item.product.discounted_price|intcomma }} RWF</span>
+                    <span class="original-price">{{ item.product.price|intcomma }} RWF</span>
+                    {% else %}
+                    <span class="current-price">{{ item.product.price|intcomma }} RWF</span>
+                    {% endif %}
+                </div>
+                
+                <div class="stock-status">
+                    {% if item.product.in_stock %}
+                    <i class="fas fa-check-circle in-stock"></i> In Stock
+                    {% else %}
+                    <i class="fas fa-times-circle out-of-stock"></i> Out of Stock
+                    {% endif %}
+                </div>
+                
+                <div class="product-actions">
+                    <button class="add-to-cart-btn" onclick="moveToCart({{ item.id }})" 
+                            {% if not item.product.in_stock %}disabled{% endif %}>
+                        <i class="fas fa-shopping-cart"></i> Move to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-wishlist">
+        <i class="fas fa-heart"></i>
+        <h2>Your wishlist is empty</h2>
+        <p>Save items you love to your wishlist and come back to them later.</p>
+        <a href="{% url 'store:all_products' %}" class="shop-now-btn">
+            <i class="fas fa-shopping-bag"></i> Start Shopping
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.wishlist-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.wishlist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.wishlist-card {
+    background: white;
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.wishlist-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+}
+
+.product-image {
+    position: relative;
+    height: 250px;
+    overflow: hidden;
+}
+
+.product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.discount-badge {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    background: linear-gradient(135deg, #ef4444, #f87171);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 2rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.remove-wishlist {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.9);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+}
+
+.remove-wishlist:hover {
+    background: #ef4444;
+    color: white;
+}
+
+.product-info {
+    padding: 1.5rem;
+}
+
+.product-title {
+    font-size: 1rem;
+    margin: 0 0 0.5rem 0;
+    line-height: 1.4;
+}
+
+.product-title a {
+    color: #333;
+    text-decoration: none;
+}
+
+.product-price {
+    margin-bottom: 0.5rem;
+}
+
+.current-price {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #2563eb;
+}
+
+.original-price {
+    font-size: 0.875rem;
+    color: #999;
+    text-decoration: line-through;
+    margin-left: 0.5rem;
+}
+
+.stock-status {
+    font-size: 0.875rem;
+    margin-bottom: 1rem;
+}
+
+.in-stock {
+    color: #10b981;
+}
+
+.out-of-stock {
+    color: #ef4444;
+}
+
+.add-to-cart-btn {
+    width: 100%;
+    padding: 0.75rem;
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    color: white;
+    border: none;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.add-to-cart-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(37,99,235,0.3);
+}
+
+.add-to-cart-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.empty-wishlist {
+    text-align: center;
+    padding: 4rem 2rem;
+}
+
+.empty-wishlist i {
+    font-size: 5rem;
+    color: #f87171;
+    margin-bottom: 1rem;
+}
+
+.empty-wishlist h2 {
+    font-size: 2rem;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.empty-wishlist p {
+    color: #666;
+    margin-bottom: 2rem;
+}
+
+.shop-now-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 2rem;
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    color: white;
+    text-decoration: none;
+    border-radius: 2rem;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.shop-now-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(37,99,235,0.4);
+}
+</style>
+
+<script>
+function removeFromWishlist(itemId) {
+    if (!confirm('Remove from wishlist?')) return;
+    
+    fetch(`/wishlist/remove/${itemId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const card = document.querySelector(`.wishlist-card[data-id="${itemId}"]`);
+            card.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => {
+                card.remove();
+                if (document.querySelectorAll('.wishlist-card').length === 0) {
+                    location.reload();
+                }
+            }, 300);
+            showNotification('Item removed from wishlist', 'success');
+        }
+    });
+}
+
+function moveToCart(itemId) {
+    fetch(`/wishlist/move-to-cart/${itemId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            removeFromWishlist(itemId);
+            showNotification('Item moved to cart', 'success');
+            // Update cart count in header
+            updateCartCount();
+        } else {
+            showNotification(data.error, 'error');
+        }
+    });
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function showNotification(message, type) {
+    // Your notification function
+}
+
+function updateCartCount() {
+    // Update cart count in header
+}
+</script>
+{% endblock %}

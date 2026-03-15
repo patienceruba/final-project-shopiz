@@ -125,7 +125,7 @@
                 </div>
                 
                 <div class="product-actions">
-                    <a href="{% url 'cart-basket' product.id %}" class="add-to-cart">
+                    <a href="{% url 'store:cart-basket' product.id %}" class="add-to-cart">
                         <i class="fas fa-shopping-cart"></i> Add to Cart
                     </a>
                     <button class="wishlist-btn" data-product="{{ product.id }}">
@@ -141,7 +141,7 @@
             </div>
             <h3>No products found</h3>
             <p>We couldn't find any products in this category yet.</p>
-            <a href="{% url 'home' %}" class="browse-btn">Browse All Categories</a>
+            <a href="{% url 'store:home' %}" class="browse-btn">Browse All Categories</a>
         </div>
         {% endfor %}
     </div>

@@ -1,9 +1,9 @@
 /* ===== PROFESSIONAL E-COMMERCE NAVIGATION ===== */
-
+/* navbar.css */
 /* Variables */
 :root {
     /* Colors */
-    --primary: #00c853;
+    --primary: #0046c8;
     --primary-dark: #009624;
     --primary-light: #5efc82;
     --secondary: #7d5ee0;
@@ -334,7 +334,7 @@ body {
     color: var(--white);
     text-decoration: none;
     padding: 10px 24px;
-    border-radius: var(--radius-full);
+    /* border-radius: var(--radius-full); */
     font-weight: 500;
     font-size: 14px;
     transition: all var(--transition-fast);
@@ -441,6 +441,12 @@ body {
 .nav-item.dropdown {
     position: relative;
 }
+/* Remove bullets from all dropdown list items */
+/* .nav-item.dropdown .dropdown-menu li {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+} */
 
 .nav-item.dropdown .dropdown-menu {
     position: absolute;
@@ -471,6 +477,7 @@ body {
     text-decoration: none;
     font-size: 14px;
     transition: all var(--transition-fast);
+    list-style: none;
 }
 
 .dropdown-link:hover {
@@ -973,6 +980,7 @@ body {
     .dropdown-link {
         color: var(--white);
         padding: 12px 40px;
+        list-style: none;
     }
     
     .dropdown-link:hover {

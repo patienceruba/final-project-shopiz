@@ -10,8 +10,8 @@
     <div class="container">
         <div class="profile-card">
             <div class="profile-avatar">
-                {% if user.userprofile.profile_picture %}
-                    <img src="{{ user.userprofile.profile_picture.url }}" class="profile-img" alt="Profile Picture">
+                {% if profile.profile_picture %}
+                    <img src="{{ profile.profile_picture.url }}" class="profile-img" alt="Profile Picture">
                 {% else %}
                     <div class="avatar-placeholder">
                         <i class="fas fa-user-circle"></i>
@@ -44,10 +44,10 @@
                 </div>
                 
                 <div class="profile-actions">
-                    <a href="{% url 'profile' %}" class="btn btn-primary">
+                    <a href="{% url 'store:profile' %}" class="btn btn-primary">
                         <i class="fas fa-user-edit"></i> Edit Profile
                     </a>
-                    <a href="{% url 'order_history' %}" class="btn btn-outline">
+                    <a href="{% url 'store:order-list' %}" class="btn btn-outline">
                         <i class="fas fa-history"></i> Order History
                     </a>
                 </div>
@@ -94,7 +94,7 @@
             <div class="hero-visual">
                 <div class="visual-card">
                     <div class="badge">Trending</div>
-                    <img src="{% static 'images/hero-visual.svg' %}" alt="Shopping Illustration">
+                    <img src="{% static 'images/tobias-tullius-Fg15LdqpWrs-unsplash.jpg' %}" alt="Shopping Illustration">
                 </div>
             </div>
         </div>
@@ -108,13 +108,13 @@
         <div class="section-header">
             <h2 class="section-title">Featured Products</h2>
             <p class="section-subtitle">Carefully curated selection of premium items</p>
-            <a href="{% url 'all_products' %}" class="section-link">
+            <a href="{% url 'store:all_products' %}" class="section-link">
                 View All <i class="fas fa-arrow-right"></i>
             </a>
         </div>
         
         <div class="product-grid-modern">
-            {% for product in products %}
+            {% for product in featured_products %}
             <div class="product-card-modern">
                 <div class="product-image">
                     {% with product.images.all|first as first_image %}
@@ -127,12 +127,12 @@
                         {% endif %}
                     {% endwith %}
                     
-                    {% if product.discounted_price and product.discounted_price < product.price %}
+                    {% if product.discounted and product.discount < product.price %}
                     <div class="product-badge sale">Sale</div>
                     {% endif %}
                     
                     <div class="product-actions">
-                        <button class="action-btn wishlist" title="Add to Wishlist" data-product-id="{{ product.id }}">
+                        <button class="action-btn move-to-wishlist" onclick="moveToWishlist({{ item.id }})">
                             <i class="far fa-heart"></i>
                         </button>
                         <button class="action-btn quickview" title="Quick View" data-product-id="{{ product.id }}">
@@ -178,7 +178,7 @@
                     </div>
                     
                     <div class="product-footer">
-                        <a href="{% url 'cart-basket' product.id %}" class="btn btn-cart">
+                        <a href="{% url 'store:cart-basket' product.id %}" class="btn btn-cart">
                             <i class="fas fa-shopping-cart"></i> Add to Cart
                         </a>
                         <!-- Changed from link to button that opens modal -->
@@ -244,7 +244,7 @@
 
         <div class="category-grid-modern">
             {% for category in categories %}
-            <a href="{% url 'category_products' category.id %}" class="category-card-modern">
+            <a href="{% url 'store:category_products' category.id %}" class="category-card-modern">
                 <div class="category-image">
                     {% if category.image %}
                         <img src="{{ category.image.url }}" alt="{{ category.name }}">
@@ -608,7 +608,7 @@ document.addEventListener('DOMContentLoaded', function() {
         `;
         
         // Fetch product details via AJAX
-        fetch(`/api/product/${productId}/`)
+        fetch(`/api/product-detail/${productId}/`)
             .then(response => {
                 if (!response.ok) {
                     throw new Error('Network response was not ok');
@@ -749,40 +749,178 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     // Wishlist functionality
+    // Wishlist functionality - UPDATED VERSION
     window.toggleWishlist = function(productId, btn) {
-        const icon = btn.querySelector('i');
-        
-        if (icon.classList.contains('far')) {
-            icon.classList.remove('far');
-            icon.classList.add('fas');
-            btn.style.background = '#fee2e2';
-            btn.style.borderColor = '#fecaca';
-            
-            // Show notification
-            showNotification('Added to wishlist!', 'success');
-            
-            // Optional: Send to server
-            fetch(`/api/wishlist/add/${productId}/`, {
-                method: 'POST',
-                headers: {
-                    'X-CSRFToken': getCookie('csrftoken'),
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({product_id: productId})
-            }).catch(error => console.error('Error:', error));
-            
-        } else {
-            icon.classList.remove('fas');
-            icon.classList.add('far');
-            btn.style.background = '';
-            btn.style.borderColor = '';
-            
-            showNotification('Removed from wishlist', 'info');
+        // Prevent default and stop propagation
+        if (event) {
+            event.preventDefault();
+            event.stopPropagation();
         }
+        
+        const icon = btn.querySelector('i');
+        const isAdding = icon.classList.contains('far');
+        
+        // Show loading state
+        btn.disabled = true;
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        
+        // Determine action based on current state
+        const url = isAdding 
+            ? `/api/wishlist/add/${productId}/` 
+            : `/api/wishlist/remove/${productId}/`;
+        
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({product_id: productId})
+        })
+        .then(response => {
+            if (!response.ok) {
+                return response.json().then(err => { 
+                    throw new Error(err.error || 'Error updating wishlist'); 
+                });
+            }
+            return response.json();
+        })
+        .then(data => {
+            // Update UI based on success
+            if (isAdding) {
+                icon.classList.remove('far');
+                icon.classList.add('fas');
+                btn.style.background = '#fee2e2';
+                btn.style.borderColor = '#fecaca';
+                showNotification('Added to wishlist!', 'success');
+            } else {
+                icon.classList.remove('fas');
+                icon.classList.add('far');
+                btn.style.background = '';
+                btn.style.borderColor = '';
+                showNotification('Removed from wishlist', 'info');
+            }
+            
+            // Update wishlist count if returned
+            if (data.wishlist_count !== undefined) {
+                updateWishlistCount(data.wishlist_count);
+            } else {
+                // If no count returned, fetch it
+                fetchWishlistCount();
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification(error.message || 'Failed to update wishlist', 'error');
+            
+            // Revert icon on error
+            if (isAdding) {
+                icon.classList.remove('fas');
+                icon.classList.add('far');
+            } else {
+                icon.classList.remove('far');
+                icon.classList.add('fas');
+            }
+        })
+        .finally(() => {
+            // Restore button state
+            btn.innerHTML = originalHTML;
+            btn.disabled = false;
+        });
     };
-    
-    // Add to Cart functionality
 
+    // Function to update wishlist count in UI
+    function updateWishlistCount(count) {
+        // Update in header
+        const headerWishlistCount = document.querySelector('.action-link .wishlist-count, .action-link .action-badge');
+        if (headerWishlistCount) {
+            if (count > 0) {
+                headerWishlistCount.textContent = count;
+                headerWishlistCount.style.display = 'inline-block';
+            } else {
+                headerWishlistCount.style.display = 'none';
+            }
+        }
+        
+        // Update in user panel if it exists
+        const userPanelCount = document.querySelector('.profile-stats .stat-item:last-child .stat-number');
+        if (userPanelCount) {
+            userPanelCount.textContent = count;
+        }
+    }
+
+    // Function to fetch wishlist count
+    function fetchWishlistCount() {
+        fetch('/api/wishlist/count/')
+            .then(response => response.json())
+            .then(data => {
+                updateWishlistCount(data.count || 0);
+            })
+            .catch(error => console.error('Error fetching wishlist count:', error));
+    }
+
+    // Initialize wishlist buttons with correct state
+    function initializeWishlistButtons() {
+        // This would need product IDs to check which are in wishlist
+        // You could add data attributes to the buttons from the server
+        // For now, we'll just make sure all wishlist buttons work
+        document.querySelectorAll('.action-btn.wishlist, .modal-wishlist').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                // Get product ID from closest product card or from data attribute
+                let productId = this.dataset.productId;
+                
+                // If not found, try to find it in parent elements
+                if (!productId) {
+                    const productCard = this.closest('[data-product-id]');
+                    if (productCard) {
+                        productId = productCard.dataset.productId;
+                    }
+                }
+                
+                if (productId) {
+                    toggleWishlist(productId, this);
+                } else {
+                    console.error('Product ID not found for wishlist button');
+                }
+            });
+        });
+    }
+
+// Call initialization after DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    // ... existing code ...
+    
+    // Initialize wishlist buttons
+    initializeWishlistButtons();
+    
+    // Fetch initial wishlist count
+    fetchWishlistCount();
+});
+
+    // Add this new function to update wishlist count
+    function updateWishlistCount(count) {
+        const wishlistCountElement = document.querySelector('.wishlist-count');
+        if (wishlistCountElement) {
+            if (count !== undefined) {
+                wishlistCountElement.textContent = count;
+            } else {
+                // If no count provided, fetch it
+                fetch('/api/wishlist/count/')
+                    .then(response => response.json())
+                    .then(data => {
+                        wishlistCountElement.textContent = data.count || 0;
+                    })
+                    .catch(error => console.error('Error fetching wishlist count:', error));
+            }
+        }
+    }
+    
+   
     // window.addToCart = function(productId) {
     //     // Show loading state on button
     //     const btn = event.currentTarget;
@@ -790,35 +928,31 @@ document.addEventListener('DOMContentLoaded', function() {
     //     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
     //     btn.disabled = true;
         
-    //     // Create form data (your view expects POST data)
-    //     const formData = new FormData();
-    //     formData.append('quantity', '1');
-    //     formData.append('csrfmiddlewaretoken', getCookie('csrftoken'));
-        
-    //     // Make AJAX request to add to cart
-    //     fetch(`/add-to-cart/${productId}/`, {
+    //     // Determine if we should use JSON or FormData based on your view
+    //     // If you updated the view as suggested, you can use JSON
+    //     fetch(`quick-add/<int:product_id>/`, {
     //         method: 'POST',
     //         headers: {
-    //             'X-Requested-With': 'XMLHttpRequest', // Important for AJAX detection
-    //             'X-CSRFToken': getCookie('csrftoken')
+    //             'X-Requested-With': 'XMLHttpRequest',
+    //             'X-CSRFToken': getCookie('csrftoken'),
+    //             'Content-Type': 'application/json'
     //         },
-    //         body: formData
+    //         body: JSON.stringify({
+    //             quantity: 1
+    //         })
     //     })
     //     .then(response => {
-    //         // Check if response is JSON or redirect
-    //         const contentType = response.headers.get('content-type');
-    //         if (contentType && contentType.includes('application/json')) {
-    //             return response.json();
+    //         if (!response.ok) {
+    //             return response.json().then(err => { throw new Error(err.error || 'Error adding to cart'); });
     //         }
-    //         // If not JSON, it's probably a redirect
-    //         throw new Error('Redirect detected');
+    //         return response.json();
     //     })
     //     .then(data => {
     //         // Show success message
     //         showNotification(data.message || 'Product added to cart!', 'success');
             
-    //         // Try to update cart count (you might need to fetch this separately)
-    //         updateCartCount();
+    //         // Update cart count if element exists
+    //         updateCartCount(data.cart_count);
             
     //         // Reset button
     //         btn.innerHTML = originalText;
@@ -826,41 +960,13 @@ document.addEventListener('DOMContentLoaded', function() {
     //     })
     //     .catch(error => {
     //         console.error('Error:', error);
-            
-    //         // Since your view redirects, we'll simulate success
-    //         // and redirect to cart page if user wants
-    //         showNotification('Product added to cart! Redirecting...', 'success');
-            
-    //         setTimeout(() => {
-    //             window.location.href = '/cart/';
-    //         }, 1500);
+    //         showNotification(error.message || 'Failed to add to cart', 'error');
             
     //         // Reset button
     //         btn.innerHTML = originalText;
     //         btn.disabled = false;
     //     });
     // };
-
-    // // Function to get cart count (you might need to create this endpoint)
-    // function updateCartCount() {
-    //     fetch('/api/cart/count/')
-    //         .then(response => response.json())
-    //         .then(data => {
-    //             const cartCountElement = document.querySelector('.cart-count');
-    //             if (cartCountElement) {
-    //                 cartCountElement.textContent = data.count || 0;
-    //             }
-    //         })
-    //         .catch(() => {
-    //             // If endpoint doesn't exist, just increment visually
-    //             const cartCountElement = document.querySelector('.cart-count');
-    //             if (cartCountElement) {
-    //                 const current = parseInt(cartCountElement.textContent) || 0;
-    //                 cartCountElement.textContent = current + 1;
-    //             }
-    //         });
-    // }
-    // Add to Cart functionality
     window.addToCart = function(productId) {
         // Show loading state on button
         const btn = event.currentTarget;
@@ -868,9 +974,9 @@ document.addEventListener('DOMContentLoaded', function() {
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
         btn.disabled = true;
         
-        // Determine if we should use JSON or FormData based on your view
-        // If you updated the view as suggested, you can use JSON
-        fetch(`/add-to-cart/${productId}/`, {
+        console.log('Adding to cart, product ID:', productId);
+        
+        fetch(`/quick-add/${productId}/`, {
             method: 'POST',
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',
@@ -882,19 +988,35 @@ document.addEventListener('DOMContentLoaded', function() {
             })
         })
         .then(response => {
+            console.log('Response status:', response.status);
+            console.log('Response headers:', response.headers);
+            
+            // Check if response is OK
             if (!response.ok) {
-                return response.json().then(err => { throw new Error(err.error || 'Error adding to cart'); });
+                // Try to get the response text to see what's being returned
+                return response.text().then(text => {
+                    console.error('Error response text:', text.substring(0, 200));
+                    throw new Error(`Server returned ${response.status}: ${response.statusText}`);
+                });
             }
-            return response.json();
+            
+            // Check content type
+            const contentType = response.headers.get('content-type');
+            if (contentType && contentType.includes('application/json')) {
+                return response.json();
+            } else {
+                // If not JSON, get the text to see what it is
+                return response.text().then(text => {
+                    console.error('Non-JSON response:', text.substring(0, 200));
+                    throw new Error('Server returned non-JSON response');
+                });
+            }
         })
         .then(data => {
-            // Show success message
+            console.log('Success:', data);
             showNotification(data.message || 'Product added to cart!', 'success');
-            
-            // Update cart count if element exists
             updateCartCount(data.cart_count);
             
-            // Reset button
             btn.innerHTML = originalText;
             btn.disabled = false;
         })
@@ -902,12 +1024,10 @@ document.addEventListener('DOMContentLoaded', function() {
             console.error('Error:', error);
             showNotification(error.message || 'Failed to add to cart', 'error');
             
-            // Reset button
             btn.innerHTML = originalText;
             btn.disabled = false;
         });
     };
-
     // Update cart count in UI
     function updateCartCount(count) {
         const cartCountElement = document.querySelector('.cart-count');
@@ -973,6 +1093,32 @@ document.addEventListener('DOMContentLoaded', function() {
         return cookieValue;
     }
 });
+
+function moveToWishlist(itemId) {
+    showNotification('Moving to wishlist...', 'info');
+    
+    fetch(`/cart/move-to-wishlist/${itemId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            removeItem(itemId);
+            showNotification('Item moved to wishlist', 'success');
+        } else {
+            showNotification('Failed to move item to wishlist', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('An error occurred', 'error');
+    });
+}
+
 </script>
 
 <!-- Add notification styles -->

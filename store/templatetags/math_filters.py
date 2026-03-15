@@ -4,8 +4,9 @@ register = template.Library()
 
 @register.filter
 def multiply(value, arg):
-    """Multiply the value by the argument."""
+    """Multiply two numbers safely with Decimal."""
+    from decimal import Decimal
     try:
-        return float(value) * float(arg)
-    except (ValueError, TypeError):
-        return 0
+        return Decimal(value) * Decimal(arg)
+    except Exception:
+        return Decimal('0.00')

@@ -238,47 +238,47 @@ INSERT INTO bot_knowledgebase (id, question, answer, embedding) VALUES
 (138,'how are you?','Fine, how''re you?',NULL);
 
 -- Bot conversation table
-CREATE TABLE bot_conversation (
-    id SERIAL PRIMARY KEY,
-    created_at TIMESTAMP NOT NULL,
-    client_id BIGINT NOT NULL,
-    support_id BIGINT NOT NULL,
-    CONSTRAINT unique_client_support_conversation UNIQUE (client_id, support_id)
-);
+-- CREATE TABLE bot_conversation (
+--     id SERIAL PRIMARY KEY,
+--     created_at TIMESTAMP NOT NULL,
+--     client_id BIGINT NOT NULL,
+--     support_id BIGINT NOT NULL,
+--     CONSTRAINT unique_client_support_conversation UNIQUE (client_id, support_id)
+-- );
 
--- Bot message table
-CREATE TABLE bot_message (
-    id SERIAL PRIMARY KEY,
-    content TEXT NOT NULL,
-    timestamp TIMESTAMP NOT NULL,
-    conversation_id BIGINT NOT NULL,
-    recipient_id BIGINT NOT NULL,
-    sender_id BIGINT NOT NULL
-);
+-- -- Bot message table
+-- CREATE TABLE bot_message (
+--     id SERIAL PRIMARY KEY,
+--     content TEXT NOT NULL,
+--     timestamp TIMESTAMP NOT NULL,
+--     conversation_id BIGINT NOT NULL,
+--     recipient_id BIGINT NOT NULL,
+--     sender_id BIGINT NOT NULL
+-- );
 
--- Create indexes for better performance
-CREATE INDEX store_product_category_id_574bae65 ON store_product (category_id);
-CREATE INDEX store_product_created_by_id_15d9a640 ON store_product (created_by_id);
-CREATE INDEX store_productimage_product_id_e50e4046 ON store_productimage (product_id);
-CREATE INDEX store_orderitem_order_id_acf8722d ON store_orderitem (order_id);
-CREATE INDEX store_orderitem_product_id_f2b098d4 ON store_orderitem (product_id);
-CREATE INDEX store_order_user_id_ae5f7a5f ON store_order (user_id);
-CREATE INDEX store_cart_product_id_b219c080 ON store_cart (product_id);
-CREATE INDEX store_cart_user_id_99e99107 ON store_cart (user_id);
-CREATE UNIQUE INDEX store_cart_user_id_product_id_3d6d7f8d_uniq ON store_cart (user_id, product_id);
+-- -- Create indexes for better performance
+-- CREATE INDEX store_product_category_id_574bae65 ON store_product (category_id);
+-- CREATE INDEX store_product_created_by_id_15d9a640 ON store_product (created_by_id);
+-- CREATE INDEX store_productimage_product_id_e50e4046 ON store_productimage (product_id);
+-- CREATE INDEX store_orderitem_order_id_acf8722d ON store_orderitem (order_id);
+-- CREATE INDEX store_orderitem_product_id_f2b098d4 ON store_orderitem (product_id);
+-- CREATE INDEX store_order_user_id_ae5f7a5f ON store_order (user_id);
+-- CREATE INDEX store_cart_product_id_b219c080 ON store_cart (product_id);
+-- CREATE INDEX store_cart_user_id_99e99107 ON store_cart (user_id);
+-- CREATE UNIQUE INDEX store_cart_user_id_product_id_3d6d7f8d_uniq ON store_cart (user_id, product_id);
 
-CREATE INDEX bot_message_conversation_id_73ed007b ON bot_message (conversation_id);
-CREATE INDEX bot_message_recipient_id_e387509b ON bot_message (recipient_id);
-CREATE INDEX bot_message_sender_id_38bf167e ON bot_message (sender_id);
-CREATE INDEX bot_conversation_client_id_65a43c15 ON bot_conversation (client_id);
-CREATE INDEX bot_conversation_support_id_95fccd40 ON bot_conversation (support_id);
+-- CREATE INDEX bot_message_conversation_id_73ed007b ON bot_message (conversation_id);
+-- CREATE INDEX bot_message_recipient_id_e387509b ON bot_message (recipient_id);
+-- CREATE INDEX bot_message_sender_id_38bf167e ON bot_message (sender_id);
+-- CREATE INDEX bot_conversation_client_id_65a43c15 ON bot_conversation (client_id);
+-- CREATE INDEX bot_conversation_support_id_95fccd40 ON bot_conversation (support_id);
 
--- Reset sequences
-SELECT setval('store_category_id_seq', (SELECT MAX(id) FROM store_category));
-SELECT setval('store_product_id_seq', (SELECT MAX(id) FROM store_product));
-SELECT setval('store_productimage_id_seq', (SELECT MAX(id) FROM store_productimage));
-SELECT setval('store_order_id_seq', (SELECT MAX(id) FROM store_order));
-SELECT setval('store_orderitem_id_seq', (SELECT MAX(id) FROM store_orderitem));
-SELECT setval('bot_knowledgebase_id_seq', (SELECT MAX(id) FROM bot_knowledgebase));
+-- -- Reset sequences
+-- SELECT setval('store_category_id_seq', (SELECT MAX(id) FROM store_category));
+-- SELECT setval('store_product_id_seq', (SELECT MAX(id) FROM store_product));
+-- SELECT setval('store_productimage_id_seq', (SELECT MAX(id) FROM store_productimage));
+-- SELECT setval('store_order_id_seq', (SELECT MAX(id) FROM store_order));
+-- SELECT setval('store_orderitem_id_seq', (SELECT MAX(id) FROM store_orderitem));
+-- SELECT setval('bot_knowledgebase_id_seq', (SELECT MAX(id) FROM bot_knowledgebase));
 
 COMMIT;

@@ -151,7 +151,7 @@
                 <div class="order-footer">
                     <div class="order-total">
                         <span class="label">Total:</span>
-                        <span class="amount">{{ order.total_amount|default:order.total_price|floatformat:0 }} RWF</span>
+                        <span class="amount">{{ order.total_price|floatformat:0 }} RWF</span>
                     </div>
                     <div class="order-actions">
                         {% if order.status == 'pending' %}

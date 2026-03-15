@@ -42,7 +42,7 @@ def admin_panel(request):
     orders_count = Order.objects.filter(orderitem__product__created_by=request.user).distinct().count()
     
     # Vendors usually don't manage users, so maybe show clients who ordered their products
-    users_count = CustomUser.objects.filter(order__orderitem__product__created_by=request.user).distinct().count()
+    users_count = CustomUser.objects.filter(orders__orderitem__product__created_by=request.user).distinct().count()
 
     context = {
         "products_count": products_count,
@@ -197,6 +197,7 @@ def manage_inventory(request):
         quantity = request.POST.get('quantity')
         price = request.POST.get('price')
         category_id = request.POST.get('category')
+        discount = request.FILES.get('discount')
 
         # Validate required fields
         if title and sku and quantity and price:
@@ -211,7 +212,8 @@ def manage_inventory(request):
                     price=float(price),
                     created_by=request.user,
                     category=category,
-                    in_stock=int(quantity) > 0
+                    in_stock=int(quantity) > 0,
+                    discount=discount
                 )
                 product.save()
                 return redirect('manage_inventory')
@@ -284,6 +286,7 @@ def edit_category(request, pk):
         name = request.POST.get('name')
         slug = request.POST.get('slug')
         image = request.FILES.get('image')
+        
 
         if name and slug:
             category.name = name
@@ -321,6 +324,8 @@ def add_product(request):
         discount = request.POST.get('discount') 
         discount_days = request.POST.get('discount_days')  
         image = request.FILES.get('image')
+        is_featured_product.request= request.POST.get("is_featured") == "off"
+        
 
         # Validate required fields
         if not (title and quantity and price and category_id):
@@ -330,6 +335,14 @@ def add_product(request):
                 'categories': categories,
                 'inventory': inventory
             })
+        discount_end = None
+        if discount and discount_days:
+            try:
+                days = int(discount_days)
+                discount_end = timezone.now() + timedelta(days=days)
+            except ValueError:
+                error = "Discount days must be a valid number."
+                # render form with error...
 
         try:
             category = Category.objects.get(id=category_id)
@@ -346,9 +359,10 @@ def add_product(request):
                 price=float(price),
                 category=category,
                 discount=float(discount) if discount else 0,
-                discount_end=(datetime.now() + timedelta(days=int(discount_days))) if discount and discount_days else None,
+                discount_end=discount_end,
                 slug=slug,
-                created_by=request.user
+                created_by=request.user,
+                is_featured=is_featured_product,
             )
 
             # Save image if uploaded
@@ -475,12 +489,21 @@ def update_product(request, pk):
         discount = request.POST.get("discount")
         discount_days = request.POST.get("discount_days")
         is_active = request.POST.get("is_active") == "on"
+        is_featured_product = request.POST.get("is_featured") == "on"
         images = request.FILES.getlist("images")
 
         # Required fields validation
         if not (title and price and quantity and category_id):
             messages.error(request, "All required fields must be filled.")
             return redirect("update_product", pk=product.id)
+        discount_end = None
+        if discount and discount_days:
+            try:
+                days = int(discount_days)
+                discount_end = timezone.now() + timedelta(days=days)
+            except ValueError:
+                error = "Discount days must be a valid number."
+                # render form with error...
 
         try:
             category = Category.objects.get(id=category_id)
@@ -498,12 +521,13 @@ def update_product(request, pk):
             product.price = float(price)
             product.category = category
             product.is_active = is_active
+            product.is_featured = is_featured_product
             product.discount = float(discount) if discount else None
             product.in_stock = product.quantity > 0
-
+            
             # Set discount end date if discount_days is provided
             if discount_days:
-                product.discount_end_date = timezone.now() + timedelta(days=int(discount_days))
+                product.discount_end = discount_end
             else:
                 product.discount_end_date = None
 

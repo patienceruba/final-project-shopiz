@@ -546,7 +546,9 @@ function cancelOrder(orderId) {
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                location.reload();
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
             } else {
                 alert('Failed to cancel order: ' + data.message);
             }

@@ -12,7 +12,7 @@ class Command(BaseCommand):
     def handle(self, *args, **kwargs):
         # Path to CSV in app root
         app_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../"))
-        csv_path = os.path.join(app_root, "dataset_updated.csv")
+        csv_path = os.path.join(app_root, "ecommerce_faq_clean.csv")
 
         if not os.path.exists(csv_path):
             self.stdout.write(self.style.ERROR(f"CSV not found: {csv_path}"))

@@ -13,7 +13,7 @@
         <!-- Search & Filters Bar -->
         <div class="filters-bar">
             <div class="search-container">
-                <form action="{% url 'search' %}" method="GET" class="search-form">
+                <form action="{% url 'store:search' %}" method="GET" class="search-form">
                     <div class="search-input-group">
                         <i class="fas fa-search search-icon"></i>
                         <input type="text"
@@ -70,7 +70,7 @@
     <!-- Results Header -->
     <div class="results-header">
         <div class="results-info">
-            <h2 class="results-title">
+            <h2 class="results-title" style="color:#1a1a1a">
                 {% if category %}
                 {{ category.name }} Products
                 {% elif request.GET.q %}
@@ -121,7 +121,7 @@
             
             <!-- Product Image -->
             <div class="product-image-container">
-                <a href="{% url 'product_detail' product.id %}" class="product-image-link">
+                <a href="{% url 'store:product_detail' product.id %}" class="product-image-link">
                     {% with product.images.all|first as first_image %}
                         {% if first_image %}
                             <img src="{{ first_image.image.url }}" 
@@ -147,7 +147,7 @@
             
             <!-- Product Info -->
             <div class="product-info">
-                <a href="{% url 'product_detail' product.id %}" class="product-title">{{ product.title }}</a>
+                <a href="{% url 'store:product_detail' product.id %}" class="product-title">{{ product.title }}</a>
                 
                 <div class="product-category">
                     <i class="fas fa-tag"></i>
@@ -157,14 +157,14 @@
                 <p class="product-description">{{ product.description|truncatechars:100 }}</p>
                 
                 <div class="product-meta">
-                    <div class="product-rating">
+                    <!-- <div class="product-rating">
                         <div class="stars">
                             {% for i in "12345"|make_list %}
                             <i class="fas fa-star {% if forloop.counter <= product.rating|default:0 %}filled{% endif %}"></i>
                             {% endfor %}
                             <span class="rating-count">({{ product.review_count|default:0 }})</span>
                         </div>
-                    </div>
+                    </div> -->
                     
                     <div class="product-sku">
                         <i class="fas fa-hashtag"></i>
@@ -188,7 +188,7 @@
                     
                     <div class="product-cta">
                         {% if product.quantity > 0 %}
-                        <a href="{% url 'cart-basket' product.id %}" class="btn-add-to-cart">
+                        <a href="{% url 'store:cart-basket' product.id %}" class="btn-add-to-cart">
                             <i class="fas fa-shopping-cart"></i>
                             <span>Add to Cart</span>
                         </a>
@@ -211,11 +211,11 @@
             <h3>No Products Found</h3>
             <p>We couldn't find any products matching your criteria.</p>
             <div class="empty-actions">
-                <a href="{% url 'all_products' %}" class="btn-view-all">
+                <a href="{% url 'store:all_products' %}" class="btn-view-all">
                     <i class="fas fa-store"></i>
                     View All Products
                 </a>
-                <a href="{% url 'search' %}" class="btn-search-again">
+                <a href="{% url 'store:search' %}" class="btn-search-again">
                     <i class="fas fa-redo"></i>
                     Search Again
                 </a>

@@ -6,9 +6,9 @@
 <div class="product-detail-wrapper">
     <!-- Breadcrumb Navigation -->
     <nav class="breadcrumb-nav">
-        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'store:home' %}">Home</a>
         <span class="separator">›</span>
-        <a href="{% url 'category_products' product.category.slug %}">{{ product.category.name }}</a>
+        <a href="{% url 'store:category_products' product.category.slug %}">{{ product.category.name }}</a>
         <span class="separator">›</span>
         <span class="current">{{ product.title|truncatechars:50 }}</span>
     </nav>
@@ -335,7 +335,7 @@
             <!-- Action Buttons -->
             <div class="action-buttons">
                 {% if product.in_stock %}
-                <form method="post" action="{% url 'add-to-cart' product.id %}" class="cart-form" id="cart-form">
+                <form method="post" action="{% url 'store:add-to-cart' product.id %}" class="cart-form" id="cart-form">
                     {% csrf_token %}
                     <input type="hidden" name="variant_id" id="selected-variant" value="">
                     <!-- Hidden field for quantity that will be synced with the visible input -->
@@ -1092,7 +1092,11 @@ body {
     align-items: center;
     gap: var(--space-md);
 }
-
+.discount-countdown span{
+    background: linear-gradient(90deg, #ff6a00, #ff0000);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
 .current-price {
     display: flex;
     align-items: baseline;
@@ -2927,7 +2931,7 @@ document.addEventListener('DOMContentLoaded', function() {
             title: '{{ product.title }}',
             image: '{{ product.images.all.0.image.url|default:"/static/images/default-product.jpg" }}',
             price: '{% if product.discounted_price and product.discounted_price < product.price %}{{ product.discounted_price }}{% else %}{{ product.price }}{% endif %}',
-            url: '{% url "product_detail" product.slug %}'
+            url: '{% url "store:product_detail" product.slug %}'
         };
         
         // Remove if exists

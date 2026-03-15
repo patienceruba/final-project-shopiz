@@ -69,6 +69,10 @@
             <label>Active</label>
             <input type="checkbox" name="is_active" {% if product.is_active %}checked{% endif %}>
         </div>
+        <div>
+            <label>featured</label>
+            <input type="checkbox" name="is_featured" {% if product.is_featured %}checked{% endif %}>
+        </div>
 
         <div>
             <label>Upload New Images</label>

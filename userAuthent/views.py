@@ -95,7 +95,7 @@ def login_view(request):
                 login(request, user)
                 if not remember_me:
                     request.session.set_expiry(0)
-                return redirect('home')
+                return redirect('store:home')
             else:
                 messages.error(request, "Your account is not active. Check your email to activate it.")
         else:
@@ -113,7 +113,7 @@ def login_view(request):
 # -------------------- Logout --------------------
 def logout_view(request):
     logout(request)
-    return redirect('home')
+    return redirect('store:home')
 
 
 # -------------------- Activation --------------------

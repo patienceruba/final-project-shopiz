@@ -324,16 +324,16 @@ def order_list(request):
 
             # Attach first image to product
             first_image = item.product.images.first()
-            if first_image:
-                item.product.main_image = first_image.image.url
-            else:
-                item.product.main_image = '/static/images/default-product.jpg'
+            item.product.main_image = first_image.image.url if first_image else '/static/images/default-product.jpg'
 
-        order.total_price = total
-
+        # Attach total_price as a temporary attribute for template use
+        order._total_price = total
+    if request.user.is_authenticated:
+        profile, created = UserProfile.objects.get_or_create(user=request.user)
     context = {
         'orders': orders,
         'categories': categories,
+        'profile':profile,
     }
 
     return render(request, 'store/orders.html', context)
