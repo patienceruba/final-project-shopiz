@@ -91,7 +91,8 @@
     padding: var(--spacing-4xl) 0 var(--spacing-3xl);
     position: relative;
     overflow: hidden;
-    background: var(--gradient-dark);
+    /* background: var(--gradient-dark); */
+    background: linear-gradient(140deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
     color: white;
     border-radius: 0 0 var(--radius-2xl) var(--radius-2xl);
     margin-bottom: var(--spacing-3xl);

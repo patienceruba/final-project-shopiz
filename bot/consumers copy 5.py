@@ -1,0 +1,720 @@
+# consumers.py
+import json
+import re
+from datetime import datetime
+from channels.generic.websocket import AsyncWebsocketConsumer
+from asgiref.sync import sync_to_async
+from django.contrib.auth.models import AnonymousUser
+
+from .chatbot import get_chatbot
+from store.models import Product, Order, OrderItem, Category
+from django.db import models
+
+
+# ==================== PRODUCT HELPER FUNCTIONS ====================
+
+@sync_to_async
+def get_all_products():
+    """Get all active products"""
+    return list(Product.objects.filter(is_active=True))
+
+@sync_to_async
+def get_products_by_category(category_name):
+    """Get products filtered by category"""
+    return list(Product.objects.filter(
+        category__name__icontains=category_name,
+        is_active=True
+    )[:15])
+
+@sync_to_async
+def get_featured_products():
+    """Get featured or on-sale products"""
+    return list(Product.objects.filter(
+        discount__gt=0,
+        is_active=True
+    )[:10])
+
+@sync_to_async
+def get_popular_products():
+    """Get products with highest sales"""
+    # You can modify this based on your order tracking
+    return list(Product.objects.filter(
+        is_active=True
+    ).order_by('-quantity_sold')[:10] if hasattr(Product, 'quantity_sold') 
+    else Product.objects.filter(is_active=True)[:10])
+
+@sync_to_async
+def search_products_by_name(search_term):
+    """Search products by name"""
+    return list(Product.objects.filter(
+        title__icontains=search_term,
+        is_active=True
+    )[:10])
+
+@sync_to_async
+def get_product_categories():
+    """Get all categories with product counts"""
+    categories = Category.objects.filter(is_active=True)
+    return [{'id': cat.id, 'name': cat.name, 'count': cat.product_set.count()} for cat in categories]
+
+@sync_to_async
+def get_product_by_name(product_name):
+    """Get specific product by name"""
+    try:
+        return Product.objects.get(
+            title__icontains=product_name,
+            is_active=True
+        )
+    except Product.DoesNotExist:
+        return None
+    except Product.MultipleObjectsReturned:
+        return Product.objects.filter(
+            title__icontains=product_name,
+            is_active=True
+        ).first()
+
+
+# ==================== ORDER HELPER FUNCTIONS ====================
+
+@sync_to_async
+def get_user_orders(user):
+    """Get all orders for a user"""
+    if user and not isinstance(user, AnonymousUser):
+        return list(Order.objects.filter(user=user).order_by('-created_at'))
+    return []
+
+@sync_to_async
+def get_user_order_stats(user):
+    """Get order statistics for a user"""
+    if user and not isinstance(user, AnonymousUser):
+        orders = Order.objects.filter(user=user)
+        total_spent = orders.filter(status='delivered').aggregate(
+            total=models.Sum('total_amount')
+        )['total'] or 0
+        
+        return {
+            'total_orders': orders.count(),
+            'pending_orders': orders.filter(status='pending').count(),
+            'processing_orders': orders.filter(status='processing').count(),
+            'confirmed_orders': orders.filter(status='confirmed').count(),
+            'shipped_orders': orders.filter(status='shipped').count(),
+            'out_for_delivery_orders': orders.filter(status='out_for_delivery').count(),
+            'delivered_orders': orders.filter(status='delivered').count(),
+            'cancelled_orders': orders.filter(status='cancelled').count(),
+            'total_spent': total_spent,
+            'recent_orders': list(orders[:5])
+        }
+    return None
+
+@sync_to_async
+def get_user_order_by_id(user, order_id):
+    """Get specific order by numeric ID"""
+    if user and not isinstance(user, AnonymousUser):
+        try:
+            return Order.objects.get(user=user, id=order_id)
+        except (Order.DoesNotExist, ValueError):
+            return None
+    return None
+
+@sync_to_async
+def get_user_order_by_order_id(user, order_id_str):
+    """Get specific order by order_id string"""
+    if user and not isinstance(user, AnonymousUser):
+        try:
+            return Order.objects.get(user=user, order_id=order_id_str)
+        except Order.DoesNotExist:
+            return None
+    return None
+
+@sync_to_async
+def search_orders_by_keyword(user, keyword):
+    """Search orders by keyword"""
+    if user and not isinstance(user, AnonymousUser):
+        return list(Order.objects.filter(
+            user=user
+        ).filter(
+            models.Q(order_id__icontains=keyword) |
+            models.Q(transaction_id__icontains=keyword) |
+            models.Q(id__icontains=keyword)
+        ).order_by('-created_at')[:5])
+    return []
+
+@sync_to_async
+def get_user_order_items(order):
+    """Get items for a specific order"""
+    if order:
+        return list(order.orderitem_set.all().select_related('product'))
+    return []
+
+@sync_to_async
+def get_order_tracking_status(order):
+    """Get tracking information for an order"""
+    if order and order.tracking_number:
+        tracking_history = list(order.tracking_history.all().order_by('-created_at')[:5]) if hasattr(order, 'tracking_history') else []
+        return {
+            'tracking_number': order.tracking_number,
+            'carrier': order.shipping_method or 'Standard Shipping',
+            'estimated_delivery': order.estimated_delivery,
+            'history': tracking_history
+        }
+    return None
+
+
+class ChatConsumer(AsyncWebsocketConsumer):
+    async def connect(self):
+        self.conversation_id = self.scope['url_route']['kwargs']['conversation_id']
+        self.room_group_name = f'chat_{self.conversation_id}'
+        
+        # Get user from scope
+        self.user = self.scope.get('user', None)
+
+        # Join room group
+        await self.channel_layer.group_add(
+            self.room_group_name,
+            self.channel_name
+        )
+
+        await self.accept()
+        print(f"WebSocket connected for conversation {self.conversation_id}")
+        print(f"User: {self.user.username if self.user and not isinstance(self.user, AnonymousUser) else 'Anonymous'}")
+
+    async def disconnect(self, close_code):
+        await self.channel_layer.group_discard(
+            self.room_group_name,
+            self.channel_name
+        )
+        print(f"WebSocket disconnected for conversation {self.conversation_id}")
+
+    async def receive(self, text_data):
+        print(f"Received WebSocket message: {text_data}")
+        text_data_json = json.loads(text_data)
+        message = text_data_json['message']
+        sender = text_data_json.get('sender', 'user')
+
+        try:
+            # Get chatbot instance
+            chatbot = await sync_to_async(get_chatbot)()
+            print("Got chatbot instance")
+
+            message_lower = message.lower().strip()
+
+            # ==================== KEYWORD CATEGORIES ====================
+            
+            # Product discovery keywords
+            product_discovery_keywords = [
+                'what products', 'any product', 'show products', 'list products',
+                'what do you sell', 'what do you have', 'available products',
+                'product catalog', 'browse products', 'all products', 'products'
+            ]
+            
+            # Category keywords
+            category_keywords = [
+                'categories', 'what categories', 'product categories',
+                'show categories', 'list categories'
+            ]
+            
+            # Sale/Discount keywords
+            sale_keywords = [
+                'sale', 'discount', 'on sale', 'special offer', 'deals',
+                'discounted', 'offer', 'promotion', 'bargain', 'cheap'
+            ]
+            
+            # Popular/Best selling keywords
+            popular_keywords = [
+                'popular', 'best selling', 'top products', 'trending',
+                'most popular', 'bestseller', 'hot', 'recommended'
+            ]
+            
+            # Search keywords
+            search_keywords = [
+                'search', 'find', 'looking for', 'find me', 'search for',
+                'i want', 'need a', 'looking'
+            ]
+            
+            # Price keywords
+            price_keywords = ['price', 'cost', 'how much', 'rate']
+            
+            # Name keywords
+            name_keywords = ["who am i", "what's my name", 'do you know me', 'who am i']
+            
+            # Product details keywords
+            product_details_keywords = ["tell me about", "describe", "specifications", "details about", "info about"]
+            
+            # Order keywords
+            order_keywords = [
+                'order', 'orders', 'my orders', 'how many orders', 
+                'order status', 'track order', 'order history',
+                'pending orders', 'delivered orders', 'cancelled orders',
+                'last order', 'recent order', 'total spent', 'money spent',
+                'order breakdown', 'order summary', 'my purchases',
+                'track my order', 'where is my order', 'order tracking'
+            ]
+            
+            # Pattern detection for order IDs
+            order_id_match = re.search(r'(?:order|track|#)\s*#?\s*(\d+)', message_lower)
+            order_id_str_match = re.search(
+                r'(?:order|track|#)\s*#?\s*([A-Z]{3}-\d{8}-[A-Z0-9]{6})', 
+                message_lower.upper()
+            )
+            short_order_match = re.search(
+                r'(?:order|track|#)\s*#?\s*([A-Z]{3}-\d+)',
+                message_lower.upper()
+            )
+
+            response = None
+
+            # ==================== ORDER HANDLING ====================
+            if (any(keyword in message_lower for keyword in order_keywords) or 
+                order_id_match or order_id_str_match or short_order_match):
+                
+                if not self.user or isinstance(self.user, AnonymousUser):
+                    response = "🔒 Please log in to view your order information. You can sign in from the account page."
+                else:
+                    if order_id_match:
+                        order_id = order_id_match.group(1)
+                        order = await get_user_order_by_id(self.user, order_id)
+                        if order:
+                            response = await self.format_order_details(order)
+                        else:
+                            response = f"❌ I couldn't find order #{order_id}. Please check the order number and try again."
+                    
+                    elif order_id_str_match:
+                        order_id_str = order_id_str_match.group(1)
+                        order = await get_user_order_by_order_id(self.user, order_id_str)
+                        if order:
+                            response = await self.format_order_details(order)
+                        else:
+                            response = f"❌ I couldn't find order #{order_id_str}. Please check the order number and try again."
+                    
+                    elif short_order_match:
+                        short_id = short_order_match.group(1)
+                        orders = await search_orders_by_keyword(self.user, short_id)
+                        if orders:
+                            if len(orders) == 1:
+                                response = await self.format_order_details(orders[0])
+                            else:
+                                order_list = "\n".join([
+                                    f"• **Order #{order.id}** ({order.order_id}) - {order.status.upper()} - {order.created_at.strftime('%b %d, %Y')}"
+                                    for order in orders[:5]
+                                ])
+                                response = f"🔍 Found {len(orders)} orders matching '{short_id}':\n\n{order_list}\n\nPlease specify which order you'd like to track."
+                        else:
+                            response = f"❌ I couldn't find any orders matching '{short_id}'. Please check the order number and try again."
+                    
+                    elif any(word in message_lower for word in ['how many', 'count', 'total orders', 'number of orders']):
+                        stats = await get_user_order_stats(self.user)
+                        if stats and stats['total_orders'] > 0:
+                            response = f"""
+                            📊 **Order Statistics**
+
+                            You have placed **{stats['total_orders']}** orders in total:
+
+                            📈 **Order Breakdown:**
+                            • ✅ **Delivered:** {stats['delivered_orders']}
+                            • 🚚 **Out for Delivery:** {stats.get('out_for_delivery_orders', 0)}
+                            • 🚚 **Shipped:** {stats['shipped_orders']}
+                            • ⚙️ **Processing:** {stats['processing_orders']}
+                            • ✅ **Confirmed:** {stats['confirmed_orders']}
+                            • ⏳ **Pending:** {stats['pending_orders']}
+                            • ❌ **Cancelled:** {stats['cancelled_orders']}
+
+                            💰 **Total Spent:** RWF {stats['total_spent']:,.0f}
+                            """
+                        else:
+                            response = "🛍️ You haven't placed any orders yet. Start shopping to see your orders here!"
+                    
+                    elif any(word in message_lower for word in ['last', 'recent', 'latest', 'most recent']):
+                        stats = await get_user_order_stats(self.user)
+                        if stats and stats['recent_orders']:
+                            latest = stats['recent_orders'][0]
+                            response = await self.format_order_details(latest, brief=True)
+                        else:
+                            response = "📦 You don't have any orders yet. Start shopping to place your first order!"
+                    
+                    elif any(word in message_lower for word in ['spent', 'money', 'total amount', 'spending']):
+                        stats = await get_user_order_stats(self.user)
+                        if stats and stats['total_spent'] > 0:
+                            response = f"💰 You have spent a total of **RWF {stats['total_spent']:,.0f}** on **{stats['total_orders']}** orders."
+                        else:
+                            response = "💸 You haven't spent anything yet. Start shopping to build your order history!"
+                    
+                    else:
+                        stats = await get_user_order_stats(self.user)
+                        if stats and stats['total_orders'] > 0:
+                            orders_status = "\n".join([
+                                f"• **Order #{order.id}**: {order.status.upper()} - {order.created_at.strftime('%b %d, %Y')}"
+                                for order in stats['recent_orders'][:5]
+                            ])
+                            response = f"""
+📋 **Your Recent Orders**
+
+{orders_status}
+
+💡 **To track a specific order:**
+• "Track order #123"
+• "What's the status of order ORD-20240321-ABC123"
+• "Where is my order #456"
+"""
+                        else:
+                            response = "📭 You don't have any orders to track yet."
+
+            # ==================== CATEGORY LISTING ====================
+            elif any(k in message_lower for k in category_keywords):
+                categories = await get_product_categories()
+                if categories:
+                    cat_list = "\n".join([
+                        f"• **{cat['name']}** ({cat['count']} products)"
+                        for cat in categories
+                    ])
+                    response = f"""
+                    📁 **Product Categories**
+
+                    {cat_list}
+
+                    💡 To see products in a category, ask:
+                    • "Show me electronics"
+                    • "What products in clothing"
+                    • "List furniture products"
+                    """
+                else:
+                    response = "📁 No categories available at the moment."
+
+            # ==================== SALE/DISCOUNTED PRODUCTS ====================
+            elif any(k in message_lower for k in sale_keywords):
+                sale_products = await get_featured_products()
+                if sale_products:
+                    product_list = "\n".join([
+                        f"• **{p.title}** - ~~RWF {p.price:,.0f}~~ → **RWF {p.discounted_price:,.0f}** 🔥 ({p.discount}% OFF)"
+                        for p in sale_products[:10]
+                    ])
+                    response = f"""
+                    🔥 **Special Deals & Discounts**
+
+                    {product_list}
+
+                    💡 These offers won't last long! Ask me about any product to learn more.
+                    """
+                else:
+                    response = "🛍️ No active discounts at the moment. Check back soon for our next sale!"
+
+            # ==================== POPULAR PRODUCTS ====================
+            elif any(k in message_lower for k in popular_keywords):
+                popular_products = await get_popular_products()
+                if popular_products:
+                    product_list = "\n".join([
+                        f"• **{p.title}** - RWF {p.price:,.0f} ⭐️"
+                        for p in popular_products[:10]
+                    ])
+                    response = f"""
+                    ⭐️ **Popular Products**
+
+                    {product_list}
+
+                    💡 These are our most popular items! Ask me about any product for details.
+                    """
+                else:
+                    response = "📊 No popularity data available yet. Check out our products page!"
+
+            # ==================== PRODUCT SEARCH ====================
+            elif any(k in message_lower for k in search_keywords):
+                search_patterns = [
+                    r'(?:search for|find|looking for|find me|i want|need a)\s+(.+)',
+                    r'(?:search)\s+(.+)'
+                ]
+                
+                search_term = None
+                for pattern in search_patterns:
+                    match = re.search(pattern, message_lower)
+                    if match:
+                        search_term = match.group(1).strip()
+                        break
+                
+                if search_term and len(search_term) > 2:
+                    products = await search_products_by_name(search_term)
+                    if products:
+                        product_list = "\n".join([
+                            f"• **{p.title}** - RWF {p.price:,.0f}"
+                            for p in products[:10]
+                        ])
+                        response = f"""
+🔍 **Found {len(products)} products matching "{search_term}"**
+
+{product_list}
+
+💡 Ask me about any product for details, or try a different search term.
+"""
+                    else:
+                        response = f"🔍 No products found matching '{search_term}'. Try browsing our categories instead!"
+                else:
+                    response = "🔍 Please provide a more specific search term (at least 3 characters)."
+
+            # ==================== PRODUCT DISCOVERY (ALL PRODUCTS) ====================
+            elif any(k in message_lower for k in product_discovery_keywords):
+                products = await get_all_products()
+                categories = await get_product_categories()
+                
+                if products:
+                    product_preview = "\n".join([
+                        f"• **{p.title}** - RWF {p.price:,.0f} {'🔥' if p.discount else ''}"
+                        for p in products[:10]
+                    ])
+                    
+                    category_list = ", ".join([f"**{cat['name']}**" for cat in categories[:5]])
+                    
+                    response = f"""
+🛍️ **Welcome to Our Store!**
+
+We have **{len(products)}** amazing products across **{len(categories)}** categories.
+
+**Popular Categories:** {category_list}
+
+**Product Preview:**
+{product_preview}
+{f"\n... and {len(products) - 10} more products!" if len(products) > 10 else ""}
+
+💡 **How to explore:**
+• "Show me [category]" - Browse by category
+• "What's on sale?" - See discounted items
+• "Tell me about [product]" - Get product details
+• "Find [product]" - Search for specific items
+"""
+                else:
+                    response = "📦 We're currently updating our inventory. Please check back soon for new products!"
+
+            # ==================== CATEGORY-SPECIFIC PRODUCTS ====================
+            elif any(k in message_lower for k in ['show me', 'products in', 'in category']) and \
+                 not any(k in message_lower for k in ['categories', 'list categories']):
+                
+                category_patterns = [
+                    r'(?:show me|products in|in)\s+(\w+)',
+                    r'(\w+)\s+products',
+                    r'(\w+)\s+category'
+                ]
+                
+                category_name = None
+                for pattern in category_patterns:
+                    match = re.search(pattern, message_lower)
+                    if match:
+                        category_name = match.group(1)
+                        break
+                
+                if category_name:
+                    products = await get_products_by_category(category_name)
+                    if products:
+                        product_list = "\n".join([
+                            f"• **{p.title}** - RWF {p.price:,.0f}"
+                            for p in products[:10]
+                        ])
+                        response = f"""
+📁 **{category_name.title()} Category** ({len(products)} products)
+
+{product_list}
+{f"\n... and {len(products) - 10} more products in this category." if len(products) > 10 else ""}
+
+💡 Ask me about any product for more details!
+"""
+                    else:
+                        categories = await get_product_categories()
+                        similar = [c['name'] for c in categories if category_name.lower() in c['name'].lower()]
+                        if similar:
+                            response = f"🔍 I couldn't find '{category_name}' category. Did you mean: {', '.join(similar)}?"
+                        else:
+                            response = f"🔍 I couldn't find the '{category_name}' category. Try asking about: {', '.join([c['name'] for c in categories[:5]])}"
+                else:
+                    # Fallback to general product list
+                    products = await get_all_products()
+                    if products:
+                        product_list = "\n".join(
+                            f"• **{p.title}** - RWF {p.price:,.0f}"
+                            for p in products[:15]
+                        )
+                        response = f"🛍️ **Our Products**\n\n{product_list}\n\n💡 Ask me about any product for more details!"
+                    else:
+                        response = "📦 We currently have no products available."
+
+            # ==================== PRICE CHECK ====================
+            elif any(k in message_lower for k in price_keywords):
+                products = await get_all_products()
+                found = False
+                for product in products:
+                    if product.title.lower() in message_lower:
+                        if product.discount and product.discount > 0:
+                            response = f"💰 {product.title} is on sale! Original price: RWF {product.price:,.0f}, Now: RWF {product.discounted_price:,.0f} (Save {product.discount}%)"
+                        else:
+                            response = f"💰 The price of {product.title} is RWF {product.price:,.0f}."
+                        found = True
+                        break
+                if not found:
+                    response = "🔍 Sorry, I couldn't find that product. Please check the product page or try a different name."
+
+            # ==================== PRODUCT DETAILS ====================
+            elif any(k in message_lower for k in product_details_keywords) or \
+                 (any(k in message_lower for k in ['tell me', 'info', 'details']) and 
+                  not any(k in message_lower for k in ['order', 'category'])):
+                
+                # Extract product name
+                product_patterns = [
+                    r'(?:tell me about|describe|details about|info about|what is)\s+(.+)',
+                    r'(?:tell me|info)\s+about\s+(.+)',
+                    r'(?:what is)\s+(.+)'
+                ]
+                
+                product_name = None
+                for pattern in product_patterns:
+                    match = re.search(pattern, message_lower)
+                    if match:
+                        product_name = match.group(1).strip()
+                        break
+                
+                if product_name:
+                    product = await get_product_by_name(product_name)
+                    if product:
+                        response = await self.format_product_details(product)
+                    else:
+                        response = f"🔍 I couldn't find a product called '{product_name}'. Try searching for something else or browse our categories!"
+                else:
+                    # If no specific product mentioned, show product list
+                    products = await get_all_products()
+                    if products:
+                        product_list = "\n".join(
+                            f"• **{p.title}** - RWF {p.price:,.0f}"
+                            for p in products[:15]
+                        )
+                        response = f"🛍️ **Our Products**\n\n{product_list}\n\n💡 Ask me about a specific product for details!"
+                    else:
+                        response = "📦 We currently have no products available."
+
+            # ==================== NAME CHECK ====================
+            elif any(k in message_lower for k in name_keywords):
+                if self.user and not isinstance(self.user, AnonymousUser):
+                    response = f"👤 Your username is **{self.user.username}**."
+                else:
+                    response = "👋 I don't know who you are. Please log in to your account."
+
+            # ==================== FALLBACK TO CHATBOT ====================
+            else:
+                response = await sync_to_async(chatbot.get_response)(message)
+
+            print(f"Chatbot response: {response}")
+
+            # Send response to WebSocket group
+            await self.channel_layer.group_send(
+                self.room_group_name,
+                {
+                    'type': 'chat_message',
+                    'message': response,
+                    'sender': 'bot',
+                    'timestamp': str(datetime.now()),
+                    'is_bot': True
+                }
+            )
+            print("Sent response to channel layer")
+
+        except Exception as e:
+            print(f"Error in receive method: {e}")
+            import traceback
+            traceback.print_exc()
+            await self.send(text_data=json.dumps({
+                'message': "❌ Sorry, I encountered an error processing your message. Please try again.",
+                'sender': 'system',
+                'timestamp': str(datetime.now()),
+                'is_bot': False
+            }))
+
+    # ==================== HELPER METHODS ====================
+    
+    async def format_order_details(self, order, brief=False):
+        """Format order details for display"""
+        order_items = await get_user_order_items(order)
+        
+        if brief:
+            return f"""
+🛒 **Order #{order.id}** ({order.order_id})
+📅 **Date:** {order.created_at.strftime('%B %d, %Y')}
+📊 **Status:** {order.status.upper()}
+💰 **Total:** RWF {order.total_amount:,.0f}
+
+Want more details? Ask me about order #{order.id}!
+"""
+        
+        items_list = "\n".join([
+            f"  • **{item.product.title}** x{item.quantity}: RWF {item.total_price:,.0f}"
+            for item in order_items
+        ])
+        
+        tracking_info = await get_order_tracking_status(order)
+        tracking_section = ""
+        if tracking_info and tracking_info['tracking_number']:
+            tracking_section = f"""
+📦 **Tracking Information:**
+• **Tracking Number:** {tracking_info['tracking_number']}
+• **Carrier:** {tracking_info['carrier']}
+"""
+            if tracking_info['estimated_delivery']:
+                tracking_section += f"• **Estimated Delivery:** {tracking_info['estimated_delivery'].strftime('%B %d, %Y')}\n"
+        
+        status_icons = {
+            'pending': '⏳',
+            'processing': '⚙️',
+            'confirmed': '✅',
+            'shipped': '🚚',
+            'out_for_delivery': '🚚',
+            'delivered': '📦✅',
+            'cancelled': '❌'
+        }
+        status_icon = status_icons.get(order.status, '📋')
+        
+        return f"""
+{status_icon} **Order #{order.id}** ({order.order_id})
+📅 **Date:** {order.created_at.strftime('%B %d, %Y at %I:%M %p')}
+📊 **Status:** {order.status.upper()}
+💰 **Total:** RWF {order.total_amount:,.0f}
+
+**Items:**
+{items_list}
+
+📍 **Shipping Address:** {order.shipping_address or 'Not specified'}
+💳 **Payment Method:** {order.get_payment_method_display() if order.payment_method else 'Not specified'}
+{tracking_section}
+"""
+
+    async def format_product_details(self, product):
+        """Format product details for display"""
+        stock_status = "✅ In Stock" if product.quantity > 0 else "❌ Out of Stock"
+        stock_count = f"({product.quantity} units available)" if product.quantity > 0 else ""
+        
+        price_display = f"RWF {product.price:,.0f}"
+        if product.discount and product.discount > 0:
+            price_display = f"~~RWF {product.price:,.0f}~~ → **RWF {product.discounted_price:,.0f}** (Save {product.discount}%)"
+        
+        description = product.description[:300] + "..." if len(product.description) > 300 else product.description
+        
+        return f"""
+📦 **{product.title}**
+
+📝 **Description:** {description}
+
+💰 **Price:** {price_display}
+📊 **Stock:** {stock_status} {stock_count}
+📁 **Category:** {product.category.name if product.category else 'Uncategorized'}
+
+💡 **Quick Actions:** 
+• Add to cart: Ask "Add {product.title} to cart"
+• Check price: "How much is {product.title}"
+• See details: "Tell me more about {product.title}"
+"""
+
+    async def chat_message(self, event):
+        message = event['message']
+        sender = event.get('sender', 'bot')
+        timestamp = event.get('timestamp', str(datetime.now()))
+        is_bot = event.get('is_bot', True)
+
+        print(f"Sending message to WebSocket: {message} from {sender}")
+
+        await self.send(text_data=json.dumps({
+            'message': message,
+            'sender': sender,
+            'timestamp': timestamp,
+            'is_bot': is_bot
+        }))

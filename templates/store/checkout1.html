@@ -42,7 +42,7 @@
                 <span>{{ grand_total|intcomma }} RWF</span>
             </div>
 
-            <form method="post" action="{% url 'initiate-payment' 0 %}" id="checkout-form">
+            <form method="post" action="{% url 'store:initiate-payment' 0 %}" id="checkout-form">
                 {% csrf_token %}
                 <input type="hidden" name="buy_now_item" value="">
                 <button type="submit" class="btn-pay">Pay with MoMo</button>
@@ -141,7 +141,7 @@
 document.getElementById('checkout-form').addEventListener('submit', function(e){
     e.preventDefault();
 
-    fetch("{% url 'initiate-payment' 0 %}", {
+    fetch("{% url 'store:initiate-payment' 0 %}", {
         method: 'POST',
         headers: {
             'X-CSRFToken': '{{ csrf_token }}',

@@ -3,35 +3,641 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{% block title %}SubWay Admin{% endblock %}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#133447">
+<title>{% block title %}ShopiZ Admin{% endblock %}</title>
+
+<!-- Font Awesome Icons -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- Core CSS Files -->
 <link rel="stylesheet" href="{% static 'css/adminpanel/base.css' %}?v={{ now|date:'U' }}">
-<link rel="stylesheet" href="{% static 'css/adminpanel/manage_orders.css' %}?v={{ now|date:'U' }}">
+<link rel="stylesheet" href="{% static 'css/adminpanel/dashboard.css' %}?v={{ now|date:'U' }}">
 <link rel="stylesheet" href="{% static 'css/adminpanel/navbar.css' %}?v={{ now|date:'U' }}">
 <link rel="stylesheet" href="{% static 'css/adminpanel/manage_category.css' %}?v={{ now|date:'U' }}">
-<link rel="icon" href="{% static 'logo_shopiZ/Modern_e-commerce_logo_design.png' %}" >
+<link rel="stylesheet" href="{% static 'css/adminpanel/edit_category.css' %}?v={{ now|date:'U' }}">
+<link rel="stylesheet" href="{% static 'css/adminpanel/manage_orders.css' %}?v={{ now|date:'U' }}">
+<link rel="stylesheet" href="{% static 'css/adminpanel/sales_report.css' %}?v={{ now|date:'U' }}">
+
+<!-- Sidebar and Responsive Fixes -->
+<style>
+    /* ==============================================
+       SIDEBAR FIXES - Ensures sidebar looks good
+       ============================================== */
+    
+    /* Fix sidebar positioning and styling */
+    .sidebar {
+        position: fixed;
+        top: var(--navbar-height, 70px);
+        left: 0;
+        width: 280px;
+        height: calc(100vh - var(--navbar-height, 70px));
+        background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+        color: #e2e8f0;
+        overflow-y: auto;
+        z-index: 999;
+        transition: all 0.3s ease;
+        box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    }
+    
+    /* Sidebar styling - make it look premium */
+    .sidebar::-webkit-scrollbar {
+        width: 5px;
+    }
+    
+    .sidebar::-webkit-scrollbar-track {
+        background: #334155;
+    }
+    
+    .sidebar::-webkit-scrollbar-thumb {
+        background: #64748b;
+        border-radius: 10px;
+    }
+    
+    .sidebar ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .sidebar li {
+        margin: 0;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    
+    .sidebar a {
+        display: flex;
+        align-items: center;
+        padding: 12px 20px;
+        color: #cbd5e1;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        font-size: 14px;
+        font-weight: 500;
+        gap: 12px;
+    }
+    
+    .sidebar a i {
+        width: 24px;
+        text-align: center;
+        font-size: 1.1rem;
+        color: #94a3b8;
+        transition: all 0.3s ease;
+    }
+    
+    .sidebar a:hover {
+        background: rgba(255,255,255,0.08);
+        color: white;
+        padding-left: 25px;
+    }
+    
+    .sidebar a:hover i {
+        color: #60a5fa;
+    }
+    
+    .sidebar a.active {
+        background: linear-gradient(90deg, rgba(59,130,246,0.2), transparent);
+        color: white;
+        border-left: 3px solid #3b82f6;
+    }
+    
+    .sidebar a.active i {
+        color: #60a5fa;
+    }
+    
+    /* Submenu styling */
+    .sidebar .has-submenu {
+        position: relative;
+    }
+    
+    .submenu-toggle {
+        cursor: pointer;
+        justify-content: space-between;
+    }
+    
+    .submenu-toggle .submenu-arrow {
+        margin-left: auto;
+        transition: transform 0.3s ease;
+    }
+    
+    .submenu-toggle .fa-rotate-180 {
+        transform: rotate(180deg);
+    }
+    
+    .submenu {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+        background: rgba(0,0,0,0.3);
+    }
+    
+    .submenu.active {
+        max-height: 500px;
+    }
+    
+    .submenu ul {
+        padding: 5px 0;
+    }
+    
+    .submenu li {
+        border-bottom: none;
+    }
+    
+    .submenu a {
+        padding: 10px 20px 10px 56px;
+        font-size: 13px;
+    }
+    
+    .submenu a:hover {
+        padding-left: 61px;
+    }
+    
+    /* Main content - WHITE BACKGROUND */
+    .main-content {
+        margin-left: 280px;
+        margin-top: var(--navbar-height, 70px);
+        padding: 20px;
+        min-height: calc(100vh - var(--navbar-height, 70px));
+        transition: all 0.3s ease;
+        background: #ffffff !important;
+    }
+    
+    /* Ensure all child elements have proper background */
+    .main-content * {
+        background-color: transparent;
+    }
+    
+    /* Override any dark backgrounds from other CSS files */
+    body {
+        background: #ffffff;
+    }
+    
+    /* Mobile toggle button */
+    .toggle-btn {
+        display: none;
+        position: fixed;
+        top: 15px;
+        left: 15px;
+        z-index: 1100;
+        width: 45px;
+        height: 45px;
+        border-radius: 8px;
+        background: #133447;
+        color: white;
+        border: none;
+        cursor: pointer;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        transition: all 0.3s ease;
+    }
+    
+    .toggle-btn:hover {
+        background: #0a1f2c;
+        transform: scale(1.05);
+    }
+    
+    /* ==============================================
+       RESPONSIVE DESIGN
+       ============================================== */
+    
+    /* Tablet and Mobile */
+    @media (max-width: 1024px) {
+        .sidebar {
+            transform: translateX(-100%);
+            box-shadow: none;
+            width: 280px;
+        }
+        
+        .sidebar.active {
+            transform: translateX(0);
+            box-shadow: 2px 0 20px rgba(0,0,0,0.2);
+        }
+        
+        .main-content {
+            margin-left: 0 !important;
+            width: 100% !important;
+            background: #ffffff !important;
+        }
+        
+        .toggle-btn {
+            display: flex !important;
+        }
+        
+        /* Overlay when sidebar is open */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 998;
+        }
+        
+        .sidebar-overlay.active {
+            display: block;
+        }
+    }
+    
+    /* Mobile Styles */
+    @media (max-width: 768px) {
+        :root {
+            --navbar-height: 60px;
+        }
+        
+        .admin_nav {
+            padding: 0 15px !important;
+            height: 60px !important;
+        }
+        
+        .logo a {
+            font-size: 1.2rem !important;
+        }
+        
+        .user_and_cart ul {
+            gap: 10px !important;
+        }
+        
+        .user-dropdown > a span {
+            display: none !important;
+        }
+        
+        .dropdown-menu {
+            right: -10px !important;
+            min-width: 180px !important;
+        }
+        
+        .main-content {
+            padding: 15px !important;
+            background: #ffffff !important;
+        }
+        
+        /* Better touch targets */
+        .sidebar a {
+            padding: 14px 20px;
+            font-size: 15px;
+        }
+        
+        .submenu a {
+            padding: 12px 20px 12px 56px;
+        }
+    }
+    
+    /* Small Mobile */
+    @media (max-width: 480px) {
+        .main-content {
+            padding: 12px !important;
+            background: #ffffff !important;
+        }
+        
+        h1 {
+            font-size: 1.3rem !important;
+        }
+        
+        h2 {
+            font-size: 1.1rem !important;
+        }
+        
+        .card, .stat-card, .glass-card {
+            padding: 15px !important;
+            background: #ffffff !important;
+        }
+        
+        .btn, button {
+            padding: 10px 16px !important;
+        }
+        
+        /* Table responsive */
+        .table-responsive {
+            overflow-x: auto;
+        }
+        
+        table {
+            min-width: 600px;
+        }
+    }
+    
+    /* Modal responsive */
+    @media (max-width: 768px) {
+        .modal-content {
+            width: 95% !important;
+            margin: 10% auto !important;
+        }
+        
+        .modal-footer {
+            flex-direction: column;
+        }
+        
+        .modal-footer button {
+            width: 100%;
+            margin: 5px 0;
+        }
+    }
+    
+    /* Form responsive */
+    @media (max-width: 768px) {
+        .inventory-form {
+            padding: 20px !important;
+            background: #ffffff !important;
+        }
+        
+        .inventory-form form div {
+            flex-direction: column;
+            align-items: flex-start !important;
+        }
+        
+        .inventory-form label {
+            margin-bottom: 8px;
+        }
+        
+        .inventory-form input,
+        .inventory-form select,
+        .inventory-form textarea {
+            width: 100% !important;
+        }
+    }
+    
+    /* Dashboard cards responsive - ensure white background */
+    @media (max-width: 768px) {
+        .dashboard-cards,
+        .summary-cards {
+            grid-template-columns: 1fr !important;
+            gap: 15px !important;
+        }
+        
+        .dashboard-grid {
+            grid-template-columns: 1fr !important;
+            gap: 20px !important;
+        }
+        
+        .actions-grid {
+            grid-template-columns: 1fr !important;
+        }
+        
+        .filter-section {
+            flex-direction: column !important;
+        }
+        
+        .filter-section > div {
+            width: 100%;
+        }
+        
+        .search-box {
+            flex-direction: column;
+            width: 100%;
+        }
+        
+        .search-box input,
+        .search-box button {
+            width: 100%;
+        }
+        
+        /* Ensure cards have white background */
+        .stat-card,
+        .glass-card,
+        .card,
+        .chart-container,
+        .activity-feed,
+        .orders-table-container {
+            background: #ffffff !important;
+        }
+    }
+    
+    /* Toast notifications */
+    .toast-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-width: 350px;
+    }
+    
+    .toast {
+        background: white;
+        border-radius: 8px;
+        padding: 12px 16px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        animation: slideInRight 0.3s ease;
+        border-left: 4px solid;
+    }
+    
+    .toast.success { border-left-color: #10b981; }
+    .toast.error { border-left-color: #ef4444; }
+    .toast.warning { border-left-color: #f59e0b; }
+    .toast.info { border-left-color: #3b82f6; }
+    
+    .toast i:first-child {
+        font-size: 1.2rem;
+    }
+    
+    .toast.success i:first-child { color: #10b981; }
+    .toast.error i:first-child { color: #ef4444; }
+    .toast.warning i:first-child { color: #f59e0b; }
+    .toast.info i:first-child { color: #3b82f6; }
+    
+    .toast span {
+        flex: 1;
+        font-size: 0.9rem;
+    }
+    
+    .toast-close {
+        background: none;
+        border: none;
+        font-size: 1.2rem;
+        cursor: pointer;
+        color: #94a3b8;
+        padding: 0;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: all 0.2s;
+    }
+    
+    .toast-close:hover {
+        background: #f1f5f9;
+        color: #475569;
+    }
+    
+    @keyframes slideInRight {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+    
+    /* Mobile toast */
+    @media (max-width: 768px) {
+        .toast-container {
+            top: auto;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            max-width: none;
+        }
+        
+        .toast {
+            width: 100%;
+        }
+    }
+    
+    /* Dropdown divider */
+    .dropdown-divider {
+        height: 1px;
+        background: #e2e8f0;
+        margin: 8px 0;
+    }
+    
+    /* Mobile-only elements */
+    .mobile-only {
+        display: none;
+    }
+    
+    @media (max-width: 1024px) {
+        .mobile-only {
+            display: block;
+        }
+    }
+    
+    /* Safe area for notched phones */
+    @supports (padding: max(0px)) {
+        .main-content {
+            padding-left: max(20px, env(safe-area-inset-left));
+            padding-right: max(20px, env(safe-area-inset-right));
+            background: #ffffff !important;
+        }
+        
+        .sidebar {
+            padding-top: max(0px, env(safe-area-inset-top));
+        }
+    }
+    
+    /* Print styles */
+    @media print {
+        .sidebar,
+        .toggle-btn,
+        .admin_nav,
+        .no-print {
+            display: none !important;
+        }
+        
+        .main-content {
+            margin-left: 0 !important;
+            padding: 0 !important;
+            background: white !important;
+        }
+        
+        body {
+            background: white;
+        }
+    }
+    
+    /* Fix for any dark backgrounds from imported CSS */
+    .dashboard-wrapper,
+    .report-container,
+    .orders-wrapper,
+    .products-wrapper,
+    .categories-wrapper,
+    .form-wrapper {
+        background: #ffffff !important;
+    }
+    
+    /* Ensure all cards and containers have white background */
+    .stat-card,
+    .glass-card,
+    .card,
+    .chart-container,
+    .activity-feed,
+    .orders-table-container,
+    .products-table-container,
+    .inventory-table,
+    .table-container,
+    .modal-content,
+    .dropdown-menu {
+        background: #ffffff !important;
+    }
+    
+    /* Table styling for white background */
+    table {
+        background: #ffffff !important;
+    }
+    
+    th {
+        background: #f8fafc !important;
+    }
+    
+    /* Form styling */
+    .inventory-form,
+    .product-form,
+    .edit-form-card {
+        background: #ffffff !important;
+    }
+</style>
+
+<link rel="icon" href="{% static 'logo_shopiZ/Modern_e-commerce_logo_design.png' %}">
+
+{% block extra_head %}{% endblock %}
 </head>
 <body>
 
-<!-- Mobile toggle -->
-<button class="toggle-btn" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+<!-- Mobile toggle button -->
+<button class="toggle-btn" id="sidebarToggle" aria-label="Toggle Sidebar">
+    <i class="fas fa-bars"></i>
+</button>
+
+<!-- Sidebar Overlay for mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <!-- Navbar -->
 <div class="admin_nav">
-    <h1 class="logo"><a href="{% url 'store:home' %}">shop<span>iZ</span></a></h1>
+    <h1 class="logo">
+        <a href="{% url 'store:home' %}">
+            shop<span>iZ</span>
+        </a>
+    </h1>
     <div class="user_and_cart">
         <ul>
-<!--            <li><a href="#"><i class="fas fa-bell"></i><span class="notification-badge">3</span></a></li>-->
             <li class="user-dropdown" id="userDropdown">
-                <a href="">
-                    <i class="fas fa-user"></i> {{ user.username }} <i class="fas fa-chevron-down"></i>
+                <a href="#" aria-label="User Menu">
+                    <i class="fas fa-user"></i> 
+                    <span>{{ user.username }}</span> 
+                    <i class="fas fa-chevron-down"></i>
                 </a>
                 <div class="dropdown-menu" id="dropdownMenu">
                     <ul>
-                        <li><a href="#"><i class="fas fa-user-circle"></i> Profile</a></li>
-                        <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
-                        <li><a href="{% url 'logout' %}" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                        <li>
+                            <a href="{% url 'store:profile' %}">
+                                <i class="fas fa-user-circle"></i> Profile
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#">
+                                <i class="fas fa-cog"></i> Settings
+                            </a>
+                        </li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li>
+                            <a href="#" id="logoutBtn">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </li>
                     </ul>
                 </div>
             </li>
@@ -46,17 +652,19 @@
         <li>
             <a href="{% url 'admin-panel' %}" 
                class="{% if request.resolver_match.url_name == 'admin-panel' %}active{% endif %}">
-               <i class="fas fa-tachometer-alt"></i> Dashboard
+                <i class="fas fa-tachometer-alt"></i> 
+                <span>Dashboard</span>
             </a>
         </li>
 
         <!-- Products submenu -->
-        <li>
+        <li class="has-submenu">
             <a href="#" class="submenu-toggle">
-                <i class="fas fa-box"></i> Products
-                <i class="fas fa-chevron-down" style="margin-left:auto;"></i>
+                <i class="fas fa-box"></i> 
+                <span>Products</span>
+                <i class="fas fa-chevron-down submenu-arrow"></i>
             </a>
-            <div class="submenu {% if request.resolver_match.url_name in 'products-management categories inventory' %}active{% endif %}">
+            <div class="submenu {% if request.resolver_match.url_name in 'products-management category inventory' %}active{% endif %}">
                 <ul>
                     <li>
                         <a href="{% url 'products-management' %}" 
@@ -64,12 +672,14 @@
                            All Products
                         </a>
                     </li>
+                    {% if request.user.role == "admin" %}
                     <li>
                         <a href="{% url 'category' %}" 
-                           class="{% if request.resolver_match.url_name == 'categories' %}active{% endif %}">
+                           class="{% if request.resolver_match.url_name == 'category' %}active{% endif %}">
                            Categories
                         </a>
                     </li>
+                    {% endif %}
                     <li>
                         <a href="{% url 'inventory' %}" 
                            class="{% if request.resolver_match.url_name == 'inventory' %}active{% endif %}">
@@ -80,52 +690,62 @@
             </div>
         </li>
 
-        <!-- Users -->
-        <!-- <li>
-            <a href="" 
-               class="{% if request.resolver_match.url_name == 'users' %}active{% endif %}">
-               <i class="fas fa-users"></i> Users
-            </a>
-        </li> -->
-
         <!-- Orders -->
         <li>
             <a href="{% url 'orders' %}" 
                class="{% if request.resolver_match.url_name == 'orders' %}active{% endif %}">
-               <i class="fas fa-shopping-cart"></i> Orders
+                <i class="fas fa-shopping-cart"></i> 
+                <span>Orders</span>
             </a>
         </li>
 
         <!-- Reports submenu -->
-        <li>
+        <li class="has-submenu">
             <a href="#" class="submenu-toggle">
-                <i class="fas fa-chart-bar"></i> Reports
-                <i class="fas fa-chevron-down" style="margin-left:auto;"></i>
+                <i class="fas fa-chart-bar"></i> 
+                <span>Reports</span>
+                <i class="fas fa-chevron-down submenu-arrow"></i>
             </a>
-            <div class="submenu {% if request.resolver_match.url_name in 'sales-reports customer-reports product-reports' %}active{% endif %}">
+            <div class="submenu {% if request.resolver_match.url_name == 'sales-customer-report' %}active{% endif %}">
                 <ul>
                     <li>
-                        <a href="{% url 'sales-customer-report' %}" class="{% if request.resolver_match.url_name == 'sales-reports' %}active{% endif %}">Sales and customer Reports</a>
+                        <a href="{% url 'sales-customer-report' %}" 
+                           class="{% if request.resolver_match.url_name == 'sales-customer-report' %}active{% endif %}">
+                           Sales & Customer Reports
+                        </a>
                     </li>
                 </ul>
             </div>
         </li>
 
-        <!-- Settings -->
+        <!-- Settings - Admin only -->
+        <!-- {% if request.user.role == 'admin' %}
         <li>
             <a href="" 
-               class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
-               <i class="fas fa-cog"></i> Settings
+               class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}" >
+                <i class="fas fa-cog"></i> 
+                <span>Settings</span>
+            </a>
+        </li>
+        {% endif %} -->
+        
+        <!-- Mobile Only: Logout option in sidebar -->
+        <li class="mobile-only">
+            <a href="#" id="mobileLogoutBtn">
+                <i class="fas fa-sign-out-alt"></i> 
+                <span>Logout</span>
             </a>
         </li>
     </ul>
 </div>
 
-
-<!-- Main content -->
-<div class="main-content">
+<!-- Main content - WHITE BACKGROUND -->
+<main class="main-content" id="mainContent">
     {% block content %}{% endblock %}
-</div>
+</main>
+
+<!-- Toast Notifications Container -->
+<div class="toast-container" id="toastContainer"></div>
 
 <!-- Logout Modal -->
 <div class="modal" id="logoutModal">
@@ -133,8 +753,12 @@
         <div class="modal-header">
             <div class="modal-icon"><i class="fas fa-exclamation-circle"></i></div>
             <div class="modal-title">Confirm Logout</div>
+            <button class="modal-close" onclick="closeModal('logoutModal')">&times;</button>
         </div>
-        <div class="modal-body"><p>Are you sure you want to logout?</p></div>
+        <div class="modal-body">
+            <p>Are you sure you want to logout?</p>
+            <p class="text-muted" style="font-size: 0.8rem;">Any unsaved changes will be lost.</p>
+        </div>
         <div class="modal-footer">
             <button class="btn btn-secondary" id="cancelLogout">Cancel</button>
             <button class="btn btn-danger" id="confirmLogout">Logout</button>
@@ -143,49 +767,250 @@
 </div>
 
 <script>
-// Sidebar toggle
-const sidebarToggle = document.getElementById('sidebarToggle');
-const sidebar = document.getElementById('sidebar');
-sidebarToggle?.addEventListener('click', ()=> sidebar.classList.toggle('active'));
+// ==============================================
+// SIDEBAR AND RESPONSIVE JAVASCRIPT
+// ==============================================
 
-// Dropdown menu
-const userDropdown = document.getElementById('userDropdown');
-const dropdownMenu = document.getElementById('dropdownMenu');
-userDropdown.addEventListener('click', e => {
-    e.stopPropagation();
-    dropdownMenu.classList.toggle('active');
-});
-
-// Close dropdown if clicking outside
-document.addEventListener('click', e => {
-    if (!userDropdown.contains(e.target)) {
-        dropdownMenu.classList.remove('active');
+(function() {
+    'use strict';
+    
+    // DOM Elements
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const mainContent = document.getElementById('mainContent');
+    const userDropdown = document.getElementById('userDropdown');
+    const dropdownMenu = document.getElementById('dropdownMenu');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const mobileLogoutBtn = document.getElementById('mobileLogoutBtn');
+    const logoutModal = document.getElementById('logoutModal');
+    const cancelLogout = document.getElementById('cancelLogout');
+    const confirmLogout = document.getElementById('confirmLogout');
+    
+    // Check if mobile
+    function isMobile() {
+        return window.innerWidth <= 1024;
     }
-});
+    
+    // Toggle sidebar
+    function toggleSidebar(show) {
+        if (show === undefined) {
+            sidebar.classList.toggle('active');
+        } else if (show) {
+            sidebar.classList.add('active');
+        } else {
+            sidebar.classList.remove('active');
+        }
+        
+        // Handle overlay
+        if (sidebarOverlay) {
+            if (sidebar.classList.contains('active') && isMobile()) {
+                sidebarOverlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            } else {
+                sidebarOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        }
+    }
+    
+    // Close sidebar
+    function closeSidebar() {
+        toggleSidebar(false);
+    }
+    
+    // Sidebar toggle button
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleSidebar();
+        });
+    }
+    
+    // Close sidebar when clicking overlay
+    if (sidebarOverlay) {
+        sidebarOverlay.addEventListener('click', () => {
+            closeSidebar();
+        });
+    }
+    
+    // Close sidebar on escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && sidebar.classList.contains('active')) {
+            closeSidebar();
+        }
+    });
+    
+    // Handle window resize
+    window.addEventListener('resize', () => {
+        if (!isMobile() && sidebar.classList.contains('active')) {
+            closeSidebar();
+        }
+    });
+    
+    // User dropdown
+    if (userDropdown && dropdownMenu) {
+        userDropdown.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropdownMenu.classList.toggle('active');
+        });
+        
+        document.addEventListener('click', (e) => {
+            if (!userDropdown.contains(e.target)) {
+                dropdownMenu.classList.remove('active');
+            }
+        });
+    }
+    
+    // Submenu toggle
+    document.querySelectorAll('.submenu-toggle').forEach(toggle => {
+        toggle.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const parentLi = toggle.closest('li');
+            const submenu = parentLi.querySelector('.submenu');
+            const chevron = toggle.querySelector('.submenu-arrow');
+            
+            // Close other submenus
+            document.querySelectorAll('.submenu.active').forEach(activeSubmenu => {
+                if (activeSubmenu !== submenu) {
+                    activeSubmenu.classList.remove('active');
+                    const parentToggle = activeSubmenu.closest('li')?.querySelector('.submenu-toggle');
+                    const parentChevron = parentToggle?.querySelector('.submenu-arrow');
+                    if (parentChevron) {
+                        parentChevron.classList.remove('fa-rotate-180');
+                    }
+                }
+            });
+            
+            // Toggle current
+            submenu.classList.toggle('active');
+            if (chevron) {
+                chevron.classList.toggle('fa-rotate-180');
+            }
+        });
+    });
+    
+    // Modal functions
+    function openModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+    
+    function closeModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    }
+    
+    // Logout handlers
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            openModal('logoutModal');
+        });
+    }
+    
+    if (mobileLogoutBtn) {
+        mobileLogoutBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            openModal('logoutModal');
+        });
+    }
+    
+    if (cancelLogout) {
+        cancelLogout.addEventListener('click', () => closeModal('logoutModal'));
+    }
+    
+    if (confirmLogout) {
+        confirmLogout.addEventListener('click', () => {
+            window.location.href = "{% url 'logout' %}";
+        });
+    }
+    
+    // Close modal on escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeModal('logoutModal');
+        }
+    });
+    
+    // Close modal on outside click
+    window.addEventListener('click', (e) => {
+        const modal = document.getElementById('logoutModal');
+        if (e.target === modal) {
+            closeModal('logoutModal');
+        }
+    });
+    
+    // Toast function
+    window.showToast = function(type, message, duration = 3000) {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        
+        let icon = '';
+        switch(type) {
+            case 'success': icon = 'fa-check-circle'; break;
+            case 'error': icon = 'fa-exclamation-circle'; break;
+            case 'warning': icon = 'fa-exclamation-triangle'; break;
+            default: icon = 'fa-info-circle';
+        }
+        
+        toast.innerHTML = `
+            <i class="fas ${icon}"></i>
+            <span>${message}</span>
+            <button class="toast-close" onclick="this.parentElement.remove()">&times;</button>
+        `;
+        
+        container.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateX(100%)';
+            setTimeout(() => toast.remove(), 300);
+        }, duration);
+    };
+    
+    // Export functions
+    window.closeModal = closeModal;
+    window.openModal = openModal;
+    window.toggleSidebar = toggleSidebar;
+    window.closeSidebar = closeSidebar;
+    
+    // Add body class for mobile detection
+    if (isMobile()) {
+        document.body.classList.add('mobile-view');
+    } else {
+        document.body.classList.add('desktop-view');
+    }
+    
+})();
 
-// Submenu toggle
-document.querySelectorAll('.submenu-toggle').forEach(toggle => {
-    toggle.addEventListener('click', e => {
-        e.preventDefault();
-        const submenu = toggle.nextElementSibling;
-        submenu?.classList.toggle('active');
-        const chevron = toggle.querySelector('.fa-chevron-down');
-        chevron?.classList.toggle('fa-rotate-180');
+// Smooth scroll for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+        const href = this.getAttribute('href');
+        if (href && href !== '#' && href !== '#!' && href !== '') {
+            const target = document.querySelector(href);
+            if (target) {
+                e.preventDefault();
+                target.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
     });
 });
-
-// Logout modal
-const logoutBtn = document.getElementById('logoutBtn');
-const logoutModal = document.getElementById('logoutModal');
-const cancelLogout = document.getElementById('cancelLogout');
-const confirmLogout = document.getElementById('confirmLogout');
-
-logoutBtn?.addEventListener('click', e => {
-    e.preventDefault();
-    logoutModal.classList.add('active');
-});
-cancelLogout?.addEventListener('click', () => logoutModal.classList.remove('active'));
-confirmLogout?.addEventListener('click', () => window.location.href = "{% url 'logout' %}");
 </script>
+
+{% block extra_js %}{% endblock %}
 </body>
 </html>

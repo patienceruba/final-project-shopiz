@@ -21,11 +21,14 @@
     <!-- Page Container -->
     <div class="page-container">
         <!-- Top Announcement Bar -->
+        {% if request.resolver_match.url_name in 'home category_room category_products all_products' %}
         <div class="announcement-bar">
             <div class="announcement-content">
+                
                 <span class="announcement-text">
                     <i class="fas fa-shipping-fast"></i> Free shipping on orders over RWF 100,000
                 </span>
+                
                 <span class="announcement-text">
                     <i class="fas fa-gift"></i> Holiday Sale: Up to 40% off
                 </span>
@@ -37,7 +40,7 @@
                 <i class="fas fa-times"></i>
             </button>
         </div>
-
+        {% endif %} 
         <!-- Main Content -->
         <main id="main-content" class="content">
             {% block content %}
@@ -240,10 +243,10 @@
 <style>
     /* ===== CSS Variables ===== */
     :root {
-        --primary-color: #050505;
+        --primary-color: #113a50;
         --primary-dark: #1d4ed8;
         --primary-light: #dbeafe;
-        --secondary-color: #7e22ce;
+        --secondary-color: #940688;
         --accent-color: #f59e0b;
         --text-dark: #1f2937;
         --text-light: #6b7280;
@@ -635,7 +638,7 @@
         gap: 10px;              /* optional space between logo and text */
     }
 
-    .back-to-top-btn {
+    /* .back-to-top-btn {
         position: fixed;
         bottom: 30px;
         right: 30px;
@@ -665,8 +668,78 @@
     .back-to-top-btn:hover {
         background: var(--primary-dark);
         transform: translateY(-5px);
+    } */
+    .back-to-top-btn {
+        position: fixed;
+        bottom: 30px;
+        left: 30px;  /* Changed from right: 30px to left: 30px */
+        width: 50px;
+        height: 50px;
+        /* background: var(--primary-color); */
+        background: linear-gradient(to bottom, var(--primary-color), var(--secondary-color));
+        color: white;
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(20px);
+        transition: all var(--transition-normal);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 999;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
     }
 
+    .back-to-top-btn.visible {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    .back-to-top-btn:hover {
+        background: var(--primary-dark);
+        transform: translateY(-5px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Optional: Add hover effect with icon animation */
+    .back-to-top-btn:hover i {
+        transform: translateY(-2px);
+    }
+
+    .back-to-top-btn i {
+        transition: transform var(--transition-fast);
+        font-size: 20px;
+    }
+
+    /* Optional: Adjust for mobile devices */
+    @media (max-width: 768px) {
+        .back-to-top-btn {
+            bottom: 20px;
+            left: 20px;
+            width: 45px;
+            height: 45px;
+        }
+        
+        .back-to-top-btn i {
+            font-size: 18px;
+        }
+    }
+
+    /* If you have a chatbot on the right, ensure they don't overlap */
+    @media (max-width: 768px) {
+        .chatbot-btn {
+            bottom: 20px;
+            right: 20px;
+        }
+        
+        .back-to-top-btn {
+            bottom: 20px;
+            left: 20px;
+        }
+    }
     /* ===== Loading State ===== */
     button.loading {
         position: relative;

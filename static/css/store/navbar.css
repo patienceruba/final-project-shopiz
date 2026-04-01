@@ -1,5 +1,6 @@
 /* ===== PROFESSIONAL E-COMMERCE NAVIGATION ===== */
-/* navbar.css */
+/* navbar.css - FIXED VERSION */
+
 /* Variables */
 :root {
     /* Colors */
@@ -260,9 +261,6 @@ body {
     overflow: hidden;
     border: 2px solid var(--primary);
     transition: transform var(--transition-fast);
-}
-
-.profile-trigger {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -334,12 +332,12 @@ body {
     color: var(--white);
     text-decoration: none;
     padding: 10px 24px;
-    /* border-radius: var(--radius-full); */
     font-weight: 500;
     font-size: 14px;
     transition: all var(--transition-fast);
     border: none;
     cursor: pointer;
+    border-radius: var(--radius-md);
 }
 
 .login-btn:hover {
@@ -441,12 +439,6 @@ body {
 .nav-item.dropdown {
     position: relative;
 }
-/* Remove bullets from all dropdown list items */
-/* .nav-item.dropdown .dropdown-menu li {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-} */
 
 .nav-item.dropdown .dropdown-menu {
     position: absolute;
@@ -486,6 +478,11 @@ body {
     padding-left: 28px;
 }
 
+/* ===== MAIN CONTENT ===== */
+.main-content {
+    min-height: calc(100vh - calc(var(--header-height) + var(--nav-height)));
+}
+
 /* ===== CHATBOT ===== */
 .chatbot-btn {
     position: fixed;
@@ -499,10 +496,10 @@ body {
     border: none;
     cursor: pointer;
     box-shadow: var(--shadow-lg);
-    display: flex;
+    display: flex !important;
     align-items: center;
     justify-content: center;
-    z-index: 1000;
+    z-index: 10000;
     transition: all var(--transition-fast);
     border: 2px solid var(--white);
 }
@@ -527,15 +524,15 @@ body {
     background: var(--white);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-lg);
-    display: none;
+    display: none !important;
     flex-direction: column;
     overflow: hidden;
-    z-index: 1000;
+    z-index: 10000;
     border: 1px solid var(--border);
 }
 
 .chat-wrapper.active {
-    display: flex;
+    display: flex !important;
     animation: slideIn 0.3s ease;
 }
 
@@ -726,52 +723,8 @@ body {
     background: var(--primary);
     border-radius: var(--radius-full);
 }
+
 /* ===== CHATBOT FIXES ===== */
-
-/* Ensure chatbot button is visible and clickable */
-.chatbot-btn {
-    position: fixed;
-    bottom: 30px;
-    right: 30px;
-    width: 60px;
-    height: 60px;
-    border-radius: var(--radius-full);
-    background: var(--primary);
-    color: var(--white);
-    border: none;
-    cursor: pointer;
-    box-shadow: var(--shadow-lg);
-    display: flex !important; /* Force display */
-    align-items: center;
-    justify-content: center;
-    z-index: 10000; /* Higher z-index */
-    transition: all var(--transition-fast);
-    border: 2px solid var(--white);
-}
-
-/* Ensure chat wrapper is hidden by default */
-.chat-wrapper {
-    position: fixed;
-    bottom: 100px;
-    right: 30px;
-    width: 360px;
-    height: 500px;
-    background: var(--white);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-lg);
-    display: none !important; /* Force hide by default */
-    flex-direction: column;
-    overflow: hidden;
-    z-index: 10000; /* Higher z-index */
-    border: 1px solid var(--border);
-}
-
-/* Show when active */
-.chat-wrapper.active {
-    display: flex !important; /* Force show when active */
-}
-
-/* Mobile responsive fixes */
 @media (max-width: 768px) {
     .chat-wrapper {
         width: calc(100% - 40px);
@@ -798,11 +751,6 @@ body {
     }
 }
 
-/* Debug outline (remove in production) */
-/* 
-.chatbot-btn { outline: 2px solid red; }
-.chat-wrapper { outline: 2px solid blue; }  */
-
 /* ===== RESPONSIVE DESIGN ===== */
 
 /* Desktop Large */
@@ -821,7 +769,6 @@ body {
 @media (max-width: 992px) {
     :root {
         --header-height: 70px;
-        /* --nav-height: auto; */
         --nav-height: 56px;
     }
     
@@ -839,11 +786,17 @@ body {
     }
 }
 
-/* Mobile */
+/* Mobile - FIXED: Removed gap issue */
 @media (max-width: 768px) {
     :root {
         --header-height: 60px;
+        --nav-height: auto;
         --space-xl: var(--space-md);
+    }
+    
+    /* Update body padding for mobile */
+    body {
+        padding-top: calc(60px + var(--nav-height));
     }
     
     /* Menu Toggle */
@@ -891,16 +844,23 @@ body {
         font-size: 13px;
     }
     
-    /* Navbar */
+    /* Navbar - FIXED: No gap, proper display */
     .navbar {
-        /* position: static; */
-        padding-top: var(--header-height);
+        position: fixed;
+        top: var(--header-height);
+        height: auto;
+        min-height: var(--nav-height);
+        max-height: none;
+        overflow: visible;
+        background: var(--dark);
+        transition: none;
     }
     
     .nav-container {
         flex-direction: column;
         align-items: stretch;
         padding: 0;
+        height: auto;
     }
     
     /* Mobile Search */
@@ -908,6 +868,7 @@ body {
         display: block;
         padding: var(--space-sm) var(--space-md);
         background: var(--dark-light);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
     
     .mobile-search .search-box {
@@ -927,12 +888,14 @@ body {
         color: var(--white);
     }
     
-    /* Navigation Menu */
+    /* Navigation Menu - Initially hidden, toggled by menu button */
     .nav-menu {
         display: none;
         flex-direction: column;
         height: auto;
         padding: var(--space-sm) 0;
+        gap: 0;
+        width: 100%;
     }
     
     .nav-menu.active {
@@ -949,6 +912,7 @@ body {
         padding: 14px 20px;
         border-radius: 0;
         justify-content: space-between;
+        white-space: normal;
     }
     
     .nav-link.active::after {
@@ -971,6 +935,7 @@ body {
         transform: none;
         display: none;
         padding: 0;
+        margin-top: 0;
     }
     
     .nav-item.dropdown.active .dropdown-menu {
@@ -989,28 +954,35 @@ body {
         padding-left: 48px;
     }
     
-    /* Chatbot */
-    .chat-wrapper {
-        width: calc(100% - 40px);
-        right: 20px;
-        bottom: 90px;
-        height: 60vh;
+    /* Ensure categories dropdown works on mobile */
+    .nav-item.dropdown .dropdown-toggle {
+        cursor: pointer;
     }
     
-    .chatbot-btn {
-        width: 50px;
-        height: 50px;
-        bottom: 20px;
-        right: 20px;
-    }
-    
+    /* Chatbot adjustments */
     .chatbot-btn span {
         font-size: 24px;
+    }
+    
+    /* Profile dropdown adjustments */
+    .profile-dropdown .dropdown-menu {
+        position: fixed;
+        top: auto;
+        right: var(--space-md);
+        left: auto;
     }
 }
 
 /* Small Mobile */
 @media (max-width: 480px) {
+    :root {
+        --nav-height: auto;
+    }
+    
+    body {
+        padding-top: calc(60px + var(--nav-height));
+    }
+    
     .header-right {
         gap: 8px;
     }
@@ -1033,15 +1005,18 @@ body {
         font-size: 28px !important;
     }
     
-    .chat-wrapper {
-        width: calc(100% - 32px);
-        right: 16px;
-        bottom: 80px;
-        height: 70vh;
-    }
-    
     .message {
         max-width: 90%;
+    }
+    
+    .nav-link {
+        font-size: 13px;
+        padding: 12px 16px;
+    }
+    
+    .dropdown-link {
+        padding: 10px 32px;
+        font-size: 13px;
     }
 }
 

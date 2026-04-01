@@ -1,4 +1,4 @@
-# chatbot.py
+# bot/chatbot.py
 import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
 from django.apps import apps
@@ -87,7 +87,7 @@ class ChatBot:
 
         # Empty KB handling
         if not self.knowledge_base or self.embeddings.size == 0:
-            response = "I don't have enough knowledge to answer that question yet."
+            response = "I don't have enough knowledge to answer that question yet. Please ask about our products or orders!"
             print(f"Returning response: '{response}'")
             return response
 
@@ -104,10 +104,10 @@ class ChatBot:
                 print(f"Returning response: '{response}'")
                 return response
             else:
-                response = "I'm not sure how to answer that. Can you try asking in a different way?"
+                response = "I'm not sure how to answer that. Can you try asking in a different way? You can ask about products, prices, or track your orders!"
                 print(f"Similarity too low. Returning: '{response}'")
                 return response
 
         except Exception as e:
             print(f"Error calculating similarity: {e}")
-            return "I encountered an error processing your question."
+            return "I encountered an error processing your question. Please try again."

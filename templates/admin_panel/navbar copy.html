@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}SubWay Admin Dashboard{% endblock %}</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+</head>
+<body>
+
+<!-- Navbar -->
+<div class="admin_nav">
+    <h1 class="logo"><a href="{% url 'store:home' %}">sub<span>Way</span> Admin</a></h1>
+    <div class="user_and_cart">
+        <ul>
+            <li><a href="#" id="fullscreenBtn"><i class="fas fa-expand"></i></a></li>
+            <li><a href="#"><i class="fas fa-bell"></i><span class="notification-badge">3</span></a></li>
+            <li><a href="#" id="themeToggle"><i class="fas fa-moon"></i></a></li>
+            <li class="user-dropdown" id="userDropdown">
+                <a href="#"><i class="fas fa-user"></i> Admin <i class="fas fa-chevron-down"></i></a>
+                <div class="dropdown-menu" id="dropdownMenu">
+                    <ul>
+                        <li><a href="#"><i class="fas fa-user-circle"></i> Profile</a></li>
+                        <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+                        <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                    </ul>
+                </div>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+    <nav class="sidebar-nav">
+        <ul>
+            <li><a href="#" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            <li><a href="#"><i class="fas fa-shopping-cart"></i> Orders</a></li>
+            <li><a href="#"><i class="fas fa-users"></i> Customers</a></li>
+            <li><a href="#"><i class="fas fa-box"></i> Products</a></li>
+            <li><a href="#"><i class="fas fa-chart-bar"></i> Analytics</a></li>
+            <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+            <li><a href="#"><i class="fas fa-question-circle"></i> Support</a></li>
+        </ul>
+    </nav>
+</div>
+
+<!-- Main content -->
+<div class="main-content" id="mainContent">
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <button class="action-btn" onclick="addProduct()">
+            <i class="fas fa-plus-circle"></i>
+            <span>Add Product</span>
+        </button>
+        <button class="action-btn" onclick="processOrders()">
+            <i class="fas fa-bolt"></i>
+            <span>Process Orders</span>
+        </button>
+        <button class="action-btn" onclick="generateReport()">
+            <i class="fas fa-file-alt"></i>
+            <span>Generate Report</span>
+        </button>
+        <button class="action-btn" onclick="sendNotifications()">
+            <i class="fas fa-bullhorn"></i>
+            <span>Send Notification</span>
+        </button>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="dashboard-grid">
+        <div class="stats-card primary">
+            <div class="stats-icon"><i class="fas fa-shopping-cart"></i></div>
+            <div class="stats-value">1,247</div>
+            <div class="stats-label">Today's Orders</div>
+            <div class="stats-change positive">
+                <i class="fas fa-arrow-up"></i>
+                <span>12% from yesterday</span>
+            </div>
+        </div>
+        <div class="stats-card success">
+            <div class="stats-icon"><i class="fas fa-dollar-sign"></i></div>
+            <div class="stats-value">$24,580</div>
+            <div class="stats-label">Revenue</div>
+            <div class="stats-change positive">
+                <i class="fas fa-arrow-up"></i>
+                <span>8% from last week</span>
+            </div>
+        </div>
+        <div class="stats-card warning">
+            <div class="stats-icon"><i class="fas fa-users"></i></div>
+            <div class="stats-value">3,458</div>
+            <div class="stats-label">Active Users</div>
+            <div class="stats-change positive">
+                <i class="fas fa-arrow-up"></i>
+                <span>5% from last month</span>
+            </div>
+        </div>
+        <div class="stats-card danger">
+            <div class="stats-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="stats-value">12</div>
+            <div class="stats-label">Pending Issues</div>
+            <div class="stats-change negative">
+                <i class="fas fa-arrow-down"></i>
+                <span>2 new today</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts and Activity Feed -->
+    <div class="dashboard-grid">
+        <div class="chart-container">
+            <div class="chart-header">
+                <div class="chart-title">Revenue Overview</div>
+                <div class="chart-actions">
+                    <button onclick="changeChartPeriod('week')">Week</button>
+                    <button onclick="changeChartPeriod('month')">Month</button>
+                    <button onclick="changeChartPeriod('year')">Year</button>
+                </div>
+            </div>
+            <div class="chart-placeholder" style="height: 300px; background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--gray);">
+                <i class="fas fa-chart-line" style="font-size: 3rem; opacity: 0.3;"></i>
+                <div style="margin-left: 1rem;">Interactive Chart Area</div>
+            </div>
+        </div>
+        <div class="activity-feed">
+            <div class="chart-title">Recent Activity</div>
+            <div class="activity-item">
+                <div class="activity-icon order"><i class="fas fa-shopping-cart"></i></div>
+                <div class="activity-content">
+                    <div class="activity-title">New order #ORD-7842</div>
+                    <div class="activity-time">2 minutes ago</div>
+                </div>
+            </div>
+            <div class="activity-item">
+                <div class="activity-icon user"><i class="fas fa-user-plus"></i></div>
+                <div class="activity-content">
+                    <div class="activity-title">New customer registered</div>
+                    <div class="activity-time">15 minutes ago</div>
+                </div>
+            </div>
+            <div class="activity-item">
+                <div class="activity-icon payment"><i class="fas fa-credit-card"></i></div>
+                <div class="activity-content">
+                    <div class="activity-title">Payment processed</div>
+                    <div class="activity-time">1 hour ago</div>
+                </div>
+            </div>
+            <div class="activity-item">
+                <div class="activity-icon system"><i class="fas fa-server"></i></div>
+                <div class="activity-content">
+                    <div class="activity-title">System backup completed</div>
+                    <div class="activity-time">2 hours ago</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toggle Sidebar Button -->
+<div class="toggle-sidebar" id="toggleSidebar">
+    <i class="fas fa-bars"></i>
+</div>
+
+<!-- Logout Modal -->
+<div class="modal" id="logoutModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-icon"><i class="fas fa-exclamation-circle"></i></div>
+            <div class="modal-title">Confirm Logout</div>
+        </div>
+        <div class="modal-body"><p>Are you sure you want to logout? Any unsaved changes will be lost.</p></div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="cancelLogout">Cancel</button>
+            <button class="btn btn-danger" id="confirmLogout">Logout</button>
+        </div>
+    </div>
+</div>
+
+<!-- Logout message -->
+<div id="logoutMessage">You have successfully logged out!</div>
+
+<script>
+// DOM Elements
+const userDropdown = document.getElementById('userDropdown');
+const dropdownMenu = document.getElementById('dropdownMenu');
+const logoutBtn = document.getElementById('logoutBtn');
+const logoutModal = document.getElementById('logoutModal');
+const cancelLogout = document.getElementById('cancelLogout');
+const confirmLogout = document.getElementById('confirmLogout');
+const logoutMessage = document.getElementById('logoutMessage');
+const sidebar = document.getElementById('sidebar');
+const mainContent = document.getElementById('mainContent');
+const toggleSidebar = document.getElementById('toggleSidebar');
+const fullscreenBtn = document.getElementById('fullscreenBtn');
+const themeToggle = document.getElementById('themeToggle');
+
+// User dropdown
+userDropdown?.addEventListener('click', e => { 
+    e.stopPropagation(); 
+    dropdownMenu.classList.toggle('active'); 
+});
+
+document.addEventListener('click', () => dropdownMenu?.classList.remove('active'));
+
+// Sidebar toggle
+toggleSidebar?.addEventListener('click', () => {
+    sidebar.classList.toggle('collapsed');
+    mainContent.classList.toggle('expanded');
+    const icon = toggleSidebar.querySelector('i');
+    icon.classList.toggle('fa-bars');
+    icon.classList.toggle('fa-times');
+});
+
+// Fullscreen toggle
+fullscreenBtn?.addEventListener('click', toggleFullscreen);
+
+function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => {
+            console.log(`Error attempting to enable fullscreen: ${err.message}`);
+        });
+        fullscreenBtn.innerHTML = '<i class="fas fa-compress"></i>';
+    } else {
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+            fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i>';
+        }
+    }
+}
+
+// Theme toggle
+themeToggle?.addEventListener('click', () => {
+    const body = document.body;
+    const currentTheme = body.getAttribute('data-theme');
+    
+    if (currentTheme === 'dark') {
+        body.removeAttribute('data-theme');
+        themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+    } else {
+        body.setAttribute('data-theme', 'dark');
+        themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+    }
+});
+
+// Logout modal
+logoutBtn?.addEventListener('click', e => {
+    e.preventDefault();
+    logoutModal.classList.add('active');
+});
+
+cancelLogout?.addEventListener('click', () => logoutModal.classList.remove('active'));
+
+confirmLogout?.addEventListener('click', () => {
+    logoutModal.classList.remove('active');
+    
+    // Show logout popup message
+    logoutMessage.classList.add('show');
+    
+    // Simulate logout process
+    simulateLogout();
+});
+
+// Close modal with Esc key
+document.addEventListener('keydown', e => {
+    if(e.key === "Escape") {
+        logoutModal.classList.remove('active');
+    }
+});
+
+// Quick Actions Functions
+function addProduct() {
+    alert('Add Product feature would open here');
+}
+
+function processOrders() {
+    alert('Processing orders...');
+}
+
+function generateReport() {
+    alert('Generating report...');
+}
+
+function sendNotifications() {
+    alert('Sending notifications...');
+}
+
+function changeChartPeriod(period) {
+    console.log(`Changing chart period to: ${period}`);
+    // This would update the chart with new data
+}
+
+function simulateLogout() {
+    // Show success message
+    logoutMessage.classList.add('show');
+    
+    // Add logout animation to navbar
+    userDropdown.style.opacity = '0.5';
+    userDropdown.style.transform = 'scale(0.95)';
+    
+    // Hide after 3 seconds
+    setTimeout(() => {
+        logoutMessage.classList.remove('show');
+    }, 3000);
+    
+    // Redirect to logout URL after short delay
+    setTimeout(() => {
+        window.location.href = "{% url 'logout' %}";
+    }, 1500);
+}
+
+// Initialize dashboard with sample data
+document.addEventListener('DOMContentLoaded', () => {
+    console.log('Dashboard initialized');
+    
+    // Update notification badge with random number
+    const badge = document.querySelector('.notification-badge');
+    if (badge) {
+        badge.textContent = Math.floor(Math.random() * 10) + 1;
+    }
+    
+    // Simulate real-time updates
+    setInterval(() => {
+        const statsValue = document.querySelector('.stats-card.primary .stats-value');
+        if (statsValue) {
+            const current = parseInt(statsValue.textContent.replace(',', ''));
+            statsValue.textContent = (current + Math.floor(Math.random() * 3)).toLocaleString();
+        }
+    }, 10000);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1951 @@
+{% extends 'main.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Edit Profile - shopiZ{% endblock %}
+
+{% block content %}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+
+<div class="ep-root">
+
+  <!-- ── Sidebar Navigation ───────────────────────────────────── -->
+  <aside class="ep-sidebar">
+    <div class="ep-sidebar-inner">
+
+      <div class="ep-avatar-block">
+        <div class="ep-avatar-ring">
+          <div class="ep-avatar" id="sidebarAvatar">
+            {% if profile.profile_picture %}
+              <img src="{{ profile.profile_picture.url }}" alt="Avatar" id="sidebarAvatarImg">
+            {% else %}
+              <span class="ep-avatar-initial">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="ep-avatar-meta">
+          <strong>{{ user.get_full_name|default:user.username }}</strong>
+          <span>{{ user.email }}</span>
+        </div>
+      </div>
+
+      <nav class="ep-nav">
+        <button class="ep-nav-item active" data-tab="personal">
+          <span class="ep-nav-icon">
+            <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="7" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M3 18c0-3.866 3.134-7 7-7s7 3.134 7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </span>
+          <span>Personal Info</span>
+          <span class="ep-nav-arrow"></span>
+        </button>
+        <button class="ep-nav-item" data-tab="addresses">
+          <span class="ep-nav-icon">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M10 2C7.239 2 5 4.239 5 7c0 3.75 5 11 5 11s5-7.25 5-11c0-2.761-2.239-5-5-5Z" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="7" r="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
+          </span>
+          <span>Addresses</span>
+          <span class="ep-nav-chip">{{ addresses|length }}</span>
+        </button>
+        <button class="ep-nav-item" data-tab="preferences">
+          <span class="ep-nav-icon">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M10 2a1 1 0 0 1 .993.883L11 3v1.07A6.002 6.002 0 0 1 15.929 9H17a1 1 0 0 1 0 2h-1.07A6.002 6.002 0 0 1 11 15.929V17a1 1 0 0 1-2 0v-1.07A6.002 6.002 0 0 1 4.071 11H3a1 1 0 0 1 0-2h1.07A6.002 6.002 0 0 1 9 4.071V3a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="2" stroke="currentColor" stroke-width="1.5"/></svg>
+          </span>
+          <span>Preferences</span>
+          <span class="ep-nav-arrow"></span>
+        </button>
+        <button class="ep-nav-item" data-tab="security">
+          <span class="ep-nav-icon">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M10 2L4 5v5c0 3.55 2.56 6.87 6 7.93C13.44 16.87 16 13.55 16 10V5l-6-3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          </span>
+          <span>Security</span>
+          <span class="ep-nav-arrow"></span>
+        </button>
+      </nav>
+
+      <div class="ep-sidebar-stats">
+        <div class="ep-stat">
+          <span class="ep-stat-num">{{ order_count|default:"0" }}</span>
+          <span class="ep-stat-lbl">Orders</span>
+        </div>
+        <div class="ep-stat-divider"></div>
+        <div class="ep-stat">
+          <span class="ep-stat-num">{{ addresses|length }}</span>
+          <span class="ep-stat-lbl">Addresses</span>
+        </div>
+        <div class="ep-stat-divider"></div>
+        <div class="ep-stat">
+          <span class="ep-stat-num">{{ total_spent|default:"0"|floatformat:0|intcomma }}</span>
+          <span class="ep-stat-lbl">RWF Spent</span>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- ── Main Panel ────────────────────────────────────────────── -->
+  <main class="ep-main">
+
+    <!-- Page header -->
+    <div class="ep-topbar">
+      <div class="ep-topbar-left">
+        <div class="ep-breadcrumb">
+          <a href="{% url 'store:profile' %}">Account</a>
+          <span>›</span>
+          <span class="ep-tab-label">Personal Info</span>
+        </div>
+        <h1 class="ep-page-title">Edit Profile</h1>
+      </div>
+      <div class="ep-topbar-right">
+        <div class="ep-member-badge">
+          <svg width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M10 2L4 5v5c0 3.55 2.56 6.87 6 7.93C13.44 16.87 16 13.55 16 10V5l-6-3Z" fill="currentColor"/></svg>
+          Member since {{ user.date_joined|date:"Y" }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Flash messages -->
+    <div id="messageContainer" class="ep-messages"></div>
+    {% if messages %}
+      {% for message in messages %}
+        <div class="ep-toast ep-toast--{{ message.tags }}">
+          <span class="ep-toast-dot"></span>
+          <span>{{ message }}</span>
+          <button class="ep-toast-close" onclick="this.parentElement.remove()">×</button>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <!-- ══ TAB: PERSONAL INFO ══════════════════════════════════ -->
+    <section class="ep-pane active" data-tab-content="personal">
+
+      <div class="ep-personal-grid">
+
+        <!-- Picture card -->
+        <div class="ep-picture-card">
+          <div class="ep-picture-label">Photo</div>
+          <div class="ep-picture-wrap" id="imagePreview">
+            {% if profile.profile_picture %}
+              <img src="{{ profile.profile_picture.url }}" alt="Profile" id="profileImage">
+            {% else %}
+              <div class="ep-picture-placeholder">
+                <span>{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
+              </div>
+            {% endif %}
+            <label for="profile_picture" class="ep-picture-overlay">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="white" stroke-width="1.8"/><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-4l-2-2H9Z" stroke="white" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              <span>Change</span>
+            </label>
+            <input type="file" id="profile_picture" name="profile_picture" accept="image/*" style="display:none">
+          </div>
+          <div class="ep-picture-info">
+            JPG, PNG or GIF · max 5 MB
+          </div>
+          {% if profile.profile_picture %}
+          <button type="button" class="ep-picture-remove" id="removeImageBtn">
+            <svg width="13" height="13" viewBox="0 0 20 20" fill="none"><path d="M4 6h12l-1 11H5L4 6ZM8 9v5M12 9v5M2 6h16M8 3h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Remove photo
+          </button>
+          {% endif %}
+
+          <div class="ep-account-info">
+            <div class="ep-info-row">
+              <span class="ep-info-key">Joined</span>
+              <span class="ep-info-val">{{ user.date_joined|date:"M d, Y" }}</span>
+            </div>
+            <div class="ep-info-row">
+              <span class="ep-info-key">Last login</span>
+              <span class="ep-info-val">{{ user.last_login|date:"M d, Y"|default:"—" }}</span>
+            </div>
+            <div class="ep-info-row">
+              <span class="ep-info-key">Total orders</span>
+              <span class="ep-info-val ep-info-highlight">{{ order_count|default:"0" }}</span>
+            </div>
+            <div class="ep-info-row">
+              <span class="ep-info-key">Total spent</span>
+              <span class="ep-info-val ep-info-highlight">RWF {{ total_spent|default:"0"|floatformat:0|intcomma }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form card -->
+        <div class="ep-form-card">
+          <form method="POST" enctype="multipart/form-data" id="editProfileForm">
+            {% csrf_token %}
+
+            <div class="ep-form-section">
+              <div class="ep-section-label">Full name</div>
+              <div class="ep-field-row">
+                <div class="ep-field">
+                  <label>First name</label>
+                  <input type="text" name="first_name" value="{{ user.first_name }}" required placeholder="e.g. Jean">
+                </div>
+                <div class="ep-field">
+                  <label>Last name</label>
+                  <input type="text" name="last_name" value="{{ user.last_name }}" required placeholder="e.g. Baptiste">
+                </div>
+              </div>
+            </div>
+
+            <div class="ep-form-section">
+              <div class="ep-section-label">Account</div>
+              <div class="ep-field">
+                <label>Username <span class="ep-locked-badge">locked</span></label>
+                <input type="text" value="{{ user.username }}" disabled class="ep-field-locked">
+              </div>
+              <div class="ep-field">
+                <label>Email address</label>
+                <input type="email" name="email" value="{{ user.email }}" required placeholder="you@example.com">
+              </div>
+            </div>
+
+            <div class="ep-form-section">
+              <div class="ep-section-label">Contact</div>
+              <div class="ep-field">
+                <label>Phone number</label>
+                <input type="tel" name="phone" value="{{ profile.phone }}" placeholder="+250 788 123 456">
+                <small>Used for order updates and delivery notifications</small>
+              </div>
+            </div>
+
+            <div class="ep-form-footer">
+              <a href="{% url 'store:profile' %}" class="ep-btn ep-btn--ghost">Cancel</a>
+              <button type="submit" class="ep-btn ep-btn--primary" id="saveBtn">
+                <span>Save changes</span>
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══ TAB: ADDRESSES ═════════════════════════════════════ -->
+    <section class="ep-pane" data-tab-content="addresses">
+      <div class="ep-section-topbar">
+        <div>
+          <h2>Saved Addresses</h2>
+          <p>{{ addresses|length }} address{{ addresses|length|pluralize }} on file</p>
+        </div>
+        <button class="ep-btn ep-btn--primary ep-btn--sm" onclick="openAddressModal()">
+          <svg width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Add address
+        </button>
+      </div>
+
+      {% if addresses %}
+        <div class="ep-addr-grid">
+          {% for address in addresses %}
+          <div class="ep-addr-card {% if address.is_default %}ep-addr-card--default{% endif %}" data-address-id="{{ address.id }}">
+            {% if address.is_default %}
+            <div class="ep-addr-default-pill">Default</div>
+            {% endif %}
+            <div class="ep-addr-top">
+              <div>
+                <div class="ep-addr-name">{{ address.full_name }}</div>
+                <div class="ep-addr-type-pill">{{ address.get_address_type_display }}</div>
+              </div>
+              <div class="ep-addr-actions">
+                <button class="ep-icon-btn" onclick="editAddress({{ address.id }})" title="Edit">
+                  <svg width="15" height="15" viewBox="0 0 20 20" fill="none"><path d="M13.5 3.5a2.121 2.121 0 0 1 3 3L7 16H4v-3L13.5 3.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                </button>
+                <button class="ep-icon-btn ep-icon-btn--danger" onclick="deleteAddress({{ address.id }})" title="Delete">
+                  <svg width="15" height="15" viewBox="0 0 20 20" fill="none"><path d="M4 6h12l-1 11H5L4 6ZM8 9v5M12 9v5M2 6h16M8 3h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                {% if not address.is_default %}
+                <button class="ep-icon-btn ep-icon-btn--star" onclick="setDefaultAddress({{ address.id }})" title="Set default">
+                  <svg width="15" height="15" viewBox="0 0 20 20" fill="none"><path d="M10 2l2.39 4.84 5.34.78-3.86 3.77.91 5.31L10 14.27l-4.78 2.53.91-5.31L2.27 7.62l5.34-.78L10 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                </button>
+                {% endif %}
+              </div>
+            </div>
+            <div class="ep-addr-body">
+              <div class="ep-addr-line"><svg width="12" height="12" viewBox="0 0 20 20" fill="none"><path d="M2 6.5a.5.5 0 0 1 .5-.5h15a.5.5 0 0 1 0 1h-15a.5.5 0 0 1-.5-.5ZM2 10a.5.5 0 0 1 .5-.5h15a.5.5 0 0 1 0 1h-15A.5.5 0 0 1 2 10Zm0 3.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5Z" fill="currentColor"/></svg>{{ address.address_line1 }}{% if address.address_line2 %}, {{ address.address_line2 }}{% endif %}</div>
+              <div class="ep-addr-line"><svg width="12" height="12" viewBox="0 0 20 20" fill="none"><path d="M10 2C7.239 2 5 4.239 5 7c0 3.75 5 11 5 11s5-7.25 5-11c0-2.761-2.239-5-5-5Z" stroke="currentColor" stroke-width="1.3"/><circle cx="10" cy="7" r="1.5" stroke="currentColor" stroke-width="1.3"/></svg>{{ address.city }}, {{ address.state }} {{ address.postal_code }}</div>
+              <div class="ep-addr-line"><svg width="12" height="12" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.3"/><path d="M2 10h16M10 2a14 14 0 0 1 0 16M10 2a14 14 0 0 0 0 16" stroke="currentColor" stroke-width="1.3"/></svg>{{ address.country }}</div>
+              <div class="ep-addr-line"><svg width="12" height="12" viewBox="0 0 20 20" fill="none"><path d="M3 4h2l2 5-1 1a11 11 0 0 0 4 4l1-1 5 2v2a2 2 0 0 1-2 2A16 16 0 0 1 1 6a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.3"/></svg>{{ address.phone_number }}</div>
+              {% if address.delivery_instructions %}
+              <div class="ep-addr-note">{{ address.delivery_instructions }}</div>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="ep-empty">
+          <div class="ep-empty-icon">
+            <svg width="48" height="48" viewBox="0 0 20 20" fill="none"><path d="M10 2C7.239 2 5 4.239 5 7c0 3.75 5 11 5 11s5-7.25 5-11c0-2.761-2.239-5-5-5Z" stroke="currentColor" stroke-width="1.2"/><circle cx="10" cy="7" r="2" stroke="currentColor" stroke-width="1.2"/></svg>
+          </div>
+          <h3>No addresses yet</h3>
+          <p>Add an address to speed up checkout.</p>
+          <button class="ep-btn ep-btn--primary" onclick="openAddressModal()">Add your first address</button>
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- ══ TAB: PREFERENCES ══════════════════════════════════ -->
+    <section class="ep-pane" data-tab-content="preferences">
+      <div class="ep-section-topbar">
+        <div>
+          <h2>Preferences</h2>
+          <p>Choose how shopiZ communicates with you</p>
+        </div>
+      </div>
+
+      <form method="POST" id="preferencesForm">
+        {% csrf_token %}
+        <div class="ep-prefs-grid">
+
+          <label class="ep-pref-card">
+            <div class="ep-pref-info">
+              <strong>Email Notifications</strong>
+              <span>Order updates and promotional offers via email</span>
+            </div>
+            <div class="ep-toggle-wrap">
+              <input type="checkbox" name="email_notifications" {% if profile.email_notifications %}checked{% endif %} class="ep-toggle-input">
+              <span class="ep-toggle"></span>
+            </div>
+          </label>
+
+          <label class="ep-pref-card">
+            <div class="ep-pref-info">
+              <strong>Price Drop Alerts</strong>
+              <span>Get notified when wishlist items go on sale</span>
+            </div>
+            <div class="ep-toggle-wrap">
+              <input type="checkbox" name="price_drop_alerts" {% if profile.price_drop_alerts %}checked{% endif %} class="ep-toggle-input">
+              <span class="ep-toggle"></span>
+            </div>
+          </label>
+
+          <label class="ep-pref-card">
+            <div class="ep-pref-info">
+              <strong>Newsletter</strong>
+              <span>Weekly updates with new arrivals and exclusive deals</span>
+            </div>
+            <div class="ep-toggle-wrap">
+              <input type="checkbox" name="newsletter" {% if profile.newsletter_subscription %}checked{% endif %} class="ep-toggle-input">
+              <span class="ep-toggle"></span>
+            </div>
+          </label>
+
+          <label class="ep-pref-card">
+            <div class="ep-pref-info">
+              <strong>SMS Notifications</strong>
+              <span>Receive order updates via SMS on your phone</span>
+            </div>
+            <div class="ep-toggle-wrap">
+              <input type="checkbox" name="sms_notifications" {% if profile.sms_notifications %}checked{% endif %} class="ep-toggle-input">
+              <span class="ep-toggle"></span>
+            </div>
+          </label>
+
+        </div>
+        <div class="ep-form-footer ep-form-footer--left">
+          <button type="submit" class="ep-btn ep-btn--primary" name="save_preferences">Save preferences</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ══ TAB: SECURITY ═════════════════════════════════════ -->
+    <section class="ep-pane" data-tab-content="security">
+      <div class="ep-section-topbar">
+        <div>
+          <h2>Security</h2>
+          <p>Manage your password and account actions</p>
+        </div>
+      </div>
+
+      <div class="ep-security-grid">
+
+        <div class="ep-security-card">
+          <div class="ep-security-card-icon">
+            <svg width="24" height="24" viewBox="0 0 20 20" fill="none"><path d="M10 2L4 5v5c0 3.55 2.56 6.87 6 7.93C13.44 16.87 16 13.55 16 10V5l-6-3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.5 10l1.5 1.5 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="ep-security-card-body">
+            <h4>Password</h4>
+            <p>Change or reset your account password securely.</p>
+            <a href="{% url 'password_reset_request' %}" class="ep-btn ep-btn--outline ep-btn--sm">Reset password →</a>
+          </div>
+        </div>
+
+        <div class="ep-security-card">
+          <div class="ep-security-card-icon ep-security-card-icon--tips">
+            <svg width="24" height="24" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5M10 7v.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+          <div class="ep-security-card-body">
+            <h4>Security tips</h4>
+            <ul class="ep-tips-list">
+              <li>Use a strong, unique password</li>
+              <li>Never share your credentials</li>
+              <li>Enable two-factor authentication</li>
+              <li>Review your account activity regularly</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="ep-danger-zone">
+        <div class="ep-danger-zone-label">Danger zone</div>
+        <div class="ep-danger-actions">
+          <div class="ep-danger-item">
+            <div>
+              <strong>Log out all devices</strong>
+              <p>End all active sessions across devices</p>
+            </div>
+            <button type="button" class="ep-btn ep-btn--outline ep-btn--sm" onclick="confirmLogout()">Log out everywhere</button>
+          </div>
+          <div class="ep-danger-item ep-danger-item--red">
+            <div>
+              <strong>Delete account</strong>
+              <p>Permanently delete your shopiZ account and all data</p>
+            </div>
+            <button type="button" class="ep-btn ep-btn--danger ep-btn--sm" onclick="confirmDeleteAccount()">Delete account</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ── Address Modal ────────────────────────────────────────────── -->
+<div id="addressModal" class="ep-modal" style="display:none">
+  <div class="ep-modal-backdrop" onclick="closeAddressModal()"></div>
+  <div class="ep-modal-box">
+    <div class="ep-modal-head">
+      <h3 id="addressModalTitle">Add Address</h3>
+      <button class="ep-modal-x" onclick="closeAddressModal()">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="ep-modal-body">
+      <form id="addressForm" method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="address_id" id="addressId" value="">
+
+        <div class="ep-field-row">
+          <div class="ep-field">
+            <label>Full name <span class="ep-req">*</span></label>
+            <input type="text" id="address_full_name" name="full_name" required placeholder="Full name">
+          </div>
+          <div class="ep-field">
+            <label>Phone <span class="ep-req">*</span></label>
+            <input type="tel" id="address_phone" name="phone_number" required placeholder="0788 000 000">
+          </div>
+        </div>
+
+        <div class="ep-field">
+          <label>Street address <span class="ep-req">*</span></label>
+          <input type="text" id="address_line1" name="address_line1" required placeholder="House number and street">
+        </div>
+        <div class="ep-field">
+          <label>Apartment, suite, etc. <span class="ep-opt">(optional)</span></label>
+          <input type="text" id="address_line2" name="address_line2" placeholder="Apt, suite, unit…">
+        </div>
+
+        <div class="ep-field-row">
+          <div class="ep-field">
+            <label>City <span class="ep-req">*</span></label>
+            <input type="text" id="address_city" name="city" required placeholder="Kigali">
+          </div>
+          <div class="ep-field">
+            <label>State / Province</label>
+            <input type="text" id="address_state" name="state" placeholder="Kigali City">
+          </div>
+        </div>
+
+        <div class="ep-field-row">
+          <div class="ep-field">
+            <label>Postal code</label>
+            <input type="text" id="address_postal_code" name="postal_code" placeholder="00000">
+          </div>
+          <div class="ep-field">
+            <label>Country <span class="ep-req">*</span></label>
+            <select id="address_country" name="country" required>
+              <option value="Rwanda">Rwanda</option>
+              <option value="Uganda">Uganda</option>
+              <option value="Kenya">Kenya</option>
+              <option value="Tanzania">Tanzania</option>
+              <option value="Burundi">Burundi</option>
+              <option value="DR Congo">DR Congo</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ep-field">
+          <label>Address type</label>
+          <div class="ep-radio-group">
+            <label class="ep-radio"><input type="radio" name="address_type" value="both" checked><span>Shipping & Billing</span></label>
+            <label class="ep-radio"><input type="radio" name="address_type" value="shipping"><span>Shipping only</span></label>
+            <label class="ep-radio"><input type="radio" name="address_type" value="billing"><span>Billing only</span></label>
+          </div>
+        </div>
+
+        <label class="ep-check-row">
+          <input type="checkbox" name="is_default" id="address_is_default" value="on" class="ep-check">
+          <div>
+            <strong>Set as default</strong>
+            <small>Use as your primary shipping address</small>
+          </div>
+        </label>
+
+        <div class="ep-field">
+          <label>Delivery instructions <span class="ep-opt">(optional)</span></label>
+          <textarea id="address_instructions" name="delivery_instructions" rows="3" placeholder="Gate code, landmark, special notes…"></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="ep-modal-foot">
+      <button class="ep-btn ep-btn--ghost" onclick="closeAddressModal()">Cancel</button>
+      <button class="ep-btn ep-btn--primary" onclick="submitAddressForm()">Save address</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Delete Confirm Modal ──────────────────────────────────────── -->
+<div id="deleteModal" class="ep-modal" style="display:none">
+  <div class="ep-modal-backdrop" onclick="closeDeleteModal()"></div>
+  <div class="ep-modal-box ep-modal-box--sm">
+    <div class="ep-modal-head">
+      <h3>Delete address</h3>
+      <button class="ep-modal-x" onclick="closeDeleteModal()">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="ep-modal-body ep-modal-body--center">
+      <div class="ep-modal-warn-icon">
+        <svg width="32" height="32" viewBox="0 0 20 20" fill="none"><path d="M10 2L1 18h18L10 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 8v4M10 14.5v.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </div>
+      <p>Are you sure you want to delete this address? This action cannot be undone.</p>
+    </div>
+    <div class="ep-modal-foot">
+      <button class="ep-btn ep-btn--ghost" onclick="closeDeleteModal()">Cancel</button>
+      <button class="ep-btn ep-btn--danger" id="confirmDeleteBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+
+<style>
+/* ============================================================
+   SHOPIZ — EDIT PROFILE  (re-mastered)
+   Palette: deep blue #2563eb family, kept verbatim
+   Aesthetic: refined editorial — clean, spatial, intentional
+   Fonts: DM Serif Display (headings) + DM Sans (body)
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue:       #2563eb;
+  --blue-dark:  #1d4ed8;
+  --blue-xdark: #1e40af;
+  --blue-lt:    #dbeafe;
+  --blue-mid:   #bfdbfe;
+  --green:      #10b981;
+  --red:        #ef4444;
+  --amber:      #f59e0b;
+
+  --ink:        #0f172a;
+  --ink-2:      #1e293b;
+  --ink-3:      #334155;
+  --muted:      #64748b;
+  --muted-lt:   #94a3b8;
+  --border:     #e2e8f0;
+  --border-lt:  #f1f5f9;
+  --surface:    #ffffff;
+  --bg:         #f8faff;
+
+  --sidebar-w: 260px;
+  --r:    10px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+
+  --shadow-xs: 0 1px 2px rgba(15,23,42,.05);
+  --shadow-sm: 0 2px 8px rgba(15,23,42,.07);
+  --shadow-md: 0 4px 20px rgba(15,23,42,.10);
+  --shadow-lg: 0 8px 40px rgba(15,23,42,.14);
+
+  --ease: cubic-bezier(.4,0,.2,1);
+  --dur: 220ms;
+}
+
+body { font-family: 'DM Sans', sans-serif; }
+
+/* ── Root layout ───────────────────────────────────────────── */
+.ep-root {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  min-height: 100vh;
+  background: var(--bg);
+  font-family: 'DM Sans', sans-serif;
+  color: var(--ink);
+}
+
+/* ── Sidebar ───────────────────────────────────────────────── */
+.ep-sidebar {
+  background: var(--ink);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ep-sidebar-inner {
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 32px;
+}
+
+/* Avatar block */
+.ep-avatar-block {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.ep-avatar-ring {
+  padding: 3px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue), #60a5fa);
+  flex-shrink: 0;
+}
+
+.ep-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--blue-xdark);
+  border: 2.5px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ep-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.ep-avatar-initial {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.1rem;
+  color: white;
+  letter-spacing: .04em;
+}
+
+.ep-avatar-meta { flex: 1; min-width: 0; }
+.ep-avatar-meta strong {
+  display: block;
+  font-size: .875rem;
+  font-weight: 600;
+  color: white;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ep-avatar-meta span {
+  display: block;
+  font-size: .72rem;
+  color: var(--muted-lt);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
+
+/* Sidebar nav */
+.ep-nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+
+.ep-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--r);
+  font-size: .875rem;
+  font-weight: 500;
+  color: rgba(255,255,255,.55);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all var(--dur) var(--ease);
+  text-align: left;
+  width: 100%;
+}
+
+.ep-nav-item:hover {
+  background: rgba(255,255,255,.06);
+  color: rgba(255,255,255,.9);
+}
+
+.ep-nav-item.active {
+  background: var(--blue);
+  color: white;
+}
+
+.ep-nav-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ep-nav-icon svg { width: 18px; height: 18px; }
+
+.ep-nav-arrow {
+  margin-left: auto;
+  font-size: 1.1rem;
+  opacity: .5;
+}
+
+.ep-nav-chip {
+  margin-left: auto;
+  background: rgba(255,255,255,.15);
+  font-size: .65rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 9px;
+  color: white;
+}
+
+.ep-nav-item.active .ep-nav-chip {
+  background: rgba(255,255,255,.25);
+}
+
+/* Sidebar stats */
+.ep-sidebar-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px;
+  background: rgba(255,255,255,.05);
+  border-radius: var(--r);
+  border: 1px solid rgba(255,255,255,.06);
+}
+
+.ep-stat { text-align: center; }
+.ep-stat-num {
+  display: block;
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.05rem;
+  color: white;
+}
+.ep-stat-lbl {
+  display: block;
+  font-size: .65rem;
+  color: rgba(255,255,255,.4);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  margin-top: 1px;
+}
+.ep-stat-divider {
+  width: 1px;
+  height: 28px;
+  background: rgba(255,255,255,.1);
+}
+
+/* ── Main ──────────────────────────────────────────────────── */
+.ep-main {
+  padding: 36px 40px;
+  max-width: 900px;
+}
+
+/* Topbar */
+.ep-topbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 32px;
+}
+
+.ep-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .78rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.ep-breadcrumb a { color: var(--blue); text-decoration: none; }
+.ep-breadcrumb a:hover { text-decoration: underline; }
+
+.ep-page-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2rem;
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.15;
+  letter-spacing: -.01em;
+}
+
+.ep-member-badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--blue);
+  background: var(--blue-lt);
+  padding: 5px 10px;
+  border-radius: 20px;
+}
+
+/* Messages */
+.ep-messages { margin-bottom: 8px; }
+
+.ep-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--r);
+  margin-bottom: 12px;
+  font-size: .875rem;
+  animation: epSlideIn var(--dur) var(--ease);
+}
+.ep-toast--success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+.ep-toast--error   { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+.ep-toast--info    { background: var(--blue-lt); border: 1px solid var(--blue-mid); color: var(--blue-xdark); }
+
+.ep-toast-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: currentColor;
+}
+.ep-toast-close {
+  margin-left: auto;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.1rem;
+  color: inherit;
+  opacity: .6;
+}
+.ep-toast-close:hover { opacity: 1; }
+
+/* Pane */
+.ep-pane { display: none; animation: epFadeUp var(--dur) var(--ease); }
+.ep-pane.active { display: block; }
+
+@keyframes epFadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes epSlideIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Section topbar */
+.ep-section-topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ep-section-topbar h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.4rem;
+  font-weight: 400;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+.ep-section-topbar p { font-size: .82rem; color: var(--muted); }
+
+/* ── Personal grid ─────────────────────────────────────────── */
+.ep-personal-grid {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+/* Picture card */
+.ep-picture-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow-xs);
+  position: sticky;
+  top: 28px;
+}
+
+.ep-picture-label {
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  align-self: flex-start;
+}
+
+.ep-picture-wrap {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid var(--border);
+  cursor: pointer;
+}
+.ep-picture-wrap img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+.ep-picture-placeholder {
+  width: 100%; height: 100%;
+  background: linear-gradient(135deg, var(--blue-lt), var(--blue-mid));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ep-picture-placeholder span {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2.2rem;
+  color: var(--blue);
+}
+
+.ep-picture-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(15,23,42,.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+  cursor: pointer;
+}
+.ep-picture-overlay span {
+  font-size: .7rem;
+  font-weight: 600;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.ep-picture-wrap:hover .ep-picture-overlay { opacity: 1; }
+
+.ep-picture-info {
+  font-size: .68rem;
+  color: var(--muted-lt);
+  text-align: center;
+}
+
+.ep-picture-remove {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .75rem;
+  color: var(--red);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: background var(--dur);
+}
+.ep-picture-remove:hover { background: #fef2f2; }
+
+.ep-account-info {
+  width: 100%;
+  margin-top: 8px;
+  border-top: 1px solid var(--border-lt);
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ep-info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: .76rem;
+}
+.ep-info-key { color: var(--muted); }
+.ep-info-val { font-weight: 600; color: var(--ink-3); }
+.ep-info-highlight { color: var(--blue); }
+
+/* Form card */
+.ep-form-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 28px 28px;
+  box-shadow: var(--shadow-xs);
+}
+
+.ep-form-section {
+  margin-bottom: 28px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--border-lt);
+}
+.ep-form-section:last-of-type { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+.ep-section-label {
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+/* Fields */
+.ep-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.ep-field:last-child { margin-bottom: 0; }
+
+.ep-field label {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--ink-3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ep-field input,
+.ep-field select,
+.ep-field textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  font-family: 'DM Sans', sans-serif;
+  font-size: .875rem;
+  color: var(--ink);
+  background: var(--bg);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), background var(--dur);
+  outline: none;
+}
+
+.ep-field input:focus,
+.ep-field select:focus,
+.ep-field textarea:focus {
+  border-color: var(--blue);
+  background: white;
+  box-shadow: 0 0 0 3.5px rgba(37,99,235,.12);
+}
+
+.ep-field-locked {
+  background: var(--border-lt) !important;
+  color: var(--muted) !important;
+  cursor: not-allowed;
+  opacity: .8;
+}
+
+.ep-field small {
+  font-size: .72rem;
+  color: var(--muted-lt);
+  margin-top: -2px;
+}
+
+.ep-locked-badge {
+  font-size: .62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  background: var(--border-lt);
+  color: var(--muted);
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+}
+
+.ep-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* Buttons */
+.ep-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 20px;
+  border-radius: var(--r);
+  font-family: 'DM Sans', sans-serif;
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all var(--dur) var(--ease);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ep-btn--primary {
+  background: var(--blue);
+  color: white;
+}
+.ep-btn--primary:hover {
+  background: var(--blue-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(37,99,235,.30);
+}
+.ep-btn--primary:active { transform: none; box-shadow: none; }
+
+.ep-btn--ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1.5px solid var(--border);
+}
+.ep-btn--ghost:hover {
+  background: var(--border-lt);
+  color: var(--ink);
+}
+
+.ep-btn--outline {
+  background: transparent;
+  color: var(--blue);
+  border: 1.5px solid var(--blue-mid);
+}
+.ep-btn--outline:hover {
+  background: var(--blue-lt);
+}
+
+.ep-btn--danger {
+  background: var(--red);
+  color: white;
+}
+.ep-btn--danger:hover {
+  background: #dc2626;
+  transform: translateY(-1px);
+}
+
+.ep-btn--sm { padding: 7px 14px; font-size: .8rem; }
+
+.ep-btn:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Form footer */
+.ep-form-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border-lt);
+}
+.ep-form-footer--left { justify-content: flex-start; margin-top: 20px; padding-top: 0; border: none; }
+
+/* ── Addresses ─────────────────────────────────────────────── */
+.ep-addr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.ep-addr-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  transition: all var(--dur) var(--ease);
+  position: relative;
+}
+.ep-addr-card:hover {
+  border-color: var(--blue-mid);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-2px);
+}
+.ep-addr-card--default {
+  border-color: var(--blue);
+}
+
+.ep-addr-default-pill {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--blue);
+  color: white;
+  font-size: .65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+
+.ep-addr-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid var(--border-lt);
+}
+
+.ep-addr-name {
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 4px;
+  max-width: 130px;
+}
+
+.ep-addr-type-pill {
+  display: inline-block;
+  font-size: .62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--blue);
+  background: var(--blue-lt);
+  padding: 2px 7px;
+  border-radius: 20px;
+}
+
+.ep-addr-actions {
+  display: flex;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.ep-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all var(--dur) var(--ease);
+}
+.ep-icon-btn:hover { background: var(--blue-lt); color: var(--blue); border-color: var(--blue-mid); }
+.ep-icon-btn--danger:hover { background: #fef2f2; color: var(--red); border-color: #fecaca; }
+.ep-icon-btn--star:hover { background: #fffbeb; color: var(--amber); border-color: #fde68a; }
+
+.ep-addr-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ep-addr-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .78rem;
+  color: var(--muted);
+}
+.ep-addr-line svg { flex-shrink: 0; opacity: .6; }
+
+.ep-addr-note {
+  font-size: .72rem;
+  color: var(--muted);
+  background: var(--border-lt);
+  border-radius: 7px;
+  padding: 7px 10px;
+  margin-top: 4px;
+  font-style: italic;
+}
+
+/* Empty state */
+.ep-empty {
+  text-align: center;
+  padding: 60px 24px;
+  background: var(--surface);
+  border: 1.5px dashed var(--border);
+  border-radius: var(--r-xl);
+}
+.ep-empty-icon { color: var(--muted-lt); margin-bottom: 16px; }
+.ep-empty h3 { font-size: 1rem; color: var(--ink); margin-bottom: 6px; font-weight: 600; }
+.ep-empty p { font-size: .83rem; color: var(--muted); margin-bottom: 20px; }
+
+/* ── Preferences ───────────────────────────────────────────── */
+.ep-prefs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.ep-pref-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 18px 20px;
+  cursor: pointer;
+  transition: all var(--dur) var(--ease);
+}
+.ep-pref-card:hover { border-color: var(--blue-mid); box-shadow: var(--shadow-xs); }
+
+.ep-pref-info { flex: 1; }
+.ep-pref-info strong { display: block; font-size: .875rem; color: var(--ink); margin-bottom: 3px; }
+.ep-pref-info span { font-size: .76rem; color: var(--muted); line-height: 1.4; }
+
+/* Toggle switch */
+.ep-toggle-wrap { position: relative; flex-shrink: 0; }
+.ep-toggle-input { position: absolute; opacity: 0; width: 0; height: 0; }
+
+.ep-toggle {
+  display: block;
+  width: 42px;
+  height: 24px;
+  background: var(--border);
+  border-radius: 24px;
+  position: relative;
+  transition: background var(--dur) var(--ease);
+  cursor: pointer;
+}
+.ep-toggle::after {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  top: 3px;
+  left: 3px;
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur);
+  box-shadow: 0 1px 4px rgba(0,0,0,.15);
+}
+.ep-toggle-input:checked + .ep-toggle { background: var(--blue); }
+.ep-toggle-input:checked + .ep-toggle::after { transform: translateX(18px); }
+
+/* ── Security ──────────────────────────────────────────────── */
+.ep-security-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.ep-security-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 22px;
+  display: flex;
+  gap: 14px;
+}
+
+.ep-security-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--blue-lt);
+  color: var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ep-security-card-icon--tips { background: #ecfdf5; color: var(--green); }
+
+.ep-security-card-body h4 {
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 5px;
+}
+.ep-security-card-body p { font-size: .8rem; color: var(--muted); margin-bottom: 12px; }
+
+.ep-tips-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ep-tips-list li {
+  font-size: .78rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ep-tips-list li::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  flex-shrink: 0;
+}
+
+/* Danger zone */
+.ep-danger-zone {
+  border: 1.5px solid #fecaca;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.ep-danger-zone-label {
+  background: #fef2f2;
+  padding: 8px 20px;
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--red);
+  border-bottom: 1px solid #fecaca;
+}
+.ep-danger-actions { background: var(--surface); }
+.ep-danger-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border-lt);
+}
+.ep-danger-item:last-child { border-bottom: none; }
+.ep-danger-item strong { display: block; font-size: .875rem; color: var(--ink); margin-bottom: 3px; }
+.ep-danger-item p { font-size: .76rem; color: var(--muted); }
+.ep-danger-item--red strong { color: var(--red); }
+
+/* ── Modals ────────────────────────────────────────────────── */
+.ep-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.ep-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15,23,42,.5);
+  backdrop-filter: blur(4px);
+}
+.ep-modal-box {
+  position: relative;
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: epFadeUp 220ms var(--ease);
+}
+.ep-modal-box--sm { max-width: 380px; }
+
+.ep-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 2;
+}
+.ep-modal-head h3 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: var(--ink);
+}
+.ep-modal-x {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all var(--dur);
+}
+.ep-modal-x:hover { background: var(--border-lt); color: var(--ink); }
+
+.ep-modal-body { padding: 24px; }
+.ep-modal-body--center { text-align: center; }
+.ep-modal-body--center p { font-size: .875rem; color: var(--muted); margin-top: 8px; }
+
+.ep-modal-warn-icon {
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  background: #fffbeb;
+  border: 2px solid #fde68a;
+  color: var(--amber);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+}
+
+.ep-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  position: sticky;
+  bottom: 0;
+  background: var(--surface);
+  z-index: 2;
+}
+
+/* ── Modal form overrides ──────────────────────────────────── */
+.ep-modal-body .ep-field input,
+.ep-modal-body .ep-field select,
+.ep-modal-body .ep-field textarea {
+  background: white;
+}
+
+.ep-req { color: var(--red); font-size: .75rem; }
+.ep-opt { color: var(--muted-lt); font-size: .72rem; font-weight: 400; }
+
+.ep-radio-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.ep-radio {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: .8rem;
+  color: var(--ink-3);
+  transition: all var(--dur);
+}
+.ep-radio:has(input:checked) {
+  border-color: var(--blue);
+  background: var(--blue-lt);
+  color: var(--blue);
+}
+.ep-radio input { display: none; }
+
+.ep-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  cursor: pointer;
+  margin-bottom: 14px;
+  transition: border-color var(--dur);
+}
+.ep-check-row:hover { border-color: var(--blue-mid); }
+.ep-check-row strong { display: block; font-size: .83rem; color: var(--ink); margin-bottom: 2px; }
+.ep-check-row small { font-size: .72rem; color: var(--muted); }
+.ep-check {
+  width: 16px !important;
+  height: 16px !important;
+  border: 2px solid var(--border) !important;
+  border-radius: 4px !important;
+  accent-color: var(--blue);
+  flex-shrink: 0;
+  margin-top: 2px;
+  padding: 0 !important;
+}
+
+/* Error field */
+.ep-field input.error,
+.ep-field select.error,
+.ep-field textarea.error {
+  border-color: var(--red);
+  background: #fef2f2;
+}
+.error-message {
+  font-size: .72rem;
+  color: var(--red);
+  margin-top: 2px;
+}
+
+/* ── Responsive ────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .ep-root { grid-template-columns: 220px 1fr; }
+  .ep-sidebar-w: 220px;
+}
+
+@media (max-width: 860px) {
+  .ep-root { grid-template-columns: 1fr; }
+  .ep-sidebar { display: none; }
+  .ep-main { padding: 24px 20px; }
+  .ep-personal-grid { grid-template-columns: 1fr; }
+  .ep-picture-card { position: static; }
+  .ep-security-grid { grid-template-columns: 1fr; }
+  .ep-prefs-grid { grid-template-columns: 1fr; }
+  .ep-addr-grid { grid-template-columns: 1fr; }
+  .ep-page-title { font-size: 1.5rem; }
+}
+
+@media (max-width: 600px) {
+  .ep-field-row { grid-template-columns: 1fr; }
+  .ep-topbar { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .ep-modal-box { margin: 8px; }
+  .ep-form-footer { flex-direction: column; }
+  .ep-form-footer .ep-btn { width: 100%; justify-content: center; }
+  .ep-danger-item { flex-direction: column; align-items: flex-start; }
+}
+
+/* Mobile sidebar via tabs */
+@media (max-width: 860px) {
+  .ep-mobile-tabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    padding: 0 0 12px;
+    margin-bottom: 8px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .ep-mobile-tabs::-webkit-scrollbar { display: none; }
+  .ep-mobile-tab {
+    flex-shrink: 0;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: .78rem;
+    font-weight: 600;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all var(--dur);
+  }
+  .ep-mobile-tab.active {
+    background: var(--blue);
+    color: white;
+    border-color: var(--blue);
+  }
+}
+@media (min-width: 861px) {
+  .ep-mobile-tabs { display: none; }
+}
+</style>
+
+<script>
+/* ── helpers ──────────────────────────────────────────────── */
+function getCookie(name) {
+  const v = `; ${document.cookie}`.split(`; ${name}=`);
+  if (v.length === 2) return v.pop().split(';').shift();
+}
+
+function showMessage(msg, type = 'info') {
+  const c = document.getElementById('messageContainer');
+  if (!c) return;
+  const old = c.querySelector('.ep-toast');
+  if (old) old.remove();
+
+  const d = document.createElement('div');
+  d.className = `ep-toast ep-toast--${type}`;
+  d.innerHTML = `<span class="ep-toast-dot"></span><span>${msg}</span><button class="ep-toast-close" onclick="this.parentElement.remove()">×</button>`;
+  c.appendChild(d);
+  setTimeout(() => { if (d.parentElement) { d.style.opacity='0'; d.style.transition='opacity .3s'; setTimeout(()=>d.remove(),300); } }, 5000);
+}
+
+/* ── Tab switching ─────────────────────────────────────────── */
+function switchTab(name) {
+  document.querySelectorAll('.ep-nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.ep-mobile-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.ep-pane').forEach(p => p.classList.toggle('active', p.dataset.tabContent === name));
+  document.querySelector('.ep-tab-label').textContent =
+    ({personal:'Personal Info', addresses:'Addresses', preferences:'Preferences', security:'Security'})[name] || name;
+  localStorage.setItem('activeProfileTab', name);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Nav items (sidebar)
+  document.querySelectorAll('.ep-nav-item').forEach(b =>
+    b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  // Insert mobile tab bar
+  const main = document.querySelector('.ep-main');
+  const topbar = document.querySelector('.ep-topbar');
+  const tabs = [{tab:'personal',label:'Personal'},{tab:'addresses',label:'Addresses'},{tab:'preferences',label:'Preferences'},{tab:'security',label:'Security'}];
+  const mobileBar = document.createElement('div');
+  mobileBar.className = 'ep-mobile-tabs';
+  mobileBar.innerHTML = tabs.map(t=>`<button class="ep-mobile-tab" data-tab="${t.tab}">${t.label}</button>`).join('');
+  main.insertBefore(mobileBar, topbar.nextSibling);
+  mobileBar.querySelectorAll('.ep-mobile-tab').forEach(b =>
+    b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  const saved = localStorage.getItem('activeProfileTab');
+  const valid = ['personal','addresses','preferences','security'];
+  switchTab(valid.includes(saved) ? saved : 'personal');
+
+  // Escape
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeAddressModal(); closeDeleteModal(); }
+  });
+
+  // Auto-dismiss django messages
+  document.querySelectorAll('.ep-toast').forEach(t => {
+    setTimeout(() => { if (t.parentElement) { t.style.opacity='0'; t.style.transition='opacity .3s'; setTimeout(()=>t.remove(),300); } }, 5000);
+  });
+
+  // Confirm delete btn
+  const cdb = document.getElementById('confirmDeleteBtn');
+  if (cdb) cdb.addEventListener('click', confirmDelete);
+
+  // Profile pic preview
+  const fi = document.getElementById('profile_picture');
+  if (fi) fi.addEventListener('change', function() {
+    const f = this.files[0];
+    if (!f) return;
+    if (f.size > 5*1024*1024) { showMessage('Image must be under 5 MB','error'); this.value=''; return; }
+    if (!f.type.startsWith('image/')) { showMessage('Please choose an image file','error'); this.value=''; return; }
+    const r = new FileReader();
+    r.onload = e => {
+      const prev = document.getElementById('imagePreview');
+      const img = document.getElementById('profileImage');
+      const sidebar = document.getElementById('sidebarAvatarImg');
+      const initials = document.querySelector('.ep-avatar-initial');
+      const initPrev = document.querySelector('#imagePreview .ep-picture-placeholder');
+      if (img) { img.src = e.target.result; }
+      else { prev.innerHTML = `<img src="${e.target.result}" alt="Profile" id="profileImage"><label for="profile_picture" class="ep-picture-overlay"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="white" stroke-width="1.8"/><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-4l-2-2H9Z" stroke="white" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Change</span></label>`; }
+      if (initPrev) initPrev.innerHTML = `<img src="${e.target.result}" alt="Profile" id="profileImage"><label for="profile_picture" class="ep-picture-overlay"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="white" stroke-width="1.8"/><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-4l-2-2H9Z" stroke="white" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Change</span></label>`;
+      if (sidebar) { sidebar.src = e.target.result; }
+      if (initials) { initials.style.display='none'; }
+    };
+    r.readAsDataURL(f);
+  });
+
+  // Remove photo btn
+  const rb = document.getElementById('removeImageBtn');
+  if (rb) attachRemoveBtn(rb);
+
+  // Preferences form
+  const pf = document.getElementById('preferencesForm');
+  if (pf) pf.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = this.querySelector('[type=submit]');
+    const orig = btn.innerHTML;
+    btn.disabled = true; btn.innerHTML = 'Saving…';
+    try {
+      const r = await fetch('/profile/update-preferences/', {
+        method:'POST',
+        headers:{'X-CSRFToken':getCookie('csrftoken'),'X-Requested-With':'XMLHttpRequest'},
+        body: new FormData(this)
+      });
+      const d = await r.json();
+      showMessage(d.success ? 'Preferences saved' : (d.error||'Failed'), d.success?'success':'error');
+    } catch { showMessage('An error occurred','error'); }
+    finally { btn.disabled=false; btn.innerHTML=orig; }
+  });
+});
+
+/* ── Profile form submit ───────────────────────────────────── */
+const epf = document.getElementById('editProfileForm');
+if (epf) epf.addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const btn = document.getElementById('saveBtn');
+  const orig = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" style="animation:spin 1s linear infinite"><circle cx="12" cy="12" r="10" stroke="white" stroke-width="2.5" stroke-dasharray="40 60" fill="none"/></svg> Saving…';
+  try {
+    const r = await fetch(location.href, {
+      method:'POST',
+      headers:{'X-CSRFToken':getCookie('csrftoken'),'X-Requested-With':'XMLHttpRequest'},
+      body: new FormData(this)
+    });
+    const ct = r.headers.get('content-type');
+    if (ct && ct.includes('application/json')) {
+      const d = await r.json();
+      if (d.success) {
+        showMessage(d.message||'Profile updated!','success');
+        if (d.profile_picture_url) {
+          const url = d.profile_picture_url + '?t=' + Date.now();
+          const img = document.getElementById('profileImage');
+          if (img) img.src = url;
+          const sImg = document.getElementById('sidebarAvatarImg');
+          if (sImg) sImg.src = url;
+        }
+        setTimeout(() => location.reload(), 1400);
+      } else {
+        showMessage(d.error||'Failed to update profile','error');
+      }
+    } else {
+      showMessage('Unexpected response. Please try again.','error');
+    }
+  } catch { showMessage('An error occurred. Please try again.','error'); }
+  finally { btn.disabled=false; btn.innerHTML=orig; }
+});
+
+/* ── Address Modal ─────────────────────────────────────────── */
+let currentAddressId = null;
+let addressToDelete = null;
+
+function openAddressModal(addressId=null) {
+  const modal = document.getElementById('addressModal');
+  const title = document.getElementById('addressModalTitle');
+  document.querySelectorAll('.error-message').forEach(el=>el.remove());
+  document.querySelectorAll('.error').forEach(el=>el.classList.remove('error'));
+
+  if (addressId) {
+    currentAddressId = addressId;
+    title.textContent = 'Edit Address';
+    fetch(`/profile/address/${addressId}/get/`)
+      .then(r=>r.json())
+      .then(d => {
+        document.getElementById('address_full_name').value = d.full_name||'';
+        document.getElementById('address_phone').value = d.phone_number||'';
+        document.getElementById('address_line1').value = d.address_line1||'';
+        document.getElementById('address_line2').value = d.address_line2||'';
+        document.getElementById('address_city').value = d.city||'';
+        document.getElementById('address_state').value = d.state||'';
+        document.getElementById('address_postal_code').value = d.postal_code||'';
+        document.getElementById('address_country').value = d.country||'Rwanda';
+        document.querySelectorAll('[name="address_type"]').forEach(r=>r.checked=(r.value===(d.address_type||'both')));
+        document.getElementById('address_is_default').checked = d.is_default||false;
+        document.getElementById('address_instructions').value = d.delivery_instructions||'';
+      })
+      .catch(()=>showMessage('Failed to load address','error'));
+  } else {
+    currentAddressId = null;
+    title.textContent = 'Add Address';
+    document.getElementById('addressForm').reset();
+    document.getElementById('address_country').value = 'Rwanda';
+    document.querySelector('[name="address_type"][value="both"]').checked = true;
+  }
+
+  modal.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeAddressModal() {
+  document.getElementById('addressModal').style.display = 'none';
+  document.body.style.overflow = '';
+  currentAddressId = null;
+}
+
+function editAddress(id) { openAddressModal(id); }
+
+function submitAddressForm() {
+  const form = document.getElementById('addressForm');
+  const url = currentAddressId ? `/profile/address/${currentAddressId}/edit/` : '/profile/address/add/';
+  const btn = document.querySelector('#addressModal .ep-btn--primary');
+  const orig = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = 'Saving…';
+
+  document.querySelectorAll('.error-message').forEach(el=>el.remove());
+  document.querySelectorAll('.error').forEach(el=>el.classList.remove('error'));
+
+  fetch(url, {
+    method:'POST',
+    headers:{'X-CSRFToken':getCookie('csrftoken'),'X-Requested-With':'XMLHttpRequest'},
+    body: new FormData(form)
+  })
+  .then(r=>r.json())
+  .then(d => {
+    if (d.success) {
+      showMessage(d.message,'success');
+      closeAddressModal();
+      setTimeout(()=>location.reload(),900);
+    } else if (d.errors) {
+      const map = {full_name:'address_full_name',phone_number:'address_phone',address_line1:'address_line1',address_line2:'address_line2',city:'address_city',state:'address_state',postal_code:'address_postal_code',country:'address_country',delivery_instructions:'address_instructions'};
+      Object.entries(d.errors).forEach(([f,msg])=>{
+        const el = document.getElementById(map[f]);
+        if (el) { el.classList.add('error'); const err=document.createElement('div'); err.className='error-message'; err.textContent=msg; el.parentElement.appendChild(err); }
+      });
+      showMessage('Please fix the errors below','error');
+    } else { showMessage(d.error||'Failed to save address','error'); }
+  })
+  .catch(()=>showMessage('An error occurred','error'))
+  .finally(()=>{ btn.disabled=false; btn.innerHTML=orig; });
+}
+
+function deleteAddress(id) {
+  addressToDelete = id;
+  document.getElementById('deleteModal').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+function closeDeleteModal() {
+  document.getElementById('deleteModal').style.display = 'none';
+  document.body.style.overflow = '';
+  addressToDelete = null;
+}
+function confirmDelete() {
+  if (!addressToDelete) return;
+  const btn = document.getElementById('confirmDeleteBtn');
+  const orig = btn.innerHTML;
+  btn.disabled=true; btn.innerHTML='Deleting…';
+  fetch(`/profile/address/${addressToDelete}/delete/`, {
+    method:'POST',
+    headers:{'X-CSRFToken':getCookie('csrftoken'),'X-Requested-With':'XMLHttpRequest'}
+  })
+  .then(r=>r.json())
+  .then(d=>{ showMessage(d.success?'Address deleted':(d.error||'Failed'),d.success?'success':'error'); closeDeleteModal(); if(d.success)setTimeout(()=>location.reload(),500); })
+  .catch(()=>{ showMessage('An error occurred','error'); closeDeleteModal(); })
+  .finally(()=>{ btn.disabled=false; btn.innerHTML=orig; });
+}
+
+function setDefaultAddress(id) {
+  fetch(`/profile/address/${id}/set-default/`, {
+    method:'POST',
+    headers:{'X-CSRFToken':getCookie('csrftoken'),'X-Requested-With':'XMLHttpRequest'}
+  })
+  .then(r=>r.json())
+  .then(d=>{ showMessage(d.success?'Default updated':(d.error||'Failed'),d.success?'success':'error'); if(d.success)setTimeout(()=>location.reload(),500); })
+  .catch(()=>showMessage('An error occurred','error'));
+}
+
+function confirmLogout() {
+  if (confirm('Log out from all devices? All active sessions will end.')) location.href='/logout-all/';
+}
+function confirmDeleteAccount() {
+  if (confirm('⚠ Permanently delete your account? This cannot be undone.')) location.href='/delete-account/';
+}
+
+function attachRemoveBtn(btn) {
+  btn.addEventListener('click', function() {
+    if (!confirm('Remove your profile picture?')) return;
+    document.getElementById('profile_picture').value='';
+    const prev = document.getElementById('imagePreview');
+    prev.innerHTML = `<div class="ep-picture-placeholder"><span>?</span></div><label for="profile_picture" class="ep-picture-overlay"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="white" stroke-width="1.8"/><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-4l-2-2H9Z" stroke="white" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Change</span></label>`;
+    const h = document.createElement('input');
+    h.type='hidden'; h.name='remove_picture'; h.value='true';
+    document.getElementById('editProfileForm').appendChild(h);
+    showMessage('Photo will be removed on save','info');
+    btn.remove();
+  });
+}
+
+/* Spinner CSS */
+const sty = document.createElement('style');
+sty.textContent = '@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}';
+document.head.appendChild(sty);
+</script>
+
+{% endblock %}

@@ -1,0 +1,892 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <div class="header-content">
+            {% if request.user.is_authenticated and request.user.role == 'vendor'  %}
+            <h1 class="greeting">Welcome back, <span class="highlight">Vendor</span>!</h1>
+            {% endif %}
+            {% if request.user.is_authenticated and  request.user.role == 'admin' %}
+            <h1 class="greeting">Welcome back, <span class="highlight">Admin</span>!</h1>
+            {% endif %}
+            <p class="subtitle">Monitor and manage your store's performance and operations</p>
+            <div class="current-date">
+                <i class="fas fa-calendar-alt"></i>
+                <span id="current-date"></span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="action-btn" onclick="window.print()">
+                <i class="fas fa-print"></i> Print Report
+            </button>
+            <button class="action-btn primary" onclick="refreshData()">
+                <i class="fas fa-sync-alt"></i> Refresh Data
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="dashboard-cards">
+        <div class="stat-card">
+            <div class="card-gradient blue"></div>
+            <div class="card-content">
+                <div class="card-icon">
+                    <i class="fas fa-box"></i>
+                </div>
+                <div class="card-stats">
+                    <h3>{{ products_count }}</h3>
+                    <p>Total Products</p>
+                </div>
+                <div class="card-trend">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>12% this month</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="card-gradient orange"></div>
+            <div class="card-content">
+                <div class="card-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <div class="card-stats">
+                    <h3>{{ orders_count }}</h3>
+                    <p>Total Orders</p>
+                </div>
+                <div class="card-trend">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>8% this month</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="card-gradient green"></div>
+            <div class="card-content">
+                <div class="card-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="card-stats">
+                    <h3>{{ users_count }}</h3>
+                    <p>Active Users</p>
+                </div>
+                <div class="card-trend">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>15% this month</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="card-gradient purple"></div>
+            <div class="card-content">
+                <div class="card-icon">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="card-stats">
+                    <h3>${{ total_revenue|floatformat:0 }}</h3>
+                    <p>Total Revenue</p>
+                </div>
+                <div class="card-trend">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>22% this month</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="dashboard-grid">
+        <!-- Left Column -->
+        <div class="grid-column">
+            <!-- Sales Chart -->
+            <div class="chart-section glass-card">
+                <div class="section-header">
+                    <h3><i class="fas fa-chart-line"></i> Sales Overview</h3>
+                    <div class="time-filter">
+                        <select id="timeRange">
+                            <option value="monthly">Monthly</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="yearly">Yearly</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions glass-card">
+                <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                <div class="actions-grid">
+                    <a href="{% url 'products-management' %}" class="action-card">
+                        <div class="action-icon add">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                        <span>Add Product</span>
+                    </a>
+                    <a href="{% url 'products-management' %}" class="action-card">
+                        <div class="action-icon manage">
+                            <i class="fas fa-edit"></i>
+                        </div>
+                        <span>Manage Products</span>
+                    </a>
+                    <a href="{% url 'orders' %}" class="action-card">
+                        <div class="action-icon orders">
+                            <i class="fas fa-clipboard-list"></i>
+                        </div>
+                        <span>View Orders</span>
+                    </a>
+                    <a href="{% url 'sales-customer-report' %}" class="action-card">
+                        <div class="action-icon reports">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                        <span>Analytics</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="grid-column">
+            <!-- Recent Orders -->
+            <div class="recent-orders glass-card">
+                <div class="section-header">
+                    <h3><i class="fas fa-history"></i> Recent Orders</h3>
+                    <a href="{% url 'orders' %}" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="orders-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Status</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in recent_orders %}
+                            <tr>
+                                <td class="order-id">#{{ order.id }}</td>
+                                <td class="customer">
+                                    <div class="customer-avatar">
+                                        {{ order.user.username|first|upper }}
+                                    </div>
+                                    {{ order.user.username }}
+                                </td>
+                                <td>
+                                    <span class="status-badge {{ order.status }}">{{ order.status|capfirst }}</span>
+                                </td>
+                                <td class="order-total">${{ order.total }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="no-data">No recent orders found</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- System Status -->
+            <div class="system-status glass-card">
+                <h3><i class="fas fa-server"></i> System Status</h3>
+
+                <div class="status-items">
+
+                    <div class="status-item" id="db-status">
+                        <div class="status-indicator"></div>
+                        <span>Database</span>
+                        <span class="status-value">Checking...</span>
+                    </div>
+
+                    <div class="status-item" id="payment-status">
+                        <div class="status-indicator"></div>
+                        <span>Payment Gateway</span>
+                        <span class="status-value">Checking...</span>
+                    </div>
+
+                    <div class="status-item" id="storage-status">
+                        <div class="status-indicator"></div>
+                        <span>Storage</span>
+                        <span class="status-value">Checking...</span>
+                    </div>
+
+                    <div class="status-item" id="api-status">
+                        <div class="status-indicator"></div>
+                        <span>API Services</span>
+                        <span class="status-value">Checking...</span>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    // Set current date
+    const now = new Date();
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    document.getElementById('current-date').textContent = now.toLocaleDateString('en-US', options);
+
+    // Initialize chart
+    const ctx = document.getElementById('salesChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: {{ months|safe }},
+                datasets: [{
+                    label: 'Sales ($)',
+                    data: {{ sales_data|safe }},
+                    borderColor: 'rgba(99, 102, 241, 1)',
+                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: 'rgba(99, 102, 241, 1)',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 6,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        padding: 12,
+                        cornerRadius: 6
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(0, 0, 0, 0.05)' },
+                        ticks: { color: '#6b7280', font: { size: 11 } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#6b7280', font: { size: 11 } }
+                    }
+                }
+            }
+        });
+    }
+});
+
+function refreshData() {
+    // Simulate data refresh
+    const btn = event.target.closest('button');
+    const icon = btn.querySelector('i');
+    btn.classList.add('loading');
+    icon.className = 'fas fa-spinner fa-spin';
+    
+    setTimeout(() => {
+        btn.classList.remove('loading');
+        icon.className = 'fas fa-sync-alt';
+        location.reload();
+    }, 1000);
+}
+</script>
+
+<!-- Enhanced CSS with Modern Design -->
+<style>
+:root {
+    --primary-color: #6366f1;
+    --secondary-color: #8b5cf6;
+    --success-color: #10b981;
+    --warning-color: #f59e0b;
+    --danger-color: #ef4444;
+    --dark-color: #1f2937;
+    --light-color: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-600: #4b5563;
+    --glass-bg: rgba(255, 255, 255, 0.9);
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Base Layout */
+.dashboard-wrapper {
+    background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+    min-height: 100vh;
+    padding: 2rem;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--dark-color);
+}
+
+/* Header */
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
+
+.header-content {
+    flex: 1;
+    min-width: 300px;
+}
+
+.greeting {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.greeting .highlight {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.subtitle {
+    color: var(--gray-600);
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+}
+
+.current-date {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--gray-600);
+    font-size: 0.9rem;
+}
+
+.current-date i {
+    color: var(--primary-color);
+}
+
+.header-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.action-btn {
+    padding: 0.75rem 1.5rem;
+    border: 2px solid var(--gray-200);
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    border-radius: var(--radius-md);
+    color: var(--gray-600);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.action-btn:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.action-btn.primary {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: white;
+}
+
+.action-btn.primary:hover {
+    background: var(--secondary-color);
+    border-color: var(--secondary-color);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.action-btn.loading {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+/* Stats Cards */
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: var(--shadow-md);
+    transition: var(--transition);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-xl);
+}
+
+.card-gradient {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+}
+
+.card-gradient.blue { background: linear-gradient(90deg, #3b82f6, #6366f1); }
+.card-gradient.orange { background: linear-gradient(90deg, #f59e0b, #f97316); }
+.card-gradient.green { background: linear-gradient(90deg, #10b981, #22c55e); }
+.card-gradient.purple { background: linear-gradient(90deg, #8b5cf6, #a855f7); }
+
+.card-content {
+    position: relative;
+    z-index: 1;
+}
+
+.card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.stat-card:nth-child(1) .card-icon { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+.stat-card:nth-child(2) .card-icon { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+.stat-card:nth-child(3) .card-icon { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+.stat-card:nth-child(4) .card-icon { background: rgba(139, 92, 246, 0.1); color: #8b5cf6; }
+
+.card-stats h3 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 0.25rem;
+    color: var(--dark-color);
+}
+
+.card-stats p {
+    color: var(--gray-600);
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+}
+
+.card-trend {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--success-color);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* Grid Layout */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem;
+}
+
+@media (max-width: 1024px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: var(--shadow-md);
+    margin-bottom: 2rem;
+}
+
+/* Chart Section */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.section-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.time-filter select {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    background: white;
+    color: var(--gray-600);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.time-filter select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+.chart-container {
+    height: 300px;
+    position: relative;
+}
+
+/* Quick Actions */
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+}
+
+.action-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    border-radius: var(--radius-md);
+    background: var(--light-color);
+    border: 1px solid var(--gray-200);
+    text-decoration: none;
+    color: var(--dark-color);
+    transition: var(--transition);
+}
+
+.action-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary-color);
+}
+
+.action-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    margin-bottom: 0.75rem;
+}
+
+.action-icon.add { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+.action-icon.manage { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+.action-icon.orders { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+.action-icon.reports { background: rgba(139, 92, 246, 0.1); color: #8b5cf6; }
+
+.action-card span {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* Recent Orders */
+.view-all {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    transition: var(--transition);
+}
+
+.view-all:hover {
+    gap: 0.5rem;
+}
+
+.orders-table {
+    overflow-x: auto;
+}
+
+.orders-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.orders-table th {
+    text-align: left;
+    padding: 0.75rem;
+    color: var(--gray-600);
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.orders-table td {
+    padding: 1rem 0.75rem;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.orders-table tr:hover {
+    background: var(--light-color);
+}
+
+.order-id {
+    font-family: 'SF Mono', Monaco, monospace;
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.customer {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.customer-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--primary-color);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.status-badge.completed {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--success-color);
+}
+
+.status-badge.pending {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--warning-color);
+}
+
+.status-badge.cancelled {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--danger-color);
+}
+
+.order-total {
+    font-weight: 700;
+    color: var(--dark-color);
+}
+
+.no-data {
+    text-align: center;
+    color: var(--gray-600);
+    padding: 2rem !important;
+}
+
+/* System Status */
+.status-items {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border-radius: var(--radius-md);
+    background: var(--light-color);
+}
+
+.status-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.status-indicator.active {
+    background: var(--success-color);
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+}
+
+.status-indicator.warning {
+    background: var(--warning-color);
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
+}
+
+.status-item span:first-of-type {
+    flex: 1;
+    color: var(--gray-600);
+}
+
+.status-value {
+    font-weight: 600;
+    color: var(--dark-color);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .dashboard-wrapper {
+        padding: 1rem;
+    }
+    
+    .dashboard-header {
+        flex-direction: column;
+    }
+    
+    .greeting {
+        font-size: 2rem;
+    }
+    
+    .dashboard-cards {
+        grid-template-columns: 1fr;
+    }
+    
+    .actions-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .header-actions {
+        width: 100%;
+        justify-content: stretch;
+    }
+    
+    .action-btn {
+        flex: 1;
+        justify-content: center;
+    }
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.stat-card, .glass-card {
+    animation: fadeIn 0.5s ease-out forwards;
+}
+
+.stat-card:nth-child(2) { animation-delay: 0.1s; }
+.stat-card:nth-child(3) { animation-delay: 0.2s; }
+.stat-card:nth-child(4) { animation-delay: 0.3s; }
+</style>
+<script>
+function loadSystemStatus() {
+
+    fetch("/system-status/")
+        .then(response => response.json())
+        .then(data => {
+
+            updateStatus("db-status", data.database);
+            updateStatus("payment-status", data.payment);
+            updateStatus("storage-status", data.storage);
+            updateStatus("api-status", data.api);
+
+        })
+        .catch(() => {
+            setAllOffline();
+        });
+}
+
+
+function updateStatus(id, info) {
+
+    const item = document.getElementById(id);
+
+    if (!item) return;
+
+    const indicator = item.querySelector(".status-indicator");
+    const value = item.querySelector(".status-value");
+
+    indicator.classList.remove("active", "warning");
+
+    if (info.ok) {
+        indicator.classList.add("active");
+        value.textContent = info.status;
+    } else {
+        indicator.classList.add("warning");
+        value.textContent = info.status;
+    }
+}
+
+
+function setAllOffline() {
+
+    ["db-status", "payment-status", "storage-status", "api-status"]
+    .forEach(id => {
+
+        const item = document.getElementById(id);
+
+        if (!item) return;
+
+        const indicator = item.querySelector(".status-indicator");
+        const value = item.querySelector(".status-value");
+
+        indicator.classList.remove("active");
+        indicator.classList.add("warning");
+
+        value.textContent = "Offline";
+    });
+}
+
+
+// Auto refresh every 30s
+document.addEventListener("DOMContentLoaded", () => {
+    loadSystemStatus();
+    setInterval(loadSystemStatus, 30000);
+});
+</script>
+
+{% endblock %}

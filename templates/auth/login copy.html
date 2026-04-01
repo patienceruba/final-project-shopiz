@@ -1,0 +1,290 @@
+{% load static %}
+{% load socialaccount %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>shopiZ - Sign In</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- <link rel="stylesheet" href="{% static 'css/auth/sign-in.css' %}"> -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Additional inline styles */
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }redirect
+        
+        /* Decorative elements */
+        .decoration {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1));
+            filter: blur(80px);
+            z-index: -1;
+        }
+        
+        .decoration:nth-child(1) {
+            top: 10%;
+            left: 10%;
+        }
+        
+        .decoration:nth-child(2) {
+            bottom: 10%;
+            right: 10%;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background decorations -->
+    <div class="decoration"></div>
+    <div class="decoration"></div>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="brand">
+                <h1 class="logo" style="color: black;">
+                    <i class="fa-solid fa-store"></i>shop<span>iZ</span>
+                </h1>
+            </div>
+
+            <h2>Welcome Back</h2>
+            <p class="subtitle">Sign in to continue your shopping experience</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div id="popupMessage" class="show {{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" id="loginForm" novalidate>
+                {% csrf_token %}
+                <div class="input-group">
+                    <label for="username">
+                        <i class="far fa-user"></i> Email or Username
+                    </label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        name="username" 
+                        placeholder="Enter your email or username" 
+                        required
+                        autocomplete="username"
+                        autocapitalize="none"
+                    >
+                </div>
+
+                <div class="input-group">
+                    <label for="password">
+                        <i class="far fa-lock"></i> Password
+                    </label>
+                    <div class="password-wrapper">
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            placeholder="Enter your password" 
+                            required
+                            autocomplete="current-password"
+                            minlength="6"
+                        >
+                        <button 
+                            type="button" 
+                            class="toggle-password" 
+                            id="togglePassword"
+                            aria-label="Toggle password visibility"
+                        >
+                            <i class="far fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="remember" id="remember">
+                        <span>Remember me</span>
+                    </label>
+                    <a href="{% url 'password_reset_request' %}" class="forgot-password">
+                        <i class="far fa-key"></i> Forgot Password?
+                    </a>
+                </div>
+
+                <button type="submit" class="btn-primary" id="submitBtn">
+                    <span id="buttonText">Sign In</span>
+                    <span id="buttonLoader" style="display: none;">
+                        <i class="fas fa-spinner fa-spin"></i> Signing In...
+                    </span>
+                </button>
+            </form>
+
+            <div class="divider">
+                <span>or continue with</span>
+            </div>
+
+            <div class="social-login">
+                <a href="{% provider_login_url 'google' %}" class="social-btn google">
+                    <i class="fab fa-google"></i> Google
+                </a>
+            </div>
+
+
+            <p class="signup-link">
+                Don't have an account?
+                <a href="{% url 'register' %}" class="signup-link-text">
+                    <i class="far fa-user-plus"></i> Create one
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced password toggle
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordField = document.getElementById('password');
+        
+        togglePassword.addEventListener('click', function () {
+            const type = passwordField.type === 'password' ? 'text' : 'password';
+            passwordField.type = type;
+            const icon = this.querySelector('i');
+            icon.classList.toggle('fa-eye');
+            icon.classList.toggle('fa-eye-slash');
+            this.setAttribute('aria-label', 
+                type === 'password' ? 'Show password' : 'Hide password'
+            );
+        });
+
+        // Enhanced toast notification
+        const popup = document.getElementById('popupMessage');
+        if (popup) {
+            // Add entrance animation
+            setTimeout(() => {
+                popup.classList.add('show');
+            }, 100);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                popup.style.transition = 'opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
+                popup.style.opacity = '0';
+                popup.style.transform = 'translateX(100%) scale(0.9)';
+                
+                setTimeout(() => {
+                    if (popup.parentNode) {
+                        popup.parentNode.removeChild(popup);
+                    }
+                }, 500);
+            }, 5000);
+            
+            // Manual close on click
+            popup.addEventListener('click', function() {
+                this.style.opacity = '0';
+                this.style.transform = 'translateX(100%) scale(0.9)';
+                setTimeout(() => {
+                    if (this.parentNode) {
+                        this.parentNode.removeChild(this);
+                    }
+                }, 500);
+            });
+        }
+
+        // Form submission with loading state
+        const loginForm = document.getElementById('loginForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const buttonText = document.getElementById('buttonText');
+        const buttonLoader = document.getElementById('buttonLoader');
+        
+        loginForm.addEventListener('submit', function(e) {
+            if (loginForm.checkValidity()) {
+                // Show loading state
+                submitBtn.disabled = true;
+                submitBtn.classList.add('loading');
+                buttonText.style.display = 'none';
+                buttonLoader.style.display = 'block';
+            } else {
+                // Add validation styles
+                const inputs = loginForm.querySelectorAll('input[required]');
+                inputs.forEach(input => {
+                    if (!input.value.trim()) {
+                        input.style.borderColor = 'var(--danger)';
+                        setTimeout(() => {
+                            input.style.borderColor = '';
+                        }, 3000);
+                    }
+                });
+            }
+        });
+
+        // Input validation feedback
+        const inputs = document.querySelectorAll('input[required]');
+        inputs.forEach(input => {
+            input.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    this.style.borderColor = 'var(--success)';
+                } else {
+                    this.style.borderColor = '';
+                }
+            });
+            
+            input.addEventListener('blur', function() {
+                if (!this.value.trim() && !this.validity.valid) {
+                    this.style.borderColor = 'var(--danger)';
+                }
+            });
+        });
+
+        // Add focus animation to inputs
+        inputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'translateY(-2px)';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl + Enter to submit form
+            if (e.ctrlKey && e.key === 'Enter') {
+                loginForm.requestSubmit();
+            }
+            
+            // Escape to close popup
+            if (e.key === 'Escape' && popup) {
+                popup.click();
+            }
+        });
+
+        // Remember me functionality with localStorage
+        const rememberCheckbox = document.getElementById('remember');
+        const usernameField = document.getElementById('username');
+        
+        // Check localStorage on page load
+        if (localStorage.getItem('rememberMe') === 'true') {
+            rememberCheckbox.checked = true;
+            const savedUsername = localStorage.getItem('savedUsername');
+            if (savedUsername) {
+                usernameField.value = savedUsername;
+            }
+        }
+        
+        // Save on form submission
+        loginForm.addEventListener('submit', function() {
+            if (rememberCheckbox.checked) {
+                localStorage.setItem('rememberMe', 'true');
+                localStorage.setItem('savedUsername', usernameField.value);
+            } else {
+                localStorage.removeItem('rememberMe');
+                localStorage.removeItem('savedUsername');
+            }
+        });
+    </script>
+</body>
+</html>

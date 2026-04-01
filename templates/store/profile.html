@@ -1,73 +1,705 @@
 {% extends 'main.html' %}
+{% load static %}
+{% load humanize %}
+
 {% block content %}
-<div class="profile-container">
-    <h2>{{ user.username }}'s Profile</h2>
+<div class="profile-page">
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="container">
+            <div class="header-content">
+                <div class="header-icon">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div class="header-text">
+                    <h1>My Profile</h1>
+                    <p>Manage your personal information and account settings</p>
+                </div>
+                <div class="header-badge">
+                    <span class="member-since">Member since {{ user.date_joined|date:"F Y" }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    <div class="profile-info">
-        {% if user.userprofile.profile_picture %}
-            <img src="{{ user.userprofile.profile_picture.url }}" alt="{{ user.username }}">
-        {% else %}
-            <i class="fa fa-user-circle default-icon"></i>
-        {% endif %}
-
-        <p><strong>Email:</strong> {{ user.email }}</p>
-        <p><strong>Phone:</strong> {{ profile.phone }}</p>
-
-        <a href="{% url 'edit_profile' %}" class="btn-edit">Edit Profile</a>
+    <div class="profile-content">
+        <div class="container">
+            <div class="profile-grid">
+                <!-- Profile Card -->
+                <div class="profile-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-id-card"></i> Personal Information</h3>
+                        <a href="{% url 'edit_profile' %}" class="btn-edit">
+                            <i class="fas fa-edit"></i> Edit Profile
+                        </a>
+                    </div>
+                    
+                    <div class="profile-avatar">
+                        {% if profile.profile_picture %}
+                            <img src="{{ profile.profile_picture.url }}" alt="{{ user.username }}" class="avatar-image">
+                        {% else %}
+                            <div class="avatar-placeholder">
+                                <i class="fas fa-user-circle"></i>
+                            </div>
+                        {% endif %}
+                        <div class="avatar-status online"></div>
+                    </div>
+                    
+                    <div class="profile-details">
+                        <div class="detail-group">
+                            <label><i class="fas fa-user"></i> Full Name</label>
+                            <div class="detail-value">{{ user.get_full_name|default:user.username }}</div>
+                        </div>
+                        
+                        <div class="detail-group">
+                            <label><i class="fas fa-envelope"></i> Email Address</label>
+                            <div class="detail-value">{{ user.email }}</div>
+                        </div>
+                        
+                        <div class="detail-group">
+                            <label><i class="fas fa-phone-alt"></i> Phone Number</label>
+                            <div class="detail-value">{{ profile.phone|default:"Not provided" }}</div>
+                        </div>
+                        
+                        <div class="detail-group">
+                            <label><i class="fas fa-calendar-alt"></i> Member Since</label>
+                            <div class="detail-value">{{ user.date_joined|date:"F d, Y" }}</div>
+                        </div>
+                        
+                        <div class="detail-group">
+                            <label><i class="fas fa-star"></i> Member Tier</label>
+                            <div class="detail-value">
+                                <span class="tier-badge">
+                                    <i class="fas fa-crown"></i> Silver Member
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Stats Card -->
+                <div class="stats-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-line"></i> Account Statistics</h3>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="fas fa-shopping-bag"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-number">{{ order_count|default:"0" }}</span>
+                                <span class="stat-label">Total Orders</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="fas fa-heart"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-number">{{ wishlist_count|default:"0" }}</span>
+                                <span class="stat-label">Wishlist Items</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-number">{{ review_count|default:"0" }}</span>
+                                <span class="stat-label">Reviews</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="fas fa-trophy"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-number">{{ loyalty_points|default:"0" }}</span>
+                                <span class="stat-label">Loyalty Points</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="spending-summary">
+                        <div class="summary-item">
+                            <span class="summary-label">Total Spent</span>
+                            <span class="summary-value">RWF {{ total_spent|default:"0"|floatformat:0|intcomma }}</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Average Order Value</span>
+                            <span class="summary-value">RWF {{ avg_order_value|default:"0"|floatformat:0|intcomma }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="quick-actions-section">
+                <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                <div class="actions-grid">
+                    <a href="{% url 'store:order-list' %}" class="action-card">
+                        <div class="action-icon">
+                            <i class="fas fa-history"></i>
+                        </div>
+                        <div class="action-info">
+                            <h4>Order History</h4>
+                            <p>View your past orders</p>
+                        </div>
+                        <i class="fas fa-chevron-right action-arrow"></i>
+                    </a>
+                    
+                    <a href="{% url 'store:wishlist' %}" class="action-card">
+                        <div class="action-icon">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <div class="action-info">
+                            <h4>Wishlist</h4>
+                            <p>Items you've saved</p>
+                        </div>
+                        <i class="fas fa-chevron-right action-arrow"></i>
+                    </a>
+                    
+                    <a href="{% url 'store:address-list' %}" class="action-card">
+                        <div class="action-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="action-info">
+                            <h4>Addresses</h4>
+                            <p>Manage shipping addresses</p>
+                        </div>
+                        <i class="fas fa-chevron-right action-arrow"></i>
+                    </a>
+                    
+                    <a href="{% url 'store:notifications' %}" class="action-card">
+                        <div class="action-icon">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <div class="action-info">
+                            <h4>Notifications</h4>
+                            <p>View your alerts</p>
+                        </div>
+                        <i class="fas fa-chevron-right action-arrow"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
 <style>
-.profile-container {
-    max-width: 500px;
-    margin: 50px auto;
-    text-align: center;
-    border: 1px solid #ddd;
-    padding: 25px;
-    border-radius: 12px;
-    background: #fff;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+/* Profile Page Styles */
+.profile-page {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
 }
 
-.profile-info img {
-    width: 130px;
-    height: 130px;
+/* Profile Header */
+.profile-header {
+    background: linear-gradient(135deg, #071c4b, #101525);
+    color: rgb(255, 255, 255);
+    padding: 3rem 0;
+    position: relative;
+    overflow: hidden;
+    height: 300px;
+}
+
+.profile-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    animation: rotate 20s linear infinite;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    position: relative;
+    z-index: 1;
+}
+
+.header-icon {
+    width: 70px;
+    height: 70px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    backdrop-filter: blur(10px);
+}
+
+.header-text h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+}
+
+.header-text p {
+    font-size: 0.95rem;
+    opacity: 0.9;
+}
+
+.header-badge {
+    margin-left: auto;
+}
+
+.member-since {
+    background: rgba(255,255,255,0.2);
+    padding: 0.5rem 1rem;
+    border-radius: 2rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    backdrop-filter: blur(10px);
+}
+
+/* Profile Content */
+.profile-content {
+    padding: 2rem 0 4rem;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+}
+
+/* Profile Grid */
+.profile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+/* Profile Card */
+.profile-card, .stats-card {
+    background: white;
+    border-radius: 1.5rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.profile-card:hover, .stats-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid #e5e7eb;
+    background: #f9fafb;
+}
+
+.card-header h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #1f2937;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.card-header h3 i {
+    color: #2563eb;
+}
+
+/* Profile Avatar */
+.profile-avatar {
+    position: relative;
+    text-align: center;
+    padding: 2rem 1.5rem 1rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.avatar-image {
+    width: 120px;
+    height: 120px;
     border-radius: 50%;
     object-fit: cover;
-    margin-bottom: 20px;
-    border: 3px solid #00512f;
+    border: 4px solid white;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 
-.default-icon {
-    font-size: 120px;
-    color: #ccc;
-    margin-bottom: 20px;
+.avatar-placeholder {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #e5e7eb, #f3f4f6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    border: 4px solid white;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 
+.avatar-placeholder i {
+    font-size: 5rem;
+    color: #9ca3af;
+}
+
+.avatar-status {
+    position: absolute;
+    bottom: 1rem;
+    right: calc(50% - 50px);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #10b981;
+    border: 2px solid white;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.2); opacity: 0.8; }
+}
+
+/* Profile Details */
+.profile-details {
+    padding: 1.5rem;
+}
+
+.detail-group {
+    margin-bottom: 1.25rem;
+}
+
+.detail-group label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #6b7280;
+    margin-bottom: 0.25rem;
+}
+
+.detail-group label i {
+    width: 20px;
+    color: #2563eb;
+    font-size: 0.8rem;
+}
+
+.detail-value {
+    font-size: 1rem;
+    color: #1f2937;
+    font-weight: 500;
+    padding: 0.5rem 0;
+}
+
+.tier-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    padding: 0.25rem 0.75rem;
+    border-radius: 2rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #92400e;
+}
+
+/* Edit Button */
 .btn-edit {
-    display: inline-block;
-    padding: 10px 22px;
-    background-color: #00512f;
-    color: #fff;
-    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: #2563eb;
+    color: white;
     text-decoration: none;
-    font-weight: bold;
-    transition: background 0.3s ease;
+    border-radius: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s;
 }
 
 .btn-edit:hover {
-    background-color: #003d22;
+    background: #1d4ed8;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+/* Stats Card */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    padding: 1.5rem;
+}
+
+.stat-item {
+    background: #f9fafb;
+    border-radius: 1rem;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.2s;
+}
+
+.stat-item:hover {
+    background: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    transform: translateY(-2px);
+}
+
+.stat-icon {
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.stat-icon i {
+    font-size: 1.2rem;
+    color: #2563eb;
+}
+
+.stat-info {
+    flex: 1;
+}
+
+.stat-number {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1f2937;
+    line-height: 1.2;
+}
+
+.stat-label {
+    font-size: 0.7rem;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Spending Summary */
+.spending-summary {
+    padding: 1.5rem;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+}
+
+.summary-item {
+    text-align: center;
+    flex: 1;
+}
+
+.summary-label {
+    display: block;
+    font-size: 0.75rem;
+    color: #6b7280;
+    margin-bottom: 0.25rem;
+}
+
+.summary-value {
+    display: block;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #2563eb;
+}
+
+/* Quick Actions Section */
+.quick-actions-section {
+    margin-top: 2rem;
+}
+
+.quick-actions-section h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.quick-actions-section h3 i {
+    color: #2563eb;
+}
+
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+}
+
+.action-card {
+    background: white;
+    border-radius: 1rem;
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border: 1px solid #e5e7eb;
+    position: relative;
+}
+
+.action-card:hover {
+    transform: translateX(8px);
+    border-color: #2563eb;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+}
+
+.action-icon {
+    width: 45px;
+    height: 45px;
+    background: #f3f4f6;
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.action-icon i {
+    font-size: 1.2rem;
+    color: #2563eb;
+}
+
+.action-card:hover .action-icon {
+    background: #2563eb;
+}
+
+.action-card:hover .action-icon i {
+    color: white;
+}
+
+.action-info {
+    flex: 1;
+}
+
+.action-info h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 0.25rem;
+}
+
+.action-info p {
+    font-size: 0.8rem;
+    color: #6b7280;
+}
+
+.action-arrow {
+    color: #9ca3af;
+    font-size: 0.8rem;
+    transition: all 0.3s ease;
+}
+
+.action-card:hover .action-arrow {
+    transform: translateX(4px);
+    color: #2563eb;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .profile-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .header-badge {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .profile-header {
+        padding: 2rem 0;
+    }
+    
+    .header-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 1.5rem;
+    }
+    
+    .header-text h1 {
+        font-size: 1.5rem;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .spending-summary {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    
+    .actions-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .action-card:hover {
+        transform: translateX(4px);
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 0 1rem;
+    }
+    
+    .card-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .btn-edit {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .profile-details {
+        padding: 1rem;
+    }
 }
 </style>
 
 <script>
-// Connect to your WebSocket server on port 12345
 document.addEventListener("DOMContentLoaded", () => {
+    // WebSocket connection for real-time updates
     const socket = new WebSocket("ws://127.0.0.1:12345");
 
     socket.onopen = () => {
-        console.log("✅ Connected to WebSocket (12345)");
-        // Example: send greeting with username
+        console.log("✅ Connected to WebSocket");
+        // Send greeting with username
         socket.send(JSON.stringify({
             type: "greeting",
             user: "{{ user.username }}"
@@ -78,9 +710,19 @@ document.addEventListener("DOMContentLoaded", () => {
         const data = JSON.parse(event.data);
         console.log("📩 Message from server:", data);
 
-        // Example: handle profile updates pushed via socket
+        // Handle profile updates
         if (data.type === "profile_update") {
-            alert(`Profile updated: ${data.message}`);
+            showNotification(`Profile updated: ${data.message}`, "success");
+            
+            // Update stats if they changed
+            if (data.stats) {
+                updateStats(data.stats);
+            }
+        }
+        
+        // Handle new notifications
+        if (data.type === "notification") {
+            showNotification(data.message, "info");
         }
     };
 
@@ -91,6 +733,105 @@ document.addEventListener("DOMContentLoaded", () => {
     socket.onerror = (error) => {
         console.error("⚠️ WebSocket error:", error);
     };
+    
+    // Helper function to show notifications
+    function showNotification(message, type = "info") {
+        const existingToast = document.querySelector(".profile-toast");
+        if (existingToast) existingToast.remove();
+        
+        const toast = document.createElement("div");
+        toast.className = `profile-toast toast-${type}`;
+        toast.innerHTML = `
+            <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-info-circle'}"></i>
+            <span>${message}</span>
+            <button class="toast-close" onclick="this.parentElement.remove()">&times;</button>
+        `;
+        
+        toast.style.cssText = `
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: ${type === 'success' ? '#10b981' : '#3b82f6'};
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideInRight 0.3s ease;
+        `;
+        
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            if (toast.parentElement) {
+                toast.style.animation = "slideOutRight 0.3s ease";
+                setTimeout(() => toast.remove(), 300);
+            }
+        }, 5000);
+    }
+    
+    function updateStats(stats) {
+        // Update stats numbers if they exist
+        if (stats.order_count) {
+            const orderStat = document.querySelector('.stat-number');
+            if (orderStat) orderStat.textContent = stats.order_count;
+        }
+        if (stats.wishlist_count) {
+            const wishlistStat = document.querySelectorAll('.stat-number')[1];
+            if (wishlistStat) wishlistStat.textContent = stats.wishlist_count;
+        }
+    }
+    
+    // Add animation styles if not present
+    if (!document.querySelector("#profile-animation-styles")) {
+        const style = document.createElement("style");
+        style.id = "profile-animation-styles";
+        style.textContent = `
+            @keyframes slideInRight {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            @keyframes slideOutRight {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+    
+    // Add hover effect to stat items
+    const statItems = document.querySelectorAll('.stat-item');
+    statItems.forEach(item => {
+        item.addEventListener('mouseenter', function() {
+            const icon = this.querySelector('.stat-icon i');
+            if (icon) {
+                icon.style.transform = 'scale(1.1)';
+                icon.style.transition = 'transform 0.3s ease';
+            }
+        });
+        
+        item.addEventListener('mouseleave', function() {
+            const icon = this.querySelector('.stat-icon i');
+            if (icon) {
+                icon.style.transform = 'scale(1)';
+            }
+        });
+    });
 });
 </script>
 {% endblock %}

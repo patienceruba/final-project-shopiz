@@ -13,7 +13,7 @@
             <div class="header-title">
                 <div class="title-wrapper">
                     <h1>My Orders</h1>
-                    <span class="order-count-badge">{{ orders.count|default:"0" }}</span>
+                    <span class="order-count-badge">{{ orders.paginator.count|default:"0" }}</span>
                 </div>
                 <div class="header-breadcrumb">
                     <a href="/">Home</a>
@@ -29,17 +29,17 @@
                 <i class="fas fa-download"></i>
                 <span>Export</span>
             </button>
-            <a href="/shop/" class="btn-primary" id="shopMore">
+            <!-- <a href="" class="btn-primary" id="shopMore">
                 <i class="fas fa-plus"></i>
                 <span>Shop More</span>
-            </a>
+            </a> -->
         </div>
     </div>
 
     <!-- Quick Stats -->
     <div class="stats-grid">
         <div class="stat-item">
-            <span class="stat-value">{{ orders.count|default:"0" }}</span>
+            <span class="stat-value">{{ orders.paginator.count|default:"0" }}</span>
             <span class="stat-label">Total Orders</span>
         </div>
         <div class="stat-item">
@@ -48,7 +48,7 @@
         </div>
         <div class="stat-item">
             <span class="stat-value">{{ cancelled_count|default:"0" }}</span>
-            <span class="stat-label">cancelled</span>
+            <span class="stat-label">Cancelled</span>
         </div>
         <div class="stat-item">
             <span class="stat-value">{{ completed_count|default:"0" }}</span>
@@ -69,25 +69,27 @@
                 class="search-input" 
                 placeholder="Search orders by ID or product..."
                 id="orderSearch"
+                value="{{ search|default:'' }}"
             >
-            <button class="search-clear" id="clearSearch" style="display: none;">
+            <button class="search-clear" id="clearSearch" style="display: {% if search %}flex{% else %}none{% endif %};">
                 <i class="fas fa-times"></i>
             </button>
         </div>
         
         <div class="filter-tabs">
-            <button class="filter-tab active" data-filter="all">All</button>
-            <button class="filter-tab" data-filter="pending">Pending</button>
-            <button class="filter-tab" data-filter="processing">Processing</button>
-            <button class="filter-tab" data-filter="shipped">Shipped</button>
-            <button class="filter-tab" data-filter="completed">Completed</button>
-            <button class="filter-tab" data-filter="cancelled">Cancelled</button>
+            <button class="filter-tab {% if not current_status %}active{% endif %}" data-filter="all">All</button>
+            <button class="filter-tab {% if current_status == 'pending' %}active{% endif %}" data-filter="pending">Pending</button>
+            <button class="filter-tab {% if current_status == 'processing' %}active{% endif %}" data-filter="processing">Processing</button>
+            <button class="filter-tab {% if current_status == 'confirmed' %}active{% endif %}" data-filter="confirmed">Confirmed</button>
+            <button class="filter-tab {% if current_status == 'shipped' %}active{% endif %}" data-filter="shipped">Shipped</button>
+            <button class="filter-tab {% if current_status == 'delivered' %}active{% endif %}" data-filter="delivered">Delivered</button>
+            <button class="filter-tab {% if current_status == 'cancelled' %}active{% endif %}" data-filter="cancelled">Cancelled</button>
         </div>
     </div>
 
     <!-- Results Info -->
     <div class="results-info" id="resultsInfo">
-        Showing <span id="visibleCount">{{ orders.count }}</span> of <span id="totalCount">{{ orders.count }}</span> orders
+        Showing <span id="visibleCount">{{ orders|length }}</span> of <span id="totalCount">{{ orders.paginator.count }}</span> orders
     </div>
 
     <!-- Orders List -->
@@ -100,7 +102,7 @@
                     <div class="order-info">
                         <div class="order-number">
                             <span class="label">Order #</span>
-                            <span class="value">{{ order.id }}</span>
+                            <span class="value">{{ order.order_id|default:order.id }}</span>
                         </div>
                         <div class="order-date">
                             <i class="far fa-calendar"></i>
@@ -109,7 +111,7 @@
                     </div>
                     <div class="order-status">
                         <span class="status-badge status-{{ order.status }}">
-                            {{ order.status|title }}
+                            {{ order.get_status_display|default:order.status|title }}
                         </span>
                     </div>
                 </div>
@@ -133,7 +135,7 @@
                                 <div class="item-meta">
                                     <span>Qty: {{ item.quantity }}</span>
                                     <span>•</span>
-                                    <span>{{ item.price }} RWF</span>
+                                    <span>{{ item.price|floatformat:0 }} RWF</span>
                                 </div>
                             </div>
                         </div>
@@ -150,11 +152,50 @@
                 <!-- Order Footer -->
                 <div class="order-footer">
                     <div class="order-total">
-                        <span class="label">Total:</span>
-                        <span class="amount">{{ order.total_price|floatformat:0 }} RWF</span>
+                        <span class="label">Subtotal:</span>
+                        <span class="amount">{{ order.subtotal|floatformat:0 }} RWF</span>
                     </div>
+                    
+                    {% if order.shipping_cost > 0 %}
+                    <div class="delivery-fee">
+                        <span class="label">Shipping:</span>
+                        <span class="amount">{{ order.shipping_cost|floatformat:0 }} RWF</span>
+                    </div>
+                    {% endif %}
+                    
+                    {% if order.discount_amount > 0 %}
+                    <div class="discount-amount">
+                        <span class="label">Discount:</span>
+                        <span class="amount">-{{ order.discount_amount|floatformat:0 }} RWF</span>
+                    </div>
+                    {% endif %}
+                    
+                    {% if order.tax_amount > 0 %}
+                    <div class="tax-amount">
+                        <span class="label">Tax:</span>
+                        <span class="amount">{{ order.tax_amount|floatformat:0 }} RWF</span>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Delivery fee logic based on subtotal -->
+                    {% if order.subtotal < 100000 and order.shipping_cost == 0 %}
+                    <div class="delivery-fee">
+                        <span class="label">Delivery Fee:</span>
+                        <span class="amount">+5,000 RWF</span>
+                    </div>
+                    <div class="order-total">
+                        <span class="label">Total:</span>
+                        <span class="amount">{{ order.subtotal|add:5000|floatformat:0 }} RWF</span>
+                    </div>
+                    {% else %}
+                    <div class="order-total">
+                        <span class="label">Total:</span>
+                        <span class="amount">{{ order.total_amount|floatformat:0 }} RWF</span>
+                    </div>
+                    {% endif %}
+                    
                     <div class="order-actions">
-                        {% if order.status == 'pending' %}
+                        {% if order.status == 'pending' or order.status == 'processing' or order.status == 'confirmed' %}
                         <button class="btn-icon cancel-order" onclick="cancelOrder('{{ order.id }}')" title="Cancel Order">
                             <i class="fas fa-times"></i>
                         </button>
@@ -162,7 +203,7 @@
                         <button class="btn-icon view-order" onclick="viewOrderDetails('{{ order.id }}')" title="View Details">
                             <i class="fas fa-eye"></i>
                         </button>
-                        {% if order.status == 'completed' %}
+                        {% if order.status == 'delivered' %}
                         <button class="btn-icon reorder-btn" onclick="reorder('{{ order.id }}')" title="Reorder">
                             <i class="fas fa-redo"></i>
                         </button>
@@ -176,7 +217,7 @@
             {% if orders.has_other_pages %}
             <div class="pagination">
                 {% if orders.has_previous %}
-                <a href="?page={{ orders.previous_page_number }}" class="page-link" aria-label="Previous page">
+                <a href="?page={{ orders.previous_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}{% if search %}&search={{ search }}{% endif %}" class="page-link" aria-label="Previous page">
                     <i class="fas fa-chevron-left"></i>
                 </a>
                 {% endif %}
@@ -185,12 +226,12 @@
                     {% if orders.number == num %}
                     <span class="page-link active" aria-current="page">{{ num }}</span>
                     {% elif num > orders.number|add:'-3' and num < orders.number|add:'3' %}
-                    <a href="?page={{ num }}" class="page-link">{{ num }}</a>
+                    <a href="?page={{ num }}{% if current_status %}&status={{ current_status }}{% endif %}{% if search %}&search={{ search }}{% endif %}" class="page-link">{{ num }}</a>
                     {% endif %}
                 {% endfor %}
                 
                 {% if orders.has_next %}
-                <a href="?page={{ orders.next_page_number }}" class="page-link" aria-label="Next page">
+                <a href="?page={{ orders.next_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}{% if search %}&search={{ search }}{% endif %}" class="page-link" aria-label="Next page">
                     <i class="fas fa-chevron-right"></i>
                 </a>
                 {% endif %}
@@ -205,7 +246,7 @@
             </div>
             <h3>No orders yet</h3>
             <p>Looks like you haven't placed any orders.<br>Start shopping to see your orders here!</p>
-            <a href="/shop/" class="btn-primary">
+            <a href="{% url 'store:all_products' %}" class="btn-primary">
                 <i class="fas fa-shopping-cart"></i>
                 Start Shopping
             </a>
@@ -463,7 +504,7 @@ body {
 /* Stats Grid */
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 1.5rem;
     margin-bottom: 2rem;
 }
@@ -474,6 +515,7 @@ body {
     border-radius: var(--radius-lg);
     border: 1px solid var(--gray-200);
     transition: all 0.2s ease;
+    text-align: center;
 }
 
 .stat-item:hover {
@@ -492,7 +534,7 @@ body {
 }
 
 .stat-label {
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     color: var(--gray-500);
 }
 
@@ -619,12 +661,15 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
 }
 
 .order-info {
     display: flex;
     align-items: center;
     gap: 1.5rem;
+    flex-wrap: wrap;
 }
 
 .order-number {
@@ -641,6 +686,8 @@ body {
 .order-number .value {
     font-weight: 600;
     color: var(--gray-900);
+    font-family: monospace;
+    font-size: 0.9rem;
 }
 
 .order-date {
@@ -675,17 +722,37 @@ body {
     color: #1e40af;
 }
 
+.status-confirmed {
+    background: #e0e7ff;
+    color: #4338ca;
+}
+
 .status-shipped {
     background: #e0f2fe;
     color: #0369a1;
 }
 
-.status-completed {
+.status-out_for_delivery {
+    background: #fef9c3;
+    color: #854d0e;
+}
+
+.status-delivered {
     background: #d1fae5;
     color: #065f46;
 }
 
 .status-cancelled {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.status-refunded {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+.status-failed {
     background: #fee2e2;
     color: #991b1b;
 }
@@ -765,18 +832,76 @@ body {
     justify-content: space-between;
     align-items: center;
     background: white;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.order-total {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
 }
 
 .order-total .label {
     color: var(--gray-500);
     font-size: 0.9rem;
-    margin-right: 0.5rem;
 }
 
 .order-total .amount {
     font-size: 1.1rem;
     font-weight: 600;
     color: var(--gray-900);
+}
+
+.delivery-fee {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.delivery-fee .label {
+    color: var(--gray-500);
+    font-size: 0.9rem;
+}
+
+.delivery-fee .amount {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--warning);
+}
+
+.discount-amount {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.discount-amount .label {
+    color: var(--gray-500);
+    font-size: 0.9rem;
+}
+
+.discount-amount .amount {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--success);
+}
+
+.tax-amount {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.tax-amount .label {
+    color: var(--gray-500);
+    font-size: 0.9rem;
+}
+
+.tax-amount .amount {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--gray-600);
 }
 
 .order-actions {
@@ -1372,6 +1497,7 @@ body {
     .header-right .btn-outline,
     .header-right .btn-primary {
         flex: 1;
+        justify-content: center;
     }
     
     .header-title h1 {
@@ -1416,9 +1542,28 @@ body {
         right: 1rem;
         max-width: none;
     }
+    
+    .order-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .order-footer > div {
+        width: 100%;
+        justify-content: space-between;
+    }
+    
+    .order-actions {
+        justify-content: flex-end;
+        width: 100%;
+    }
 }
 
 @media (max-width: 480px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
     .header-left {
         width: 100%;
     }
@@ -1431,21 +1576,6 @@ body {
     
     .header-right {
         flex-direction: column;
-    }
-    
-    .stats-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .order-footer {
-        flex-direction: column;
-        gap: 1rem;
-        align-items: flex-start;
-    }
-    
-    .order-actions {
-        width: 100%;
-        justify-content: flex-end;
     }
     
     .modal-footer {
@@ -1481,6 +1611,7 @@ body {
         break-inside: avoid;
         border: 1px solid #000;
         box-shadow: none;
+        margin-bottom: 1rem;
     }
     
     .status-badge {
@@ -1503,6 +1634,7 @@ class OrderDetailsManager {
         this.cacheElements();
         this.bindEvents();
         this.updateResultsCount();
+        this.setupSearchFromURL();
     }
 
     cacheElements() {
@@ -1531,6 +1663,11 @@ class OrderDetailsManager {
         // Search functionality
         if (this.elements.searchInput) {
             this.elements.searchInput.addEventListener('input', (e) => this.handleSearch(e));
+            this.elements.searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    this.applySearch();
+                }
+            });
         }
 
         // Clear search
@@ -1568,28 +1705,53 @@ class OrderDetailsManager {
         }
     }
 
+    setupSearchFromURL() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const searchTerm = urlParams.get('search');
+        if (searchTerm && this.elements.searchInput) {
+            this.elements.searchInput.value = searchTerm;
+            if (this.elements.clearSearch) {
+                this.elements.clearSearch.style.display = 'flex';
+            }
+        }
+    }
+
+    applySearch() {
+        const searchTerm = this.elements.searchInput.value;
+        const url = new URL(window.location.href);
+        if (searchTerm) {
+            url.searchParams.set('search', searchTerm);
+        } else {
+            url.searchParams.delete('search');
+        }
+        url.searchParams.delete('page');
+        window.location.href = url.toString();
+    }
+
     handleSearch(e) {
-        const searchTerm = e.target.value.toLowerCase();
+        const searchTerm = e.target.value;
         
         // Show/hide clear button
         if (this.elements.clearSearch) {
             this.elements.clearSearch.style.display = searchTerm ? 'flex' : 'none';
         }
         
+        // For real-time filtering (client-side)
         let visibleCount = 0;
         
         this.elements.orderCards.forEach(card => {
             const orderId = card.dataset.orderId;
+            const orderNumber = card.querySelector('.order-number .value')?.textContent || '';
             const items = card.querySelectorAll('.item-details h4');
-            let matches = orderId.includes(searchTerm);
+            let matches = orderId.includes(searchTerm) || orderNumber.toLowerCase().includes(searchTerm.toLowerCase());
             
             items.forEach(item => {
-                if (item.textContent.toLowerCase().includes(searchTerm)) {
+                if (item.textContent.toLowerCase().includes(searchTerm.toLowerCase())) {
                     matches = true;
                 }
             });
             
-            const shouldShow = matches;
+            const shouldShow = !searchTerm || matches;
             card.style.display = shouldShow ? 'block' : 'none';
             if (shouldShow) visibleCount++;
         });
@@ -1602,36 +1764,27 @@ class OrderDetailsManager {
             this.elements.searchInput.value = '';
             this.elements.clearSearch.style.display = 'none';
             
-            // Trigger search to show all
-            this.elements.orderCards.forEach(card => {
-                card.style.display = 'block';
-            });
-            
-            this.updateVisibleCount(this.elements.orderCards.length);
+            // Remove search param from URL
+            const url = new URL(window.location.href);
+            url.searchParams.delete('search');
+            url.searchParams.delete('page');
+            window.location.href = url.toString();
         }
     }
 
     handleFilter(e) {
         const tab = e.currentTarget;
-        
-        // Update active state
-        this.elements.filterTabs.forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        
-        // Filter orders
         const filter = tab.dataset.filter;
-        let visibleCount = 0;
         
-        this.elements.orderCards.forEach(card => {
-            if (filter === 'all' || card.dataset.status === filter) {
-                card.style.display = 'block';
-                visibleCount++;
-            } else {
-                card.style.display = 'none';
-            }
-        });
-        
-        this.updateVisibleCount(visibleCount);
+        // Update URL with filter
+        const url = new URL(window.location.href);
+        if (filter === 'all') {
+            url.searchParams.delete('status');
+        } else {
+            url.searchParams.set('status', filter);
+        }
+        url.searchParams.delete('page');
+        window.location.href = url.toString();
     }
 
     updateVisibleCount(count) {
@@ -1651,14 +1804,18 @@ class OrderDetailsManager {
         const orders = [];
         this.elements.orderCards.forEach(card => {
             if (card.style.display !== 'none') {
-                const orderId = card.dataset.orderId;
+                const orderId = card.querySelector('.order-number .value')?.textContent || '';
                 const status = card.dataset.status;
-                const total = card.querySelector('.amount')?.textContent || '';
+                const subtotal = card.querySelector('.order-footer .order-total:first-child .amount')?.textContent || '';
+                const total = card.querySelector('.order-footer .order-total:last-child .amount')?.textContent || '';
+                const date = card.querySelector('.order-date')?.textContent.trim() || '';
                 
                 orders.push({
                     id: orderId,
                     status: status,
-                    total: total
+                    subtotal: subtotal,
+                    total: total,
+                    date: date
                 });
             }
         });
@@ -1669,8 +1826,8 @@ class OrderDetailsManager {
         }
         
         // Create CSV
-        const csv = 'Order ID,Status,Total\n' + 
-            orders.map(o => `${o.id},${o.status},${o.total}`).join('\n');
+        const csv = 'Order ID,Date,Status,Subtotal,Total\n' + 
+            orders.map(o => `${o.id},${o.date},${o.status},${o.subtotal},${o.total}`).join('\n');
         
         // Download
         const blob = new Blob([csv], { type: 'text/csv' });
@@ -1697,7 +1854,6 @@ class OrderDetailsManager {
         this.openModal('orderDetailsModal');
         
         try {
-            // Add timeout to prevent hanging requests
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 10000);
             
@@ -1717,10 +1873,8 @@ class OrderDetailsManager {
                     throw new Error('Order not found');
                 } else if (response.status === 403) {
                     throw new Error('You do not have permission to view this order');
-                } else if (response.status === 500) {
-                    throw new Error(errorData.error || 'Server error. Please try again later.');
                 } else {
-                    throw new Error(`Error: ${response.status}`);
+                    throw new Error(errorData.error || `Error: ${response.status}`);
                 }
             }
             
@@ -1740,8 +1894,6 @@ class OrderDetailsManager {
                 errorMessage = 'Request timed out. Please try again.';
             } else if (error.message) {
                 errorMessage += error.message;
-            } else {
-                errorMessage += 'Please try again.';
             }
             
             this.elements.orderDetailsContent.innerHTML = `
@@ -1762,7 +1914,7 @@ class OrderDetailsManager {
                 <td>
                     <div class="product-cell">
                         ${item.image ? 
-                            `<img src="${item.image}" alt="${item.title}" class="product-image" onerror="this.src='{% static 'images/default-product.jpg' %}'">` : 
+                            `<img src="${item.image}" alt="${item.title}" class="product-image">` : 
                             `<div class="product-image-placeholder"><i class="fas fa-box"></i></div>`
                         }
                         <div>
@@ -1777,18 +1929,22 @@ class OrderDetailsManager {
             </tr>
         `).join('');
 
-        // Calculate summary
         const subtotal = order.subtotal || order.items.reduce((sum, item) => sum + parseFloat(item.total), 0);
-        const discount = order.discount || 0;
-        const shipping = order.shipping || 0;
-        const tax = order.tax || 0;
-        const total = order.total || (subtotal - discount + shipping + tax);
+        const discount = order.discount_amount || 0;
+        const shipping = order.shipping_cost || 0;
+        const tax = order.tax_amount || 0;
+        
+        let deliveryFee = 0;
+        if (subtotal < 100000 && shipping === 0) {
+            deliveryFee = 5000;
+        }
+        
+        const total = subtotal - discount + shipping + tax + deliveryFee;
 
         const html = `
             <div class="order-details-content">
-                <!-- Order Info -->
                 <div class="detail-section">
-                    <h4><i class="fas fa-receipt"></i> Order #${order.id}</h4>
+                    <h4><i class="fas fa-receipt"></i> Order #${order.order_id || order.id}</h4>
                     <div class="detail-grid">
                         <div class="detail-item">
                             <span class="detail-label">Order Date</span>
@@ -1796,20 +1952,19 @@ class OrderDetailsManager {
                         </div>
                         <div class="detail-item">
                             <span class="detail-label">Status</span>
-                            <span class="status-badge status-${order.status}">${order.status}</span>
+                            <span class="status-badge status-${order.status}">${order.status_display || order.status}</span>
                         </div>
                         <div class="detail-item">
                             <span class="detail-label">Payment Method</span>
-                            <span class="detail-value">${order.payment_method || 'Credit Card'}</span>
+                            <span class="detail-value">${order.payment_method || 'Not specified'}</span>
                         </div>
                         <div class="detail-item">
                             <span class="detail-label">Payment Status</span>
-                            <span class="detail-value">${order.payment_status || 'Paid'}</span>
+                            <span class="detail-value">${order.payment_status || 'Pending'}</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Products -->
                 <div class="detail-section">
                     <h4><i class="fas fa-box"></i> Items (${order.items.length})</h4>
                     <div style="overflow-x: auto;">
@@ -1829,7 +1984,6 @@ class OrderDetailsManager {
                     </div>
                 </div>
 
-                <!-- Summary -->
                 <div class="detail-section">
                     <h4><i class="fas fa-file-invoice-dollar"></i> Summary</h4>
                     <div class="detail-grid">
@@ -1849,6 +2003,12 @@ class OrderDetailsManager {
                             <span class="detail-value">${shipping.toFixed(2)} RWF</span>
                         </div>
                         ` : ''}
+                        ${deliveryFee > 0 ? `
+                        <div class="detail-item">
+                            <span class="detail-label">Delivery Fee</span>
+                            <span class="detail-value">${deliveryFee.toFixed(2)} RWF</span>
+                        </div>
+                        ` : ''}
                         ${tax > 0 ? `
                         <div class="detail-item">
                             <span class="detail-label">Tax</span>
@@ -1862,24 +2022,17 @@ class OrderDetailsManager {
                     </div>
                 </div>
 
-                <!-- Customer Info -->
                 <div class="detail-section">
                     <h4><i class="fas fa-user"></i> Customer Information</h4>
                     <div class="detail-grid">
                         <div class="detail-item">
                             <span class="detail-label">Name</span>
-                            <span class="detail-value">${order.customer.name}</span>
+                            <span class="detail-value">${order.customer?.name || 'N/A'}</span>
                         </div>
                         <div class="detail-item">
                             <span class="detail-label">Email</span>
-                            <span class="detail-value">${order.customer.email}</span>
+                            <span class="detail-value">${order.customer?.email || 'N/A'}</span>
                         </div>
-                        ${order.customer.phone ? `
-                        <div class="detail-item">
-                            <span class="detail-label">Phone</span>
-                            <span class="detail-value">${order.customer.phone}</span>
-                        </div>
-                        ` : ''}
                         ${order.shipping_address ? `
                         <div class="detail-item" style="grid-column: span 2;">
                             <span class="detail-label">Shipping Address</span>
@@ -1904,17 +2057,14 @@ class OrderDetailsManager {
     cancelOrder(orderId) {
         this.currentOrderId = orderId;
         
-        // Update modal with order number
         if (this.elements.cancelOrderId) {
             this.elements.cancelOrderId.textContent = `#${orderId}`;
         }
         
-        // Reset reason input
         if (this.elements.cancelReason) {
             this.elements.cancelReason.value = '';
         }
         
-        // Open the cancel modal
         this.openModal('cancelModal');
     }
 
@@ -1922,193 +2072,73 @@ class OrderDetailsManager {
         if (!this.currentOrderId) return;
         
         const reason = this.elements.cancelReason ? this.elements.cancelReason.value : '';
-        
-        // Show loading state on button
         const confirmBtn = this.elements.confirmCancelBtn;
         const originalText = confirmBtn.textContent;
         confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
         confirmBtn.disabled = true;
         
         try {
-            // Get CSRF token
             const csrfToken = this.getCSRFToken();
             
             if (!csrfToken) {
-                console.error('No CSRF token found');
                 this.showToast('Security token not found. Please refresh the page.', 'error');
                 return;
             }
             
-            // Construct the URL - try different patterns based on your URL structure
-            const possibleUrls = [
-                `/orders/${this.currentOrderId}/cancel/`,
-                `/order/${this.currentOrderId}/cancel/`,
-                `/cancel-order/${this.currentOrderId}/`,
-                `/accounts/orders/${this.currentOrderId}/cancel/`,
-                `/orders/cancel/${this.currentOrderId}/`,
-            ];
+            const response = await fetch(`/orders/${this.currentOrderId}/cancel/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ reason: reason })
+            });
             
-            let response = null;
-            let lastError = null;
-            
-            // Try each URL until one works
-            for (const url of possibleUrls) {
-                try {
-                    console.log('Trying URL:', url);
-                    
-                    const fetchResponse = await fetch(url, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRFToken': csrfToken,
-                            'X-Requested-With': 'XMLHttpRequest'
-                        },
-                        body: JSON.stringify({ 
-                            reason: reason
-                        })
-                    });
-                    
-                    // If we get a response (even error), we found the endpoint
-                    if (fetchResponse) {
-                        response = fetchResponse;
-                        console.log('Found working URL:', url, 'Status:', fetchResponse.status);
-                        break;
-                    }
-                } catch (e) {
-                    lastError = e;
-                    console.log('Failed with URL:', url, e.message);
-                }
-            }
-            
-            if (!response) {
-                throw new Error('Could not find cancel endpoint. Last error: ' + (lastError ? lastError.message : 'Unknown'));
-            }
-            
-            // Try to parse response as JSON
-            let data;
-            const contentType = response.headers.get('content-type');
-            if (contentType && contentType.includes('application/json')) {
-                data = await response.json();
-            } else {
-                // If not JSON, get text response
-                const text = await response.text();
-                console.log('Non-JSON response:', text);
-                data = { 
-                    success: response.ok,
-                    message: response.ok ? 'Order cancelled' : 'Server error'
-                };
-            }
-            
-            console.log('Response data:', data);
+            const data = await response.json().catch(() => ({}));
             
             if (response.ok) {
                 this.showToast(`Order #${this.currentOrderId} cancelled successfully`, 'success');
                 this.closeModal('cancelModal');
                 
-                // Update UI immediately
-                const orderCard = document.querySelector(`.order-card[data-order-id="${this.currentOrderId}"]`);
-                if (orderCard) {
-                    orderCard.dataset.status = 'cancelled';
-                    const statusBadge = orderCard.querySelector('.status-badge');
-                    if (statusBadge) {
-                        statusBadge.className = 'status-badge status-cancelled';
-                        statusBadge.textContent = 'Cancelled';
-                    }
-                    
-                    // Remove cancel button
-                    const cancelBtn = orderCard.querySelector('.cancel-order');
-                    if (cancelBtn) cancelBtn.remove();
-                }
-                
-                // Update stats
-                this.updateStatsAfterCancel();
-                
-                // Show success message and reload after delay
                 setTimeout(() => {
                     window.location.reload();
-                }, 2000);
+                }, 1500);
             } else {
-                // Handle specific error cases
-                let errorMessage = data.message || 'Failed to cancel order';
-                
-                if (response.status === 403) {
-                    errorMessage = 'You do not have permission to cancel this order';
-                } else if (response.status === 404) {
-                    errorMessage = 'Cancel endpoint not found. Please contact support.';
-                } else if (response.status === 400) {
-                    errorMessage = data.message || 'This order cannot be cancelled at this time';
-                }
-                
+                let errorMessage = data.message || data.error || 'Failed to cancel order';
                 this.showToast(errorMessage, 'error');
             }
         } catch (error) {
-            console.error('Detailed error:', error);
+            console.error('Error:', error);
             this.showToast('Network error: ' + error.message, 'error');
         } finally {
-            // Restore button
             confirmBtn.innerHTML = originalText;
             confirmBtn.disabled = false;
         }
     }
 
-    // Enhanced CSRF token getter
     getCSRFToken() {
-        // Try multiple methods to get CSRF token
-        
-        // Method 1: Check cookie
         const cookieValue = document.cookie
             .split('; ')
             .find(row => row.startsWith('csrftoken='))
             ?.split('=')[1];
         
-        if (cookieValue) {
-            console.log('Found CSRF token in cookie');
-            return cookieValue;
-        }
+        if (cookieValue) return cookieValue;
         
-        // Method 2: Check meta tag
         const metaToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-        if (metaToken) {
-            console.log('Found CSRF token in meta tag');
-            return metaToken;
-        }
+        if (metaToken) return metaToken;
         
-        // Method 3: Check input fields
         const inputToken = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value;
-        if (inputToken) {
-            console.log('Found CSRF token in input');
-            return inputToken;
-        }
+        if (inputToken) return inputToken;
         
-        // Method 4: Check for any element with csrf token
-        const anyToken = document.querySelector('[name="csrfmiddlewaretoken"]')?.value;
-        if (anyToken) {
-            console.log('Found CSRF token in any element');
-            return anyToken;
-        }
-        
-        console.warn('No CSRF token found in page');
         return null;
-    }
-
-    updateStatsAfterCancel() {
-        // Update pending count if needed
-        const pendingStat = document.querySelector('.stat-item:nth-child(2) .stat-value');
-        if (pendingStat) {
-            const currentValue = parseInt(pendingStat.textContent);
-            if (currentValue > 0) {
-                pendingStat.textContent = currentValue - 1;
-            }
-        }
     }
 
     reorder(orderId) {
         this.showToast(`Adding items from order #${orderId} to cart...`, 'info');
         
-        // Simulate API call
         setTimeout(() => {
             this.showToast('Items added to cart!', 'success');
-            // Redirect to cart after short delay
             setTimeout(() => {
                 window.location.href = '/cart/';
             }, 1000);
@@ -2145,7 +2175,6 @@ class OrderDetailsManager {
         const icon = toast.querySelector('i');
         const messageEl = this.elements.toastMessage;
 
-        // Set icon based on type
         if (icon) {
             icon.className = type === 'success' ? 'fas fa-check-circle' : 
                             type === 'error' ? 'fas fa-exclamation-circle' : 
@@ -2153,10 +2182,9 @@ class OrderDetailsManager {
         }
 
         messageEl.textContent = message;
-        toast.className = 'toast';
-        toast.classList.add(type, 'show');
+        toast.className = 'toast show';
+        toast.classList.add(type);
 
-        // Auto-hide after 3 seconds
         setTimeout(() => this.hideToast(), 3000);
     }
 
@@ -2171,7 +2199,7 @@ class OrderDetailsManager {
 // Initialize
 const orderManager = new OrderDetailsManager();
 
-// Global functions for onclick handlers
+// Global functions
 function viewOrderDetails(orderId) {
     orderManager.viewOrderDetails(orderId);
 }
@@ -2196,7 +2224,7 @@ function hideToast() {
     orderManager.hideToast();
 }
 
-// Handle online/offline status
+// Online/offline handling
 window.addEventListener('online', () => {
     orderManager.showToast('Back online', 'success');
 });
@@ -2205,7 +2233,7 @@ window.addEventListener('offline', () => {
     orderManager.showToast('You are offline. Some features may be limited.', 'warning');
 });
 
-// Sticky header on scroll
+// Sticky header
 window.addEventListener('scroll', () => {
     const header = document.querySelector('.page-header');
     if (header) {
@@ -2216,5 +2244,42 @@ window.addEventListener('scroll', () => {
         }
     }
 });
+</script>
+<script>
+    function addToCart(productId) {
+    const btn = event.currentTarget;
+    const originalHTML = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
+    btn.disabled = true;
+    
+    fetch(`/quick-add/${productId}/`, {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ quantity: 1 })
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Failed to add to cart');
+        }
+        return response.json();
+    })
+    .then(data => {
+        showNotification(data.message || 'Product added to cart!', 'success');
+        updateCartCount(data.cart_count);
+        btn.innerHTML = originalHTML;
+        btn.disabled = false;
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification(error.message || 'Failed to add to cart', 'error');
+        btn.innerHTML = originalHTML;
+        btn.disabled = false;
+    });
+}
+
 </script>
 {% endblock %}

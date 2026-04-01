@@ -1,3 +1,4 @@
+# urls.py - Corrected version
 from django.urls import path
 from . import views
 
@@ -18,7 +19,7 @@ urlpatterns = [
     path('del-cart/<int:pk>/', views.del_cart, name='del-cart'),
     path('clear-cart/', views.clear_cart, name='clear-cart'),
     
-    # Advanced Cart Operations (AJAX)
+    #Cart Operations (AJAX)
     path('cart/update/<int:item_id>/', views.update_cart_item, name='update-cart-item'),
     path('cart/remove/<int:item_id>/', views.remove_cart_item, name='remove-cart-item'),
     path('cart/move-to-wishlist/<int:item_id>/', views.move_to_wishlist, name='move-to-wishlist'),
@@ -40,10 +41,12 @@ urlpatterns = [
     path('products/filter/', views.filter_products, name='filter-products'),
 
     # Wishlist
+    path('wishlist/batch-check/', views.batch_check_wishlist, name='batch-check-wishlist'),
     path('wishlist/', views.wishlist, name='wishlist'),
     path('wishlist/add/<int:product_id>/', views.add_to_wishlist, name='add-to-wishlist'),
-    path('wishlist/remove/<int:item_id>/', views.remove_from_wishlist_api, name='remove-from-wishlist'),
+    path('wishlist/remove/<int:product_id>/', views.remove_from_wishlist_api, name='remove-from-wishlist'),
     path('wishlist/move-to-cart/<int:item_id>/', views.move_to_cart, name='move-to-cart'),
+    path('wishlist/clear-all/', views.clear_all_wishlist, name='clear-all-wishlist'), 
     path('api/wishlist/count/', views.get_wishlist_count, name='wishlist-count'),
 
     # Orders
@@ -66,11 +69,19 @@ urlpatterns = [
     # Profile & Account
     path('profile/', views.user_profile, name="profile"),
     path('profile/edit/', views.edit_profile, name='edit-profile'),
+    
+    # Address Management URLs (Consolidated)
+    path('addresses/', views.addresses, name='addresses'),
     path('profile/addresses/', views.address_list, name='address-list'),
     path('profile/address/add/', views.add_address, name='add-address'),
     path('profile/address/<int:address_id>/edit/', views.edit_address, name='edit-address'),
     path('profile/address/<int:address_id>/delete/', views.delete_address, name='delete-address'),
     path('profile/address/<int:address_id>/set-default/', views.set_default_address, name='set-default-address'),
+    path('profile/address/<int:address_id>/get/', views.get_address, name='get-address'),
+    
+    # Profile Preferences
+    path('profile/update-preferences/', views.update_preferences, name='update-preferences'),
+    path('profile/remove-picture/', views.remove_profile_picture, name='remove-profile-picture'),
 
     # Notifications
     path('notifications/', views.notifications, name='notifications'),
@@ -84,10 +95,10 @@ urlpatterns = [
     path("system-status/", views.system_status, name="system-status"),
 
     # API Endpoints
-    # path('api/product/<int:product_id>/', views.api_product_detail, name='api_product_detail'),
     path('api/cart/add/', views.ajax_add_to_cart, name='ajax_add_to_cart'),
     path('orders/<int:order_id>/details/', views.order_details_json, name='order-details-json'),
     path('api/product-detail/<int:product_id>/', views.api_product_detail, name='api-product-detail'),
+    
     # Cart Count API (for header updates)
     path('api/cart/count/', views.get_cart_count_api, name='cart-count-api'),
     path('api/wishlist/count/', views.get_wishlist_count_api, name='wishlist-count-api'),
@@ -96,6 +107,16 @@ urlpatterns = [
     # Quick Actions
     path('quick-add/<int:product_id>/', views.quick_add_to_cart, name='quick-add-to-cart'),
     path('quick-buy/<int:product_id>/', views.quick_buy, name='quick-buy'),
+    
+    # Notification and Pending Orders API endpoints
+    path('api/profile/check-completeness/', views.check_profile_completeness, name='check_profile_completeness'),
+    path('api/orders/pending/', views.get_pending_orders, name='get_pending_orders'),
+    path('api/orders/recent/', views.get_recent_orders, name='get_recent_orders'),
+    path('api/orders/status-updates/', views.get_order_status_updates, name='order_status_updates'),
+    path('api/cart/status/', views.get_cart_status, name='cart_status'),
+    path('api/notifications/', views.get_notifications_api, name='get_notifications_api'),
+    path('api/notifications/mark-all-read/', views.mark_all_notifications_read_api, name='mark_all_read_api'),
+    path('api/notifications/<int:notification_id>/read/', views.mark_notification_read_api, name='mark_read_api'),
 ]
 
 # URL patterns that should only be available in development

@@ -3,598 +3,1588 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>shopiZ</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>shopiZ - Premium E-commerce</title>
     
     <!-- Fonts & Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0,1" rel="stylesheet">
     
     <style>
-        /* Quick fixes for chatbot */
+        /* ==================== RESET & VARIABLES ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #133447;
+            --primary-dark: #0a1f2c;
+            --primary-light: #e8f0f7;
+            --secondary: #7c3aed;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --gray: #6b7280;
+            --gray-light: #9ca3af;
+            --light: #f9fafb;
+            --border: #e5e7eb;
+            --white: #ffffff;
+            
+            --header-height: 70px;
+            --navbar-height: 56px;
+            --container-width: 1400px;
+            
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+            --radius-full: 9999px;
+            
+            --transition-fast: 0.2s ease;
+            --transition-normal: 0.3s ease;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        /* Header Styles */
+        .header {
+            position: sticky;
+            top: 0;
+            background: var(--white);
+            box-shadow: var(--shadow-sm);
+            z-index: 1000;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-container {
+            max-width: var(--container-width);
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--radius-md);
+        }
+
+        .menu-toggle span {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background: var(--dark);
+            margin: 5px 0;
+            transition: var(--transition-fast);
+            border-radius: var(--radius-full);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .brand-icon {
+            font-size: 1.75rem;
+            color: var(--primary);
+        }
+
+        .brand-text {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .brand-text span {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Search Box */
+        .desktop-search {
+            flex: 1;
+            max-width: 500px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: var(--light);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .search-box:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.75rem 1.25rem;
+            border: none;
+            background: transparent;
+            font-size: 0.875rem;
+            outline: none;
+        }
+
+        .search-btn {
+            padding: 0.75rem 1.25rem;
+            background: transparent;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+        }
+
+        .search-btn:hover {
+            color: var(--primary);
+        }
+
+        /* Header Right */
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        /* Mobile Actions Dropdown */
+        .actions-dropdown {
+            display: none;
+            position: relative;
+        }
+
+        .actions-trigger {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-full);
+            background: var(--light);
+            border: 2px solid var(--border);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .total-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            min-width: 18px;
+            height: 18px;
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+        }
+
+        .actions-menu {
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--white);
+            z-index: 1001;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .actions-dropdown.active .actions-menu {
+            transform: translateX(0);
+        }
+        main {
+            margin-top: 0;
+        }
+        .actions-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            color: var(--dark);
+            text-decoration: none;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+        }
+
+        .actions-item i {
+            width: 24px;
+            font-size: 1.25rem;
+            color: var(--gray);
+        }
+
+        .actions-item span:not(.item-badge) {
+            flex: 1;
+        }
+
+        .actions-item:hover {
+            background: var(--light);
+        }
+
+        .item-badge {
+            background: var(--danger);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            min-width: 20px;
+            height: 20px;
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 6px;
+        }
+
+        .submenu-icon {
+            font-size: 0.75rem !important;
+            margin-left: auto;
+            width: auto !important;
+        }
+
+        .actions-divider {
+            height: 8px;
+            background: var(--light);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Submenus */
+        .notifications-submenu,
+        .profile-submenu {
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--white);
+            z-index: 1002;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .notifications-submenu.active,
+        .profile-submenu.active {
+            transform: translateX(0);
+        }
+
+        .submenu-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--white);
+            position: sticky;
+            top: 0;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--radius-md);
+        }
+
+        .submenu-header h4 {
+            flex: 1;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .submenu-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            color: var(--dark);
+            text-decoration: none;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .submenu-item i {
+            width: 24px;
+            font-size: 1.25rem;
+            color: var(--gray);
+        }
+
+        .submenu-item:hover {
+            background: var(--light);
+        }
+
+        .logout-item {
+            color: var(--danger);
+        }
+
+        /* Desktop Actions */
+        .desktop-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .action-link {
+            position: relative;
+            color: var(--gray);
+            text-decoration: none;
+            font-size: 1.25rem;
+            padding: 0.5rem;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-link:hover {
+            color: var(--primary);
+            background: var(--light);
+        }
+
+        .action-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            min-width: 18px;
+            height: 18px;
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+        }
+
+        /* Profile Dropdown */
+        .profile-dropdown {
+            position: relative;
+        }
+
+        .profile-trigger {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-full);
+            background: var(--light);
+            border: 2px solid var(--border);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .profile-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-icon {
+            font-size: 1.5rem;
+            color: var(--gray);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-xl);
+            min-width: 220px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: var(--transition-normal);
+            z-index: 1000;
+            border: 1px solid var(--border);
+        }
+
+        .profile-dropdown.active .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: var(--dark);
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+
+        .dropdown-item:hover {
+            background: var(--light);
+        }
+
+        /* Notification Bell */
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .notification-dropdown {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            width: 340px;
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-xl);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: var(--transition-normal);
+            z-index: 1000;
+            border: 1px solid var(--border);
+            max-height: 500px;
+            overflow: hidden;
+        }
+
+        .notification-bell.active .notification-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .notification-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notification-header h4 {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .mark-all-read {
+            font-size: 0.75rem;
+            color: var(--primary);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .notification-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            padding: 0.875rem 1rem;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+        }
+
+        .notification-item.unread {
+            background: var(--primary-light);
+            border-left: 3px solid var(--primary);
+        }
+
+        .notification-item:hover {
+            background: var(--light);
+        }
+
+        .notification-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .notification-message {
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        .notification-time {
+            font-size: 0.7rem;
+            color: var(--gray-light);
+            margin-top: 0.5rem;
+        }
+
+        .empty-notifications {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray);
+            font-size: 0.875rem;
+        }
+
+        /* Login Button */
+        .login-btn {
+            padding: 0.625rem 1.25rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            text-decoration: none;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            font-size: 0.875rem;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* Toast Notification */
+        .toast-notification {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: var(--white);
+            padding: 1rem 1.25rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-xl);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 10001;
+            animation: slideInLeft 0.3s ease;
+            border-left: 4px solid var(--success);
+            max-width: 400px;
+        }
+
+        .toast-success { border-left-color: var(--success); }
+        .toast-error { border-left-color: var(--danger); }
+        .toast-info { border-left-color: var(--primary); }
+        .toast-warning { border-left-color: var(--warning); }
+
+        @keyframes slideInLeft {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideOutLeft {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(-100%); opacity: 0; }
+        }
+
+        /* Navbar */
+        /* .navbar {
+            position: sticky;
+            top: var(--header-height);
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            z-index: 999;
+        } */
+        .navbar {
+            position: relative;  /* Change from sticky to relative */
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            z-index: 999;
+        }
+        .nav-container {
+            max-width: var(--container-width);
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: var(--navbar-height);
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: var(--gray);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+        }
+
+        .nav-item.dropdown .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: var(--white);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            min-width: 220px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: var(--transition-normal);
+            z-index: 1000;
+            border: 1px solid var(--border);
+            padding: 0.5rem 0;
+        }
+
+        .nav-item.dropdown:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-link {
+            display: block;
+            padding: 0.625rem 1rem;
+            color: var(--dark);
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+
+        .dropdown-link:hover {
+            background: var(--light);
+        }
+
+        /* Mobile Search */
+        .mobile-search {
+            display: none;
+        }
+
+        /* Chatbot */
         .chatbot-btn {
             position: fixed;
             bottom: 30px;
             right: 30px;
             width: 60px;
             height: 60px;
-            border-radius: 50%;
-            background: #00c853;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
             color: white;
             border: none;
             cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            display: flex !important;
-            align-items: center;
-            justify-content: center;
+            box-shadow: var(--shadow-xl);
             z-index: 10000;
-            transition: all 0.3s ease;
+            transition: var(--transition-normal);
         }
-        
+
+        .chatbot-btn:hover {
+            transform: scale(1.1);
+        }
+
         .chat-wrapper {
             position: fixed;
             bottom: 100px;
             right: 30px;
-            width: 360px;
+            width: 380px;
             height: 500px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-            display: none !important;
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xl);
+            display: none;
             flex-direction: column;
             overflow: hidden;
             z-index: 10000;
-            border: 1px solid #e0e0e0;
+            border: 1px solid var(--border);
         }
-        
+
         .chat-wrapper.active {
-            display: flex !important;
+            display: flex;
+        }
+
+        .chat-header {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .chat-avatar {
+            width: 45px;
+            height: 45px;
+            background: rgba(255,255,255,0.2);
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+        }
+
+        .chat-info {
+            flex: 1;
+        }
+
+        .chat-info h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0 0 4px 0;
+        }
+
+        .chat-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.7rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: var(--radius-full);
+            background: #ef4444;
+        }
+
+        .status-dot.online {
+            background: #10b981;
+        }
+
+        .clear-chat-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: var(--radius-md);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            background: var(--light);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            display: flex;
+        }
+
+        .message.received {
+            justify-content: flex-start;
+        }
+
+        .message.sent {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 18px;
+        }
+
+        .message.received .message-content {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.sent .message-content {
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 0.65rem;
+            opacity: 0.7;
+            display: block;
+            margin-top: 4px;
+        }
+
+        .chat-footer {
+            padding: 1rem;
+            background: var(--white);
+            border-top: 1px solid var(--border);
+        }
+
+        .chat-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-full);
+            outline: none;
+            font-size: 0.875rem;
+        }
+
+        .chat-input:focus {
+            border-color: var(--primary);
+        }
+
+        .chat-send {
+            width: 42px;
+            height: 42px;
+            border-radius: var(--radius-full);
+            background: var(--primary);
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* Confirm Modal */
+        .confirm-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 20000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .confirm-modal.active {
+            display: flex;
+        }
+
+        .confirm-content {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            max-width: 340px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .confirm-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+
+        .confirm-btn {
+            padding: 0.625rem 1.25rem;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+
+        .confirm-cancel {
+            background: var(--light);
+        }
+
+        .confirm-confirm {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Back to Top */
+        .back-to-top-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all var(--transition-normal);
+            z-index: 999;
+        }
+
+        .back-to-top-btn.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .desktop-search { display: none; }
+            .mobile-search { display: block; width: 100%; padding: 0.75rem 1rem; background: var(--white); border-bottom: 1px solid var(--border); }
+            .nav-container { flex-direction: column; padding: 0; height: auto; }
+            .navbar { top: auto; }
+        }
+
+        @media (max-width: 768px) {
+            :root { --header-height: 60px; }
+            .header-container { padding: 0 1rem; gap: 1rem; }
+            .brand-text { font-size: 1.25rem; }
+            .menu-toggle { display: block; }
+            .desktop-actions { display: none; }
+            .actions-dropdown { display: block; }
+            .nav-menu {
+                position: fixed;
+                top: calc(var(--header-height) + var(--navbar-height));
+                left: -100%;
+                width: 100%;
+                height: calc(100vh - var(--header-height) - var(--navbar-height));
+                background: var(--white);
+                flex-direction: column;
+                padding: 1rem;
+                transition: left 0.3s ease;
+                z-index: 998;
+            }
+            .nav-menu.active { left: 0; }
+            .nav-item { width: 100%; border-bottom: 1px solid var(--border); }
+            .nav-link { padding: 1rem; justify-content: space-between; }
+            .nav-item.dropdown .dropdown-menu {
+                position: static;
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+                box-shadow: none;
+                display: none;
+                padding-left: 1rem;
+                background: var(--light);
+                border: none;
+            }
+            .nav-item.dropdown.active .dropdown-menu { display: block; }
+            .chat-wrapper { width: calc(100% - 2rem); right: 1rem; left: 1rem; bottom: 90px; height: 60vh; }
+            .toast-notification { left: 1rem; right: 1rem; max-width: none; }
+        }
+        main > *:first-child {
+            margin-top: 0;
         }
     </style>
 </head>
 <body>
-    <!-- Header -->
     <header class="header">
         <div class="header-container">
-            <!-- Left Section -->
             <div class="header-left">
+                <button class="menu-toggle" id="menuToggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
                 <a href="{% url 'store:home' %}" class="brand">
                     <i class="fas fa-shopping-bag brand-icon"></i>
                     <span class="brand-text">shop<span>iZ</span></span>
                 </a>
             </div>
 
-            <!-- Center Section - Search (Desktop) -->
             {% if request.resolver_match.url_name in 'home category_room' %}
             <div class="header-center desktop-search">
                 <form action="{% url 'store:search' %}" method="GET" class="search-box">
                     <input type="text" name="q" placeholder="Search products..." class="search-input">
-                    <button type="submit" class="search-btn">
-                        <i class="fas fa-search"></i>
-                    </button>
+                    <!-- <button type="submit" class="search-btn"><i class="fas fa-search"></i></button> -->
                 </form>
             </div>
             {% endif %}
 
-            <!-- Right Section -->
             <div class="header-right">
                 {% if request.user.is_authenticated %}
-                    <!-- Cart -->
-                    <a href="{% url 'store:cart' %}" class="action-link">
-                        <i class="fas fa-shopping-cart"></i>
-                        {% if cart_count > 0 %}
-                        <span class="action-badge">{{ cart_count }}</span>
-                        {% endif %}
-                    </a>
-
-                    <!-- Orders -->
-                    <a href="{% url 'store:order-list' %}" class="action-link">
-                        <i class="fas fa-receipt"></i>
-                        {% if order_count > 0 %}
-                        <span class="action-badge">{{ order_count }}</span>
-                        {% endif %}
-                    </a>
-
-                    <!-- Profile Dropdown -->
-                    <div class="profile-dropdown">
-                        <button class="profile-trigger" id="profileTrigger">
-                            {% if profile.profile_picture %}
-                                <img src="{{ profile.profile_picture.url }}" alt="{{ user.username }}" class="profile-img">
-                            {% else %}
-                                <span class="material-symbols-outlined profile-icon">account_circle</span>
-                            {% endif %}
+                    <div class="actions-dropdown" id="actionsDropdown">
+                        <button class="actions-trigger" id="actionsTrigger">
+                            <i class="fas fa-ellipsis-v"></i>
+                            <span class="total-badge" id="totalBadge">0</span>
                         </button>
-                        
-                        <div class="dropdown-menu" id="profileMenu">
-                            <a href="{% url 'store:profile' %}" class="dropdown-item">
-                                <i class="fas fa-user"></i> Profile
+                        <div class="actions-menu" id="actionsMenu">
+                            <a href="{% url 'store:cart' %}" class="actions-item">
+                                <i class="fas fa-shopping-cart"></i>
+                                <span>Cart</span>
+                                <span class="item-badge cart-count" id="cartCountMobile">0</span>
                             </a>
-                            <a href="{% url 'logout' %}" onclick="localStorage.removeItem('chatHistory')" class="dropdown-item">
-                                <i class="fas fa-sign-out-alt"></i> Logout
+                            <a href="{% url 'store:order-list' %}" class="actions-item">
+                                <i class="fas fa-receipt"></i>
+                                <span>Orders</span>
+                                <span class="item-badge order-count" id="orderCountMobile">{{ order_count|default:"0" }}</span>
                             </a>
+                            <a href="{% url 'store:wishlist' %}" class="actions-item">
+                                <i class="fas fa-heart"></i>
+                                <span>Wishlist</span>
+                                <span class="item-badge wishlist-count" id="wishlistCountMobile">{{ wishlist_count|default:"0" }}</span>
+                            </a>
+                            <div class="actions-item notifications-item" id="notificationsItem">
+                                <i class="fas fa-bell"></i>
+                                <span>Notifications</span>
+                                <span class="item-badge notification-count" id="notificationCountMobile">0</span>
+                                <i class="fas fa-chevron-right submenu-icon"></i>
+                            </div>
+                            <div class="actions-divider"></div>
+                            <div class="actions-item profile-item" id="profileItem">
+                                <div class="profile-info-mini">
+                                    {% if profile.profile_picture %}
+                                        <img src="{{ profile.profile_picture.url }}" class="profile-img-mini" style="width:40px;height:40px;border-radius:50%;object-fit:cover;">
+                                    {% else %}
+                                        <span class="material-symbols-outlined">account_circle</span>
+                                    {% endif %}
+                                    <div class="profile-text">
+                                        <span>{{ user.get_full_name|default:user.username }}</span>
+                                        <span style="font-size:0.75rem;color:var(--gray);">{{ user.email }}</span>
+                                    </div>
+                                </div>
+                                <i class="fas fa-chevron-right submenu-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="notifications-submenu" id="notificationsSubmenu">
+                        <div class="submenu-header">
+                            <button class="back-btn" id="backToMain"><i class="fas fa-arrow-left"></i></button>
+                            <h4>Notifications</h4>
+                            <a href="#" class="mark-all-read" id="markAllReadMobile">Mark all</a>
+                        </div>
+                        <div class="notification-list" id="notificationListMobile">
+                            <div class="empty-notifications"><i class="fas fa-bell-slash"></i><p>No notifications yet</p></div>
+                        </div>
+                    </div>
+
+                    <div class="profile-submenu" id="profileSubmenu">
+                        <div class="submenu-header">
+                            <button class="back-btn" id="backToMainProfile"><i class="fas fa-arrow-left"></i></button>
+                            <h4>My Account</h4>
+                        </div>
+                        <a href="{% url 'store:profile' %}" class="submenu-item"><i class="fas fa-user"></i> My Profile</a>
+                        <a href="{% url 'store:wishlist' %}" class="submenu-item"><i class="fas fa-heart"></i> Wishlist</a>
+                        <a href="{% url 'store:order-list' %}" class="submenu-item"><i class="fas fa-receipt"></i> Orders</a>
+                        <div class="submenu-divider"></div>
+                        <a href="{% url 'logout' %}" class="submenu-item logout-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </div>
+
+                    <div class="desktop-actions">
+                        <a href="{% url 'store:cart' %}" class="action-link">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="action-badge cart-count" id="cartCountDesktop">0</span>
+                        </a>
+                        <a href="{% url 'store:order-list' %}" class="action-link">
+                            <i class="fas fa-receipt"></i>
+                            <span class="action-badge order-count" id="orderCountDesktop">{{ order_count|default:"0" }}</span>
+                        </a>
+                        <div class="notification-bell" id="notificationBellDesktop">
+                            <i class="fas fa-bell action-link"></i>
+                            <span class="action-badge notification-count" id="notificationCountDesktop">0</span>
+                            <div class="notification-dropdown">
+                                <div class="notification-header">
+                                    <h4>Notifications</h4>
+                                    <a href="#" class="mark-all-read" id="markAllReadDesktop">Mark all</a>
+                                </div>
+                                <div class="notification-list" id="notificationListDesktop">
+                                    <div class="empty-notifications"><i class="fas fa-bell-slash"></i><p>No notifications yet</p></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="profile-dropdown">
+                            <button class="profile-trigger" id="profileTriggerDesktop">
+                                {% if profile.profile_picture %}
+                                    <img src="{{ profile.profile_picture.url }}" class="profile-img">
+                                {% else %}
+                                    <span class="material-symbols-outlined profile-icon">account_circle</span>
+                                {% endif %}
+                            </button>
+                            <div class="dropdown-menu">
+                                <a href="{% url 'store:profile' %}" class="dropdown-item"><i class="fas fa-user"></i> My Profile</a>
+                                <a href="{% url 'store:wishlist' %}" class="dropdown-item"><i class="fas fa-heart"></i> Wishlist</a>
+                                <a href="{% url 'store:order-list' %}" class="dropdown-item"><i class="fas fa-receipt"></i> Orders</a>
+                                <div style="height:1px;background:var(--border);margin:0.5rem 0;"></div>
+                                <a href="{% url 'logout' %}" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                            </div>
                         </div>
                     </div>
                 {% else %}
-                    <a href="{% url 'login' %}" class="login-btn">Login</a>
+                    <a href="{% url 'login' %}" class="login-btn">Sign In</a>
                 {% endif %}
             </div>
         </div>
     </header>
 
-    <!-- Navigation Bar -->
+    {% if request.resolver_match.url_name in 'home category_room' %}
+    <div class="mobile-search">
+        <form action="{% url 'store:search' %}" method="GET" class="search-box">
+            <input type="text" name="q" placeholder="Search products..." class="search-input">
+            <button type="submit" class="search-btn"><i class="fas fa-search"></i></button>
+        </form>
+    </div>
+    {% endif %}
+
     <nav class="navbar">
         <div class="nav-container">
-            <!-- Mobile Search (Hidden on Desktop) -->
-            {% if request.resolver_match.url_name in 'home category_room' %}
-            <div class="mobile-search">
-                <form action="{% url 'store:search' %}" method="GET" class="search-box">
-                    <input type="text" name="q" placeholder="Search products..." class="search-input">
-                    <button type="submit" class="search-btn">
-                        <i class="fas fa-search"></i>
-                    </button>
-                </form>
-            </div>
-            {% endif %}
-
-            <!-- Navigation Menu -->
             <ul class="nav-menu" id="navMenu">
-                <li class="nav-item">
-                    <a href="{% url 'store:home' %}" class="nav-link">Home</a>
-                </li>
-                
-                <li class="nav-item">
-                    <a href="{% url 'store:about-us' %}" class="nav-link">About Us</a>
-                </li>
-                
-                <li class="nav-item">
-                    <a href="{% url 'send_email_manual' %}" class="nav-link">Contact</a>
-                </li>
-                
-                <!-- Categories Dropdown -->
+                <li class="nav-item"><a href="{% url 'store:home' %}" class="nav-link"><i class="fas fa-home"></i> Home</a></li>
+                <li class="nav-item"><a href="{% url 'store:about-us' %}" class="nav-link"><i class="fas fa-info-circle"></i> About Us</a></li>
+                <li class="nav-item"><a href="{% url 'send_email_manual' %}" class="nav-link"><i class="fas fa-envelope"></i> Contact</a></li>
                 <li class="nav-item dropdown">
-                    <a href="#" class="nav-link dropdown-toggle">
-                        Categories <i class="fas fa-chevron-down dropdown-icon"></i>
-                    </a>
-                    
+                    <a href="#" class="nav-link dropdown-toggle"><i class="fas fa-th-large"></i> Categories <i class="fas fa-chevron-down dropdown-icon"></i></a>
                     <ul class="dropdown-menu">
                         {% if categories %}
                             {% for categ in categories %}
-                            <li class='list-cat'>
-                                <a href="{% url 'store:category_room' categ.id %}" class="dropdown-link">
-                                    {{ categ.name }}
-                                </a>
-                            </li>
+                            <li><a href="{% url 'store:category_room' categ.id %}" class="dropdown-link">{{ categ.name }}</a></li>
                             {% endfor %}
-                        {% else %}
-                            <li><a href="#" class="dropdown-link">No categories</a></li>
                         {% endif %}
                     </ul>
                 </li>
-
-                <!-- Vendor/Admin Links -->
-                {% if request.user.is_authenticated %}
-                    {% if request.user.role == 'vendor' or request.user.role == 'admin' %}
-                    <li class="nav-item">
-                        <a href="{% url 'admin-panel' %}" class="nav-link">Vendor Dashboard</a>
-                    </li>
-                    {% endif %}
-                    
-                    {% if request.user.role == 'admin' %}
-                    <li class="nav-item">
-                        <a href="/admin/" target="_blank" class="nav-link">Admin Panel</a>
-                    </li>
-                    {% endif %}
+                {% if request.user.is_authenticated and request.user.role == 'vendor' or request.user.role == 'admin' %}
+                <li class="nav-item"><a href="{% url 'admin-panel' %}" class="nav-link"><i class="fas fa-chart-line"></i> Vendor Dashboard</a></li>
                 {% endif %}
             </ul>
         </div>
     </nav>
-
-    <!-- Chatbot Button -->
-    <button class="chatbot-btn" id="chatbotBtn" aria-label="Chat">
-        <span class="material-symbols-outlined">chat</span>
-    </button>
-
-    <!-- Chatbot Wrapper -->
-    <div class="chat-wrapper" id="chatWrapper" data-username="{{ request.user.username }}">
+    {% if request.resolver_match.url_name in 'home category_room category_products all_products' %}
+    <button class="chatbot-btn" id="chatbotBtn"><span class="material-symbols-outlined">chat</span></button>
+    {% endif %}
+    <div class="chat-wrapper" id="chatWrapper" data-username="{{ request.user.username|default:'guest' }}">
         <div class="chat-header">
-            <div class="chat-avatar">
-                <span class="material-symbols-outlined">smart_toy</span>
-            </div>
+            <div class="chat-avatar"><span class="material-symbols-outlined">smart_toy</span></div>
             <div class="chat-info">
-                <h3>AI Assistant</h3>
-                <div class="chat-status">
-                    <span class="status-dot" id="statusDot"></span>
-                    <span class="status-text" id="statusText">Connecting...</span>
-                </div>
+                <h3>AI Shopping Assistant</h3>
+                <div class="chat-status"><span class="status-dot" id="statusDot"></span><span id="statusText">Connecting...</span></div>
             </div>
+            <div class="chat-actions"><button class="clear-chat-btn" id="clearChatBtn"><i class="fas fa-trash-alt"></i></button></div>
         </div>
-        <!-- message part -->
         <div class="chat-messages" id="chatMessages">
             <div class="message received">
                 <div class="message-content">
-                    <p>Hello! I'm your AI assistant. How can I help you today?</p>
-                    <span class="message-time" id="currentTime"></span>
+                    <p>👋 Hello! I'm your AI shopping assistant. How can I help you today?</p>
+                    <span class="message-time"></span>
                 </div>
             </div>
         </div>
-        <!-- chatbot input and send button -->
         <div class="chat-footer">
             <form class="chat-form" id="chatForm">
-                <input type="text" 
-                       class="chat-input" 
-                       id="chatInput" 
-                       placeholder="Type a message..." 
-                       autocomplete="off"
-                       required>
-                <button type="submit" class="chat-send" id="chatSend">
-                    <span class="material-symbols-outlined">send</span>
-                </button>
+                <input type="text" class="chat-input" id="chatInput" placeholder="Type your message..." autocomplete="off" required>
+                <button type="submit" class="chat-send" id="chatSend"><span class="material-symbols-outlined">send</span></button>
             </form>
         </div>
     </div>
-    <!-- Main JavaScript - FIXED VERSION -->
-<!-- Main JavaScript - FIXED VERSION -->
-<script>
-(function() {
-    'use strict';
-    
-    // Wait for DOM to be fully loaded
-    document.addEventListener('DOMContentLoaded', function() {
-        console.log('DOM fully loaded');
-        
-        // ===== CHATBOT ELEMENTS =====
-        const chatBtn = document.getElementById('chatbotBtn');
-        const chatWrap = document.getElementById('chatWrapper');
-        const chatForm = document.getElementById('chatForm');
-        const chatInput = document.getElementById('chatInput');
-        const chatSend = document.getElementById('chatSend');
-        const chatMessages = document.getElementById('chatMessages');
-        const statusDot = document.getElementById('statusDot');
-        const statusText = document.getElementById('statusText');
-        const currentTimeSpan = document.getElementById('currentTime');
-        
-        // Check if user is authenticated (has username) or is guest
-        const username = chatWrap.dataset.username || "guest";
-        const isGuest = username === "guest";
-        console.log('User:', username, 'Is guest:', isGuest);
-        
-        // Load chat history ONLY if user is not guest
-        if (!isGuest) {
-            try {
-                const chatHistory = JSON.parse(localStorage.getItem(`chatHistory_${username}`)) || [];
-                chatHistory.forEach(msg => addMessage(msg.content, msg.isUser));
-            } catch (e) {
-                console.log('Error loading chat history:', e);
-            }
-        } else {
-            // Guest users just see the welcome message, no history
-            console.log('Guest user - chat history disabled');
-        }
 
-        // Check if elements exist
-        console.log('Chatbot button:', chatBtn);
-        console.log('Chat wrapper:', chatWrap);
-        
-        if (!chatBtn || !chatWrap) {
-            console.error('Chatbot elements not found!');
-            return;
-        }
-        
-        // ===== CHATBOT TOGGLE =====
-        chatBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            console.log('Chat button clicked');
-            
-            // Toggle active class
-            chatWrap.classList.toggle('active');
-            console.log('Chat active:', chatWrap.classList.contains('active'));
-            
-            // Focus input when opened
-            if (chatWrap.classList.contains('active') && chatInput) {
-                setTimeout(() => chatInput.focus(), 300);
-            }
-        });
-        
-        // Close when clicking outside
-        document.addEventListener('click', function(e) {
-            if (!chatWrap.contains(e.target) && !chatBtn.contains(e.target)) {
-                if (chatWrap.classList.contains('active')) {
-                    console.log('Closing chat - outside click');
-                    chatWrap.classList.remove('active');
+    <div class="confirm-modal" id="confirmModal">
+        <div class="confirm-content">
+            <h3>Clear Chat History?</h3>
+            <p>This will delete all messages.</p>
+            <div class="confirm-actions">
+                <button class="confirm-btn confirm-cancel" id="cancelClearBtn">Cancel</button>
+                <button class="confirm-btn confirm-confirm" id="confirmClearBtn">Clear</button>
+            </div>
+        </div>
+    </div>
+
+    <button class="back-to-top-btn" id="backToTopBtn"><i class="fas fa-arrow-up"></i></button>
+
+    <script>
+    (function() {
+        'use strict';
+
+        function getCookie(name) {
+            let value = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        value = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
                 }
             }
-        });
+            return value;
+        }
+
+        function showToast(message, type = 'success') {
+            const existing = document.querySelector('.toast-notification');
+            if (existing) existing.remove();
+            
+            const toast = document.createElement('div');
+            toast.className = `toast-notification toast-${type}`;
+            toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i><span>${message}</span>`;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideOutLeft 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Real notification functions - only using existing APIs
+        let notifications = [];
+        let pendingOrders = [];
         
-        // Prevent closing when clicking inside chat
-        chatWrap.addEventListener('click', function(e) {
-            e.stopPropagation();
-        });
-        
-        // ===== WEBSOCKET CONNECTION =====
-        const conversationId = "12345";
+        async function fetchNotifications() {
+            try {
+                const response = await fetch('/api/notifications/');
+                const data = await response.json();
+                if (data.notifications) {
+                    notifications = data.notifications;
+                    updateNotificationUI();
+                    updateNotificationCount();
+                }
+            } catch (error) {
+                console.log('Error fetching notifications:', error);
+            }
+        }
+
+        async function fetchPendingOrders() {
+            try {
+                const response = await fetch('/api/orders/pending/');
+                const data = await response.json();
+                if (data.orders) {
+                    pendingOrders = data.orders;
+                    updatePendingCount();
+                    if (pendingOrders.length > 0) {
+                        showToast(`You have ${pendingOrders.length} pending order${pendingOrders.length > 1 ? 's' : ''}. Complete payment to confirm.`, 'warning');
+                    }
+                }
+            } catch (error) {
+                console.log('Error fetching pending orders:', error);
+            }
+        }
+
+        async function fetchCartCount() {
+            try {
+                const response = await fetch('/api/cart/count/');
+                const data = await response.json();
+                updateCartCount(data.count);
+            } catch (error) {
+                console.log('Error fetching cart count:', error);
+            }
+        }
+
+        async function fetchWishlistCount() {
+            try {
+                const response = await fetch('/api/wishlist/count/');
+                const data = await response.json();
+                const elements = document.querySelectorAll('.wishlist-count');
+                elements.forEach(el => { el.textContent = data.count; });
+            } catch (error) {
+                console.log('Error fetching wishlist count:', error);
+            }
+        }
+
+        function updateNotificationUI() {
+            const containers = ['notificationListDesktop', 'notificationListMobile'];
+            containers.forEach(containerId => {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                
+                if (!notifications || notifications.length === 0) {
+                    container.innerHTML = '<div class="empty-notifications"><i class="fas fa-bell-slash"></i><p>No notifications yet</p></div>';
+                    return;
+                }
+                
+                container.innerHTML = notifications.slice(0, 20).map(notif => `
+                    <div class="notification-item ${!notif.is_read ? 'unread' : ''}" onclick="location.href='${notif.link || '#'}'">
+                        <div class="notification-title">${escapeHtml(notif.title)}</div>
+                        <div class="notification-message">${escapeHtml(notif.message)}</div>
+                        <div class="notification-time">${formatTime(notif.time)}</div>
+                    </div>
+                `).join('');
+            });
+        }
+
+        function updateNotificationCount() {
+            const unread = notifications.filter(n => !n.is_read).length;
+            const elements = document.querySelectorAll('.notification-count');
+            elements.forEach(el => { 
+                el.textContent = unread;
+                el.style.display = unread > 0 ? 'flex' : 'none';
+            });
+            updateTotalBadge();
+        }
+
+        function updatePendingCount() {
+            const count = pendingOrders.length;
+            // No dedicated pending count badge in current UI, but we can store it
+            updateTotalBadge();
+        }
+
+        function updateCartCount(count) {
+            const elements = document.querySelectorAll('.cart-count');
+            elements.forEach(el => {
+                el.textContent = count;
+                el.style.display = count > 0 ? 'flex' : 'none';
+            });
+            updateTotalBadge();
+        }
+
+        function updateTotalBadge() {
+            const cart = parseInt(document.querySelector('.cart-count')?.textContent || '0');
+            const notif = parseInt(document.querySelector('.notification-count')?.textContent || '0');
+            const total = cart + notif;
+            const badge = document.getElementById('totalBadge');
+            if (badge) {
+                badge.textContent = total;
+                badge.style.display = total > 0 ? 'flex' : 'none';
+            }
+        }
+
+        function formatTime(timeStr) {
+            if (!timeStr) return '';
+            const date = new Date(timeStr);
+            const now = new Date();
+            const diff = now - date;
+            if (diff < 60000) return 'Just now';
+            if (diff < 3600000) return `${Math.floor(diff / 60000)} min ago`;
+            if (diff < 86400000) return `${Math.floor(diff / 3600000)} hour ago`;
+            return date.toLocaleDateString();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function markAllNotificationsRead() {
+            notifications.forEach(n => n.is_read = true);
+            updateNotificationUI();
+            updateNotificationCount();
+            showToast('All notifications marked as read', 'info');
+            
+            fetch('/api/notifications/mark-all-read/', {
+                method: 'POST',
+                headers: { 'X-CSRFToken': getCookie('csrftoken') }
+            }).catch(() => {});
+        }
+
+        // Chatbot functionality
         let chatSocket = null;
         let reconnectAttempts = 0;
-        const maxReconnectAttempts = 5;
+        const username = document.getElementById('chatWrapper')?.dataset.username || 'guest';
         
-        // Update current time
-        function updateCurrentTime() {
-            if (currentTimeSpan) {
-                const now = new Date();
-                currentTimeSpan.textContent = now.toLocaleTimeString([], { 
-                    hour: '2-digit', 
-                    minute: '2-digit' 
-                });
-            }
-        }
-        updateCurrentTime();
-        setInterval(updateCurrentTime, 60000);
-        
-        // Scroll chat to bottom
-        function scrollToBottom() {
-            if (chatMessages) {
-                chatMessages.scrollTop = chatMessages.scrollHeight;
-            }
-        }
-        
-        // Add message to chat
-        function addMessage(content, isUser = false) {
-            if (!chatMessages) return;
-
-            const messageDiv = document.createElement('div');
-            messageDiv.classList.add('message', isUser ? 'sent' : 'received');
-
-            const now = new Date();
-            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-            let messageHTML = `
-                <div class="message-content">
-                    <p>${content}</p>
-                    <span class="message-time">${timeStr}</span>
-            `;
-            if (isUser) {
-                messageHTML += `<span class="material-symbols-outlined" style="font-size: 14px; margin-left: 4px;">done_all</span>`;
-            }
-            messageHTML += `</div>`;
-            messageDiv.innerHTML = messageHTML;
-
-            chatMessages.appendChild(messageDiv);
-            scrollToBottom();
-
-            // --- STORE MESSAGE ONLY IF USER IS NOT GUEST ---
-            if (!isGuest) {
-                try {
-                    let chatHistory = JSON.parse(localStorage.getItem(`chatHistory_${username}`)) || [];
-                    chatHistory.push({ content, isUser, time: timeStr });
-                    // Limit history to last 50 messages to prevent storage issues
-                    if (chatHistory.length > 50) {
-                        chatHistory = chatHistory.slice(-50);
-                    }
-                    localStorage.setItem(`chatHistory_${username}`, JSON.stringify(chatHistory));
-                    console.log('Message saved for user:', username);
-                } catch (e) {
-                    console.log('Error saving message:', e);
-                }
-            } else {
-                console.log('Guest message not saved');
-            }
-        }
-        
-        // Update connection status
-        function updateStatus(connected) {
-            if (statusDot) {
-                statusDot.style.backgroundColor = connected ? '#10b981' : '#ef4444';
-            }
-            if (statusText) {
-                statusText.textContent = connected ? 'Online' : 'Offline';
-            }
-        }
-        
-        // Connect to WebSocket
         function connectWebSocket() {
-            const protocol = window.location.protocol === "https:" ? "wss" : "ws";
-            const wsUrl = `${protocol}://${window.location.host}/ws/chat/${conversationId}/`;
-            
-            console.log('Connecting to WebSocket:', wsUrl);
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws/chat/12345/`;
             
             try {
                 chatSocket = new WebSocket(wsUrl);
                 
                 chatSocket.onopen = function() {
-                    console.log('WebSocket connected successfully');
-                    updateStatus(true);
+                    document.getElementById('statusDot')?.classList.add('online');
+                    document.getElementById('statusText').textContent = 'Online';
                     reconnectAttempts = 0;
                 };
                 
                 chatSocket.onmessage = function(e) {
-                    console.log('Message received:', e.data);
                     try {
                         const data = JSON.parse(e.data);
-                        // Handle different message formats
+                        if (data.type === 'clear') {
+                            clearChatMessages();
+                            return;
+                        }
                         if (data.message) {
                             addMessage(data.message, false);
-                        } else if (data.response) {
-                            addMessage(data.response, false);
-                        } else {
-                            addMessage(data.toString(), false);
                         }
                     } catch (error) {
-                        console.error('Error parsing message:', error);
                         addMessage(e.data, false);
                     }
                 };
                 
-                chatSocket.onerror = function(error) {
-                    console.error('WebSocket error:', error);
-                    updateStatus(false);
-                };
-                
                 chatSocket.onclose = function() {
-                    console.log('WebSocket disconnected');
-                    updateStatus(false);
-                    
-                    // Attempt to reconnect
-                    if (reconnectAttempts < maxReconnectAttempts) {
+                    document.getElementById('statusDot')?.classList.remove('online');
+                    document.getElementById('statusText').textContent = 'Offline';
+                    if (reconnectAttempts < 5) {
                         reconnectAttempts++;
-                        console.log(`Reconnecting... Attempt ${reconnectAttempts}/${maxReconnectAttempts}`);
                         setTimeout(connectWebSocket, 3000);
                     }
                 };
-                
             } catch (error) {
-                console.error('Error creating WebSocket:', error);
-                updateStatus(false);
+                console.log('WebSocket error:', error);
             }
         }
-        
-        // Initialize WebSocket
-        connectWebSocket();
-        
-        // ===== SEND MESSAGES =====
-        if (chatForm && chatInput && chatSend) {
+
+        function addMessage(content, isUser = false) {
+            const container = document.getElementById('chatMessages');
+            if (!container) return;
             
-            // Submit handler
-            chatForm.addEventListener('submit', function(e) {
-                e.preventDefault();
-                
-                const message = chatInput.value.trim();
-                if (!message) return;
-                
-                console.log('Sending message:', message);
-                
-                // Disable send button
-                chatSend.disabled = true;
-                
-                try {
-                    if (chatSocket && chatSocket.readyState === WebSocket.OPEN) {
-                        // Send ONLY the message field as expected by the consumer
-                        // This matches what bot/consumers.py expects (line 41)
-                        chatSocket.send(JSON.stringify({
-                            message: message
-                            // Removed sender and is_guest fields to match consumer expectations
-                        }));
-                        addMessage(message, true);
-                    } else {
-                        // Fallback if WebSocket not available
-                        console.log('WebSocket not available, using fallback');
-                        addMessage(message, true);
-                        
-                        // Simulate response after 1 second
-                        setTimeout(() => {
-                            addMessage("I received your message: " + message, false);
-                        }, 1000);
+            const div = document.createElement('div');
+            div.className = `message ${isUser ? 'sent' : 'received'}`;
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            div.innerHTML = `<div class="message-content"><p>${escapeHtml(content)}</p><span class="message-time">${time}</span></div>`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function clearChatMessages() {
+            const container = document.getElementById('chatMessages');
+            if (container) {
+                container.innerHTML = `<div class="message received"><div class="message-content"><p>👋 Hello! I'm your AI shopping assistant. How can I help you today?</p><span class="message-time"></span></div></div>`;
+            }
+            if (username !== 'guest') {
+                localStorage.removeItem(`chatHistory_${username}`);
+            }
+        }
+
+        // UI Interactions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Fetch initial data
+            fetchNotifications();
+            fetchPendingOrders();
+            fetchCartCount();
+            fetchWishlistCount();
+            
+            // Connect chat
+            connectWebSocket();
+            
+            // Chat form
+            const form = document.getElementById('chatForm');
+            const input = document.getElementById('chatInput');
+            const sendBtn = document.getElementById('chatSend');
+            
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const message = input.value.trim();
+                    if (!message) return;
+                    
+                    if (message.toLowerCase() === 'clear') {
+                        document.getElementById('confirmModal')?.classList.add('active');
+                        input.value = '';
+                        return;
                     }
                     
-                    // Clear input
-                    chatInput.value = '';
-                    
-                } catch (error) {
-                    console.error('Error sending message:', error);
-                    addMessage('Error sending message. Please try again.', false);
-                } finally {
-                    // Re-enable send button
-                    setTimeout(() => {
-                        chatSend.disabled = false;
-                    }, 500);
-                }
-            });
+                    if (chatSocket && chatSocket.readyState === WebSocket.OPEN) {
+                        chatSocket.send(JSON.stringify({ message: message }));
+                        addMessage(message, true);
+                    } else {
+                        addMessage(message, true);
+                        setTimeout(() => addMessage('Sorry, I\'m offline. Please try again later.', false), 500);
+                    }
+                    input.value = '';
+                });
+            }
             
-            // Enter key handler (FIXED)
-            chatInput.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault(); // Prevent default form submission
-                    chatForm.dispatchEvent(new Event('submit'));
-                }
-            });
-            
-            // Input handler to enable/disable send button
-            chatInput.addEventListener('input', function() {
-                chatSend.disabled = this.value.trim() === '';
-            });
-        }
-        
-        // ===== MOBILE MENU TOGGLE =====
-        const menuToggle = document.getElementById('menuToggle');
-        const navMenu = document.getElementById('navMenu');
-        
-        if (menuToggle && navMenu) {
-            menuToggle.addEventListener('click', function() {
-                navMenu.classList.toggle('active');
-                
-                // Animate hamburger
-                const spans = this.querySelectorAll('span');
-                if (navMenu.classList.contains('active')) {
-                    spans[0].style.transform = 'rotate(45deg) translate(6px, 6px)';
-                    spans[1].style.opacity = '0';
-                    spans[2].style.transform = 'rotate(-45deg) translate(6px, -6px)';
-                } else {
-                    spans[0].style.transform = 'none';
-                    spans[1].style.opacity = '1';
-                    spans[2].style.transform = 'none';
-                }
-            });
-        }
-        
-        // ===== PROFILE DROPDOWN =====
-        const profileTrigger = document.getElementById('profileTrigger');
-        const profileMenu = document.getElementById('profileMenu');
-        
-        if (profileTrigger && profileMenu) {
-            const profileDropdown = profileTrigger.closest('.profile-dropdown');
-            
-            profileTrigger.addEventListener('click', function(e) {
-                e.stopPropagation();
-                profileDropdown.classList.toggle('active');
-            });
-            
-            document.addEventListener('click', function() {
-                profileDropdown.classList.remove('active');
-            });
-        }
-        
-        // ===== CATEGORY DROPDOWN (MOBILE) =====
-        const navDropdowns = document.querySelectorAll('.nav-item.dropdown');
-        
-        navDropdowns.forEach(dropdown => {
-            const toggle = dropdown.querySelector('.dropdown-toggle');
-            
-            if (toggle) {
-                toggle.addEventListener('click', function(e) {
-                    if (window.innerWidth <= 768) {
-                        e.preventDefault();
-                        dropdown.classList.toggle('active');
-                        
-                        const icon = this.querySelector('.dropdown-icon');
-                        if (icon) {
-                            icon.style.transform = dropdown.classList.contains('active') 
-                                ? 'rotate(180deg)' 
-                                : 'rotate(0)';
-                        }
+            // Chat toggle
+            const chatBtn = document.getElementById('chatbotBtn');
+            const chatWrap = document.getElementById('chatWrapper');
+            if (chatBtn && chatWrap) {
+                chatBtn.addEventListener('click', () => chatWrap.classList.toggle('active'));
+                document.addEventListener('click', (e) => {
+                    if (!chatWrap.contains(e.target) && !chatBtn.contains(e.target)) {
+                        chatWrap.classList.remove('active');
                     }
                 });
             }
-        });
-        
-        // ===== SCROLL EFFECT =====
-        window.addEventListener('scroll', function() {
-            const header = document.querySelector('.header');
-            const navbar = document.querySelector('.navbar');
             
-            if (!header || !navbar) return;
+            // Clear chat modal
+            document.getElementById('clearChatBtn')?.addEventListener('click', () => {
+                document.getElementById('confirmModal')?.classList.add('active');
+            });
+            document.getElementById('confirmClearBtn')?.addEventListener('click', () => {
+                if (chatSocket && chatSocket.readyState === WebSocket.OPEN) {
+                    chatSocket.send(JSON.stringify({ message: 'clear' }));
+                }
+                clearChatMessages();
+                document.getElementById('confirmModal')?.classList.remove('active');
+            });
+            document.getElementById('cancelClearBtn')?.addEventListener('click', () => {
+                document.getElementById('confirmModal')?.classList.remove('active');
+            });
             
-            if (window.scrollY > 100) {
-                header.style.transform = 'translateY(-100%)';
-                navbar.style.top = '0';
-            } else {
-                header.style.transform = 'translateY(0)';
-                navbar.style.top = 'var(--header-height)';
+            // Mobile menu
+            const menuToggle = document.getElementById('menuToggle');
+            const navMenu = document.getElementById('navMenu');
+            if (menuToggle && navMenu) {
+                menuToggle.addEventListener('click', () => navMenu.classList.toggle('active'));
+            }
+            
+            // Actions dropdown
+            const actionsDropdown = document.getElementById('actionsDropdown');
+            const actionsTrigger = document.getElementById('actionsTrigger');
+            if (actionsTrigger && actionsDropdown) {
+                actionsTrigger.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    actionsDropdown.classList.toggle('active');
+                });
+                document.addEventListener('click', () => actionsDropdown.classList.remove('active'));
+            }
+            
+            // Notifications submenu
+            const notifItem = document.getElementById('notificationsItem');
+            const notifSubmenu = document.getElementById('notificationsSubmenu');
+            if (notifItem && notifSubmenu) {
+                notifItem.addEventListener('click', () => notifSubmenu.classList.add('active'));
+                document.getElementById('backToMain')?.addEventListener('click', () => notifSubmenu.classList.remove('active'));
+            }
+            
+            // Profile submenu
+            const profileItem = document.getElementById('profileItem');
+            const profileSubmenu = document.getElementById('profileSubmenu');
+            if (profileItem && profileSubmenu) {
+                profileItem.addEventListener('click', () => profileSubmenu.classList.add('active'));
+                document.getElementById('backToMainProfile')?.addEventListener('click', () => profileSubmenu.classList.remove('active'));
+            }
+            
+            // Desktop dropdowns
+            const profileTrigger = document.getElementById('profileTriggerDesktop');
+            if (profileTrigger) {
+                const profileDropdown = profileTrigger.closest('.profile-dropdown');
+                profileTrigger.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    profileDropdown.classList.toggle('active');
+                });
+                document.addEventListener('click', () => profileDropdown.classList.remove('active'));
+            }
+            
+            const notifBell = document.getElementById('notificationBellDesktop');
+            if (notifBell) {
+                notifBell.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    notifBell.classList.toggle('active');
+                });
+                document.addEventListener('click', () => notifBell.classList.remove('active'));
+            }
+            
+            // Mark all read
+            document.querySelectorAll('.mark-all-read').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    markAllNotificationsRead();
+                });
+            });
+            
+            // Back to top
+            const backBtn = document.getElementById('backToTopBtn');
+            if (backBtn) {
+                window.addEventListener('scroll', () => {
+                    backBtn.classList.toggle('visible', window.scrollY > 300);
+                });
+                backBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
             }
         });
-        
-        console.log('All event listeners initialized');
-    });
-})();
-</script>
+    })();
+    </script>
 </body>
 </html>

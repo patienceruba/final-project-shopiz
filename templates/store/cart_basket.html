@@ -260,7 +260,7 @@
                         </div>
 
                         <!-- Promo Code -->
-                        <div class="promo-code-section">
+                        <!-- <div class="promo-code-section">
                             <div class="promo-input-group">
                                 <input type="text" 
                                        class="promo-input" 
@@ -271,7 +271,7 @@
                                 </button>
                             </div>
                             <div class="promo-message" id="promoMessage"></div>
-                        </div>
+                        </div> -->
 
                         <!-- Total -->
                         <div class="total-row">
@@ -290,8 +290,9 @@
 
                         <!-- Checkout Button -->
                         <form method="post" action="{% url 'store:checkout' %}" id="checkoutForm">
+                
                             {% csrf_token %}
-                            <input type="hidden" name="order_id" value="{{ cart.id }}">
+                            <input type="hidden" name="cart.id" value="{{ cart.id }}">
                             <input type="hidden" name="selected_items" id="selectedItems" value="">
                             <button type="submit" class="checkout-btn" id="checkoutBtn">
                                 <i class="fas fa-lock"></i>

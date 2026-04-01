@@ -1,0 +1,2029 @@
+{% extends 'main.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Edit Profile - shopiZ{% endblock %}
+
+{% block content %}
+<div class="edit-profile-container">
+    <!-- Header Section -->
+    <div class="profile-header">
+        <div class="header-content">
+            <div class="header-icon">
+                <i class="fas fa-user-edit"></i>
+                <div class="icon-pulse"></div>
+            </div>
+            <div class="header-text">
+                <h1>Edit Profile</h1>
+                <p>Manage your personal information, addresses, and preferences</p>
+            </div>
+            <div class="header-badge">
+                <span class="completion-badge" id="completionBadge">
+                    <i class="fas fa-chart-simple"></i> Profile Complete
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message-toast message-{{ message.tags }}">
+                <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %}"></i>
+                <span>{{ message }}</span>
+                <button class="message-close" onclick="this.parentElement.remove()">&times;</button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Profile Tabs -->
+    <div class="profile-tabs">
+        <button class="tab-btn active" data-tab="personal">
+            <i class="fas fa-user"></i> Personal Info
+        </button>
+        <button class="tab-btn" data-tab="addresses">
+            <i class="fas fa-map-marker-alt"></i> Addresses
+            <span class="tab-badge" id="addressBadge">{{ addresses|length }}</span>
+        </button>
+        <button class="tab-btn" data-tab="preferences">
+            <i class="fas fa-bell"></i> Preferences
+        </button>
+        <button class="tab-btn" data-tab="security">
+            <i class="fas fa-lock"></i> Security
+        </button>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+        <!-- Personal Info Tab -->
+        <div class="tab-pane active" data-tab-content="personal">
+            <div class="profile-grid">
+                <!-- Profile Picture Section -->
+                <div class="profile-image-section">
+                    <div class="image-card">
+                        <div class="image-header">
+                            <h3><i class="fas fa-camera"></i> Profile Picture</h3>
+                            <p>Upload a new photo to personalize your account</p>
+                        </div>
+                        
+                        <div class="image-preview-container">
+                            <div class="image-preview" id="imagePreview">
+                                {% if profile.profile_picture %}
+                                    <img src="{{ profile.profile_picture.url }}" alt="Profile Picture" id="profileImage">
+                                {% else %}
+                                    <div class="image-placeholder">
+                                        <i class="fas fa-user-circle"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="image-actions">
+                                <label for="profile_picture" class="upload-btn">
+                                    <i class="fas fa-upload"></i> Upload New
+                                    <input type="file" id="profile_picture" name="profile_picture" accept="image/*" style="display: none;">
+                                </label>
+                                {% if profile.profile_picture %}
+                                    <button type="button" class="remove-btn" id="removeImageBtn">
+                                        <i class="fas fa-trash-alt"></i> Remove
+                                    </button>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="image-requirements">
+                                <small><i class="fas fa-info-circle"></i> Recommended: Square image, max 5MB. JPG, PNG or GIF</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Account Stats -->
+                    <div class="stats-card">
+                        <h3><i class="fas fa-chart-line"></i> Account Statistics</h3>
+                        <div class="stats-list">
+                            <div class="stat-item">
+                                <span class="stat-label">Member Since</span>
+                                <span class="stat-value">{{ user.date_joined|date:"F d, Y" }}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Last Login</span>
+                                <span class="stat-value">{{ user.last_login|date:"F d, Y"|default:"Never" }}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Total Orders</span>
+                                <span class="stat-value">{{ order_count|default:"0" }}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Total Spent</span>
+                                <span class="stat-value">RWF {{ total_spent|default:"0"|floatformat:0|intcomma }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Profile Form Section -->
+                <div class="profile-form-section">
+                    <form method="POST" enctype="multipart/form-data" class="edit-profile-form" id="editProfileForm">
+                        {% csrf_token %}
+                        
+                        <div class="form-card">
+                            <h3><i class="fas fa-user"></i> Personal Information</h3>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="first_name">
+                                        <i class="fas fa-user"></i> First Name
+                                    </label>
+                                    <input type="text" 
+                                           id="first_name" 
+                                           name="first_name" 
+                                           value="{{ user.first_name }}" 
+                                           required
+                                           placeholder="Enter your first name">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="last_name">
+                                        <i class="fas fa-user"></i> Last Name
+                                    </label>
+                                    <input type="text" 
+                                           id="last_name" 
+                                           name="last_name" 
+                                           value="{{ user.last_name }}" 
+                                           required
+                                           placeholder="Enter your last name">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="username">
+                                    <i class="fas fa-user-circle"></i> Username
+                                </label>
+                                <input type="text" 
+                                       id="username" 
+                                       name="username" 
+                                       value="{{ user.username }}" 
+                                       readonly
+                                       disabled
+                                       class="readonly-field"
+                                       title="Username cannot be changed">
+                                <small class="form-hint"><i class="fas fa-lock"></i> Username cannot be changed</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="email">
+                                    <i class="fas fa-envelope"></i> Email Address
+                                </label>
+                                <input type="email" 
+                                       id="email" 
+                                       name="email" 
+                                       value="{{ user.email }}" 
+                                       required
+                                       placeholder="your@email.com">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="phone">
+                                    <i class="fas fa-phone-alt"></i> Phone Number
+                                </label>
+                                <input type="tel" 
+                                       id="phone" 
+                                       name="phone" 
+                                       value="{{ profile.phone }}" 
+                                       placeholder="+250 788 123 456">
+                                <small class="form-hint"><i class="fas fa-info-circle"></i> Used for order updates and delivery notifications</small>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <a href="{% url 'store:profile' %}" class="btn-cancel">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn-save" id="saveBtn">
+                                <i class="fas fa-save"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Addresses Tab -->
+        <div class="tab-pane" data-tab-content="addresses">
+            <div class="addresses-container">
+                <div class="addresses-header">
+                    <div>
+                        <h3><i class="fas fa-map-marker-alt"></i> My Addresses</h3>
+                        <p class="addresses-count">You have {{ addresses|length }} saved address{{ addresses|length|pluralize }}</p>
+                    </div>
+                    <button class="btn-add-address" onclick="openAddressModal()">
+                        <i class="fas fa-plus"></i> Add New Address
+                    </button>
+                </div>
+
+                {% if addresses %}
+                    <div class="addresses-grid">
+                        {% for address in addresses %}
+                        <div class="address-card {% if address.is_default %}default-card{% endif %}" data-address-id="{{ address.id }}">
+                            {% if address.is_default %}
+                            <div class="default-badge">
+                                <i class="fas fa-check-circle"></i> Default
+                            </div>
+                            {% endif %}
+                            
+                            <div class="address-content">
+                                <div class="address-header">
+                                    <div>
+                                        <h3>{{ address.full_name }}</h3>
+                                        <span class="address-type">{{ address.get_address_type_display }}</span>
+                                    </div>
+                                    <div class="address-actions">
+                                        <button class="action-btn edit-address" onclick="editAddress({{ address.id }})" title="Edit Address">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="action-btn delete-address" onclick="deleteAddress({{ address.id }})" title="Delete Address">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                        {% if not address.is_default %}
+                                        <button class="action-btn set-default" onclick="setDefaultAddress({{ address.id }})" title="Set as default">
+                                            <i class="fas fa-star"></i>
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="address-details">
+                                    <p class="address-line">
+                                        <i class="fas fa-phone-alt"></i> 
+                                        <span>{{ address.phone_number }}</span>
+                                    </p>
+                                    <p class="address-line">
+                                        <i class="fas fa-location-dot"></i> 
+                                        <span>
+                                            {{ address.address_line1 }}
+                                            {% if address.address_line2 %}, {{ address.address_line2 }}{% endif %}
+                                        </span>
+                                    </p>
+                                    <p class="address-line">
+                                        <i class="fas fa-city"></i> 
+                                        <span>{{ address.city }}, {{ address.state }} {{ address.postal_code }}</span>
+                                    </p>
+                                    <p class="address-line">
+                                        <i class="fas fa-globe"></i> 
+                                        <span>{{ address.country }}</span>
+                                    </p>
+                                    {% if address.delivery_instructions %}
+                                    <p class="address-line instructions">
+                                        <i class="fas fa-info-circle"></i> 
+                                        <span>{{ address.delivery_instructions }}</span>
+                                    </p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-addresses">
+                        <div class="empty-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <h4>No addresses saved</h4>
+                        <p>Add your first address to make checkout faster and easier.</p>
+                        <button class="btn-primary" onclick="openAddressModal()">
+                            <i class="fas fa-plus"></i> Add New Address
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Preferences Tab -->
+        <div class="tab-pane" data-tab-content="preferences">
+            <div class="preferences-container">
+                <form method="POST" id="preferencesForm">
+                    {% csrf_token %}
+                    <div class="form-card">
+                        <h3><i class="fas fa-bell"></i> Notification Preferences</h3>
+                        
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="email_notifications" {% if profile.email_notifications %}checked{% endif %}>
+                                <span class="checkbox-custom"></span>
+                                <span class="checkbox-text">
+                                    <strong>Email Notifications</strong>
+                                    <small>Receive order updates and promotional offers via email</small>
+                                </span>
+                            </label>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="price_drop_alerts" {% if profile.price_drop_alerts %}checked{% endif %}>
+                                <span class="checkbox-custom"></span>
+                                <span class="checkbox-text">
+                                    <strong>Price Drop Alerts</strong>
+                                    <small>Get notified when items in your wishlist go on sale</small>
+                                </span>
+                            </label>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="newsletter" {% if profile.newsletter_subscription %}checked{% endif %}>
+                                <span class="checkbox-custom"></span>
+                                <span class="checkbox-text">
+                                    <strong>Newsletter</strong>
+                                    <small>Weekly updates with new arrivals and exclusive deals</small>
+                                </span>
+                            </label>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="sms_notifications" {% if profile.sms_notifications %}checked{% endif %}>
+                                <span class="checkbox-custom"></span>
+                                <span class="checkbox-text">
+                                    <strong>SMS Notifications</strong>
+                                    <small>Receive order updates via SMS</small>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn-save" name="save_preferences">
+                            <i class="fas fa-save"></i> Save Preferences
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Security Tab -->
+        <div class="tab-pane" data-tab-content="security">
+            <div class="security-container">
+                <div class="form-card password-card">
+                    <h3><i class="fas fa-lock"></i> Password Security</h3>
+                    <p class="section-desc">Want to change your password? <a href="{% url 'password_reset_request' %}" class="change-password-link">Click here</a> to reset it securely.</p>
+                    
+                    <div class="security-tips">
+                        <h4><i class="fas fa-shield-alt"></i> Security Tips</h4>
+                        <ul>
+                            <li><i class="fas fa-check-circle"></i> Use a strong, unique password</li>
+                            <li><i class="fas fa-check-circle"></i> Never share your password with anyone</li>
+                            <li><i class="fas fa-check-circle"></i> Enable two-factor authentication for extra security</li>
+                            <li><i class="fas fa-check-circle"></i> Regularly review your account activity</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="form-card">
+                    <h3><i class="fas fa-sign-out-alt"></i> Account Actions</h3>
+                    <div class="account-actions">
+                        <button type="button" class="btn-outline" onclick="confirmLogout()">
+                            <i class="fas fa-sign-out-alt"></i> Logout from all devices
+                        </button>
+                        <button type="button" class="btn-danger" onclick="confirmDeleteAccount()">
+                            <i class="fas fa-trash-alt"></i> Delete Account
+                        </button>
+                    </div>
+                    <p class="action-warning"><i class="fas fa-exclamation-triangle"></i> Warning: Deleting your account is permanent and cannot be undone.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Address Modal -->
+<div id="addressModal" class="modal" style="display: none;">
+    <div class="modal-overlay" onclick="closeAddressModal()"></div>
+    <div class="modal-container">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="addressModalTitle"><i class="fas fa-plus"></i> Add New Address</h3>
+                <button class="modal-close" onclick="closeAddressModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addressForm" method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="address_id" id="addressId" value="">
+                    
+                    <div class="form-group">
+                        <label for="address_full_name">Full Name <span class="required">*</span></label>
+                        <input type="text" id="address_full_name" name="full_name" required placeholder="Enter full name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="address_phone">Phone Number <span class="required">*</span></label>
+                        <input type="tel" id="address_phone" name="phone_number" required placeholder="0788888888">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="address_line1">Street Address <span class="required">*</span></label>
+                        <input type="text" id="address_line1" name="address_line1" required placeholder="House number and street name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="address_line2">Apartment, Suite, etc. (Optional)</label>
+                        <input type="text" id="address_line2" name="address_line2" placeholder="Apartment, suite, unit, building">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="address_city">City <span class="required">*</span></label>
+                            <input type="text" id="address_city" name="city" required placeholder="Kigali">
+                        </div>
+                        <div class="form-group">
+                            <label for="address_state">State/Province (Optional)</label>
+                            <input type="text" id="address_state" name="state" placeholder="Kigali City">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="address_postal_code">Postal Code (Optional)</label>
+                            <input type="text" id="address_postal_code" name="postal_code" placeholder="00000">
+                        </div>
+                        <div class="form-group">
+                            <label for="address_country">Country <span class="required">*</span></label>
+                            <select id="address_country" name="country" class="form-control" required>
+                                <option value="Rwanda">Rwanda</option>
+                                <option value="Uganda">Uganda</option>
+                                <option value="Kenya">Kenya</option>
+                                <option value="Tanzania">Tanzania</option>
+                                <option value="Burundi">Burundi</option>
+                                <option value="DR Congo">DR Congo</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Address Type</label>
+                        <div class="address-type-options">
+                            <label class="radio-label">
+                                <input type="radio" name="address_type" value="both" checked>
+                                <span>Both (Shipping & Billing)</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="address_type" value="shipping">
+                                <span>Shipping Only</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="address_type" value="billing">
+                                <span>Billing Only</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="is_default" id="address_is_default" value="on">
+                            <span class="checkbox-custom"></span>
+                            <span class="checkbox-text">
+                                <strong>Set as default address</strong>
+                                <small>This address will be used as your default shipping address</small>
+                            </span>
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="address_instructions">Delivery Instructions (Optional)</label>
+                        <textarea id="address_instructions" name="delivery_instructions" rows="3" placeholder="e.g., Gate code, landmark, special instructions"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeAddressModal()">Cancel</button>
+                <button class="btn-save" onclick="submitAddressForm()">Save Address</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="modal" style="display: none;">
+    <div class="modal-overlay" onclick="closeDeleteModal()"></div>
+    <div class="modal-container">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-trash-alt"></i> Delete Address</h3>
+                <button class="modal-close" onclick="closeDeleteModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="confirm-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <p>Are you sure you want to delete this address?</p>
+                <p class="text-muted">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+                <button class="btn-danger" id="confirmDeleteBtn">Delete Address</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ==================== COMPLETE EDIT PROFILE STYLES ==================== */
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-light: #dbeafe;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --dark: #1f2937;
+    --gray: #6b7280;
+    --light: #f9fafb;
+    --border: #e5e7eb;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    --radius: 0.75rem;
+    --radius-lg: 1rem;
+    --radius-xl: 1.5rem;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.edit-profile-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+    background: var(--light);
+    min-height: 100vh;
+}
+
+/* Header Section */
+.profile-header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border-radius: var(--radius-xl);
+    padding: 2rem;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.profile-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    animation: rotate 20s linear infinite;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    position: relative;
+    z-index: 1;
+    flex-wrap: wrap;
+}
+
+.header-icon {
+    width: 80px;
+    height: 80px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    backdrop-filter: blur(10px);
+}
+
+.icon-pulse {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.4);
+    animation: pulseRing 2s ease-out infinite;
+}
+
+@keyframes pulseRing {
+    0% { transform: scale(1); opacity: 0.5; }
+    100% { transform: scale(1.5); opacity: 0; }
+}
+
+.header-icon i {
+    font-size: 2.5rem;
+    color: white;
+    position: relative;
+    z-index: 1;
+}
+
+.header-text h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 0.25rem;
+}
+
+.header-text p {
+    color: rgba(255,255,255,0.9);
+    font-size: 0.875rem;
+}
+
+.header-badge {
+    margin-left: auto;
+}
+
+.completion-badge {
+    background: rgba(255,255,255,0.2);
+    padding: 0.5rem 1rem;
+    border-radius: 2rem;
+    font-size: 0.875rem;
+    color: white;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    backdrop-filter: blur(10px);
+}
+
+/* Tabs */
+.profile-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    background: white;
+    padding: 0.5rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    flex-wrap: wrap;
+    box-shadow: var(--shadow-sm);
+}
+
+.tab-btn {
+    padding: 0.75rem 1.5rem;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius);
+    font-weight: 500;
+    color: var(--gray);
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.tab-btn:hover {
+    background: var(--light);
+    color: var(--primary);
+}
+
+.tab-btn.active {
+    background: var(--primary);
+    color: white;
+}
+
+.tab-badge {
+    background: rgba(0,0,0,0.1);
+    padding: 0.125rem 0.5rem;
+    border-radius: 1rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.tab-btn.active .tab-badge {
+    background: rgba(255,255,255,0.2);
+}
+
+/* Tab Panes */
+.tab-pane {
+    display: none;
+    animation: fadeIn 0.3s ease;
+}
+
+.tab-pane.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Messages */
+.message-toast {
+    background: white;
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    box-shadow: var(--shadow-md);
+    border-left: 4px solid;
+    animation: slideIn 0.3s ease;
+}
+
+.message-toast.message-success { border-left-color: var(--success); }
+.message-toast.message-success i { color: var(--success); }
+.message-toast.message-error { border-left-color: var(--danger); }
+.message-toast.message-error i { color: var(--danger); }
+.message-toast.message-info { border-left-color: var(--primary); }
+.message-toast.message-info i { color: var(--primary); }
+
+.message-close {
+    margin-left: auto;
+    background: none;
+    border: none;
+    font-size: 1.25rem;
+    cursor: pointer;
+    color: var(--gray);
+}
+
+/* Profile Grid */
+.profile-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 2rem;
+}
+
+/* Image Section */
+.profile-image-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.image-card, .stats-card {
+    background: white;
+    border-radius: var(--radius-xl);
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    transition: var(--transition);
+}
+
+.image-card:hover, .stats-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.image-preview {
+    width: 150px;
+    height: 150px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--light);
+    border: 3px solid var(--border);
+    transition: var(--transition);
+}
+
+.image-preview:hover {
+    border-color: var(--primary);
+    transform: scale(1.02);
+}
+
+.image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.image-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--light), var(--border));
+}
+
+.image-placeholder i {
+    font-size: 5rem;
+    color: var(--gray);
+}
+
+.image-actions {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    margin-bottom: 1rem;
+}
+
+.upload-btn, .remove-btn {
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: none;
+}
+
+.upload-btn {
+    background: var(--primary);
+    color: white;
+}
+
+.upload-btn:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+}
+
+.remove-btn {
+    background: var(--light);
+    border: 1px solid var(--border);
+    color: var(--danger);
+}
+
+.remove-btn:hover {
+    background: #fee2e2;
+    border-color: #fecaca;
+}
+
+.image-requirements small {
+    font-size: 0.7rem;
+    color: var(--gray);
+}
+
+/* Stats Card */
+.stats-list {
+    margin-top: 1rem;
+}
+
+.stat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.stat-item:last-child {
+    border-bottom: none;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: var(--gray);
+}
+
+.stat-value {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--dark);
+}
+
+/* Form Section */
+.form-card {
+    background: white;
+    border-radius: var(--radius-xl);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--border);
+    transition: var(--transition);
+}
+
+.form-card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.form-card h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--border);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+}
+
+.form-group label i {
+    width: 20px;
+    color: var(--primary);
+}
+
+.form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+    transition: var(--transition);
+    font-family: inherit;
+}
+
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.form-group input.readonly-field {
+    background: var(--light);
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.required {
+    color: var(--danger);
+    font-size: 0.875rem;
+}
+
+.form-hint {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--gray);
+    margin-top: 0.25rem;
+}
+
+/* Address Type Radio Buttons */
+.address-type-options {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+}
+
+.radio-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    padding: 0.5rem 1rem;
+    background: var(--light);
+    border-radius: var(--radius);
+    transition: var(--transition);
+}
+
+.radio-label:hover {
+    background: var(--primary-light);
+}
+
+.radio-label input[type="radio"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    margin: 0;
+    padding: 0;
+}
+
+/* Checkbox Styles */
+.checkbox-group {
+    margin-bottom: 1rem;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    cursor: pointer;
+}
+
+.checkbox-label input {
+    display: none;
+}
+
+.checkbox-custom {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    position: relative;
+    transition: var(--transition);
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.checkbox-label input:checked + .checkbox-custom {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.checkbox-label input:checked + .checkbox-custom::after {
+    content: '\f00c';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 0.7rem;
+    color: white;
+}
+
+.checkbox-text {
+    flex: 1;
+}
+
+.checkbox-text strong {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--dark);
+    margin-bottom: 0.25rem;
+}
+
+.checkbox-text small {
+    font-size: 0.75rem;
+    color: var(--gray);
+}
+
+/* Form Actions */
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    margin-top: 1rem;
+}
+
+.btn-cancel, .btn-save, .btn-outline, .btn-danger {
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius);
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    border: none;
+}
+
+.btn-cancel {
+    background: var(--light);
+    border: 1px solid var(--border);
+    color: var(--gray);
+    text-decoration: none;
+}
+
+.btn-cancel:hover {
+    background: var(--border);
+    transform: translateY(-2px);
+}
+
+.btn-save {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-save:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--dark);
+}
+
+.btn-outline:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #dc2626;
+    transform: translateY(-2px);
+}
+
+/* Addresses Section */
+.addresses-container {
+    background: white;
+    border-radius: var(--radius-xl);
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+}
+
+.addresses-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.addresses-header h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--dark);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.addresses-count {
+    font-size: 0.75rem;
+    color: var(--gray);
+    margin-top: 0.25rem;
+}
+
+.btn-add-address {
+    padding: 0.5rem 1rem;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    transition: var(--transition);
+}
+
+.btn-add-address:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+}
+
+.addresses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+}
+
+.address-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: var(--transition);
+    position: relative;
+}
+
+.address-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.default-card {
+    border: 2px solid var(--primary);
+    background: linear-gradient(to bottom, white, var(--primary-light));
+}
+
+.default-badge {
+    background: var(--primary);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    border-radius: 2rem;
+}
+
+.address-content {
+    padding: 1.25rem;
+}
+
+.address-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.address-header h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 0.25rem;
+}
+
+.address-type {
+    font-size: 0.7rem;
+    color: var(--primary);
+    background: var(--primary-light);
+    padding: 0.125rem 0.5rem;
+    border-radius: 1rem;
+}
+
+.address-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.action-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.25rem;
+    color: var(--gray);
+    transition: var(--transition);
+    font-size: 0.875rem;
+}
+
+.action-btn:hover {
+    color: var(--primary);
+    transform: scale(1.1);
+}
+
+.delete-address:hover {
+    color: var(--danger);
+}
+
+.set-default:hover {
+    color: var(--warning);
+}
+
+.address-details {
+    margin-bottom: 1rem;
+}
+
+.address-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--gray);
+}
+
+.address-line i {
+    width: 16px;
+    margin-top: 0.125rem;
+    color: var(--primary);
+}
+
+.address-line.instructions {
+    background: var(--light);
+    padding: 0.5rem;
+    border-radius: var(--radius);
+    margin-top: 0.5rem;
+}
+
+/* Security Section */
+.security-tips {
+    background: var(--primary-light);
+    padding: 1rem;
+    border-radius: var(--radius);
+    margin-top: 1rem;
+}
+
+.security-tips h4 {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--primary-dark);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.security-tips ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.security-tips li {
+    font-size: 0.8rem;
+    color: var(--gray);
+    margin-bottom: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.security-tips li i {
+    color: var(--success);
+    font-size: 0.7rem;
+}
+
+.account-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+
+.action-warning {
+    font-size: 0.75rem;
+    color: var(--warning);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+}
+
+/* Empty State */
+.empty-addresses {
+    text-align: center;
+    padding: 3rem;
+}
+
+.empty-icon {
+    font-size: 3rem;
+    color: var(--gray);
+    margin-bottom: 1rem;
+}
+
+.empty-addresses h4 {
+    font-size: 1rem;
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+}
+
+.empty-addresses p {
+    font-size: 0.875rem;
+    color: var(--gray);
+    margin-bottom: 1rem;
+}
+
+.btn-primary {
+    padding: 0.625rem 1.25rem;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+}
+
+.modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    cursor: pointer;
+}
+
+.modal-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.modal-content {
+    background: white;
+    border-radius: var(--radius-lg);
+    max-width: 550px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideIn 0.3s ease;
+}
+
+.modal-header {
+    padding: 1.25rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 10;
+}
+
+.modal-header h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--dark);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--gray);
+    padding: 0 0.5rem;
+}
+
+.modal-body {
+    padding: 1.25rem;
+}
+
+.modal-footer {
+    padding: 1.25rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    position: sticky;
+    bottom: 0;
+    background: white;
+    z-index: 10;
+}
+
+.confirm-icon {
+    text-align: center;
+    font-size: 3rem;
+    color: var(--warning);
+    margin-bottom: 1rem;
+}
+
+.text-muted {
+    font-size: 0.8rem;
+    opacity: 0.7;
+}
+
+/* Error Styles */
+.error-message {
+    color: var(--danger);
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.form-group.has-error input,
+.form-group.has-error select,
+.form-group.has-error textarea {
+    border-color: var(--danger);
+    background-color: #fff5f5;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .profile-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    
+    .profile-image-section {
+        order: 2;
+    }
+    
+    .profile-form-section {
+        order: 1;
+    }
+}
+
+@media (max-width: 768px) {
+    .edit-profile-container {
+        padding: 1rem;
+    }
+    
+    .profile-header {
+        padding: 1.5rem;
+    }
+    
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .header-badge {
+        margin-left: 0;
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+    
+    .addresses-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .address-header {
+        flex-direction: column;
+    }
+    
+    .address-actions {
+        align-self: flex-start;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .btn-cancel, .btn-save {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .image-actions {
+        flex-direction: column;
+    }
+    
+    .upload-btn, .remove-btn {
+        justify-content: center;
+    }
+    
+    .account-actions {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 480px) {
+    .form-card {
+        padding: 1rem;
+    }
+    
+    .stat-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+    }
+    
+    .addresses-header {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .address-card {
+        margin: 0;
+    }
+    
+    .address-type-options {
+        flex-direction: column;
+    }
+}
+</style>
+
+<script>
+let currentAddressId = null;
+let addressToDelete = null;
+
+// Tab switching
+document.addEventListener('DOMContentLoaded', function() {
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanes = document.querySelectorAll('.tab-pane');
+    
+    function switchTab(tabName) {
+        tabBtns.forEach(btn => {
+            if (btn.dataset.tab === tabName) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+        
+        tabPanes.forEach(pane => {
+            if (pane.dataset.tabContent === tabName) {
+                pane.classList.add('active');
+            } else {
+                pane.classList.remove('active');
+            }
+        });
+        
+        localStorage.setItem('activeProfileTab', tabName);
+    }
+    
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            switchTab(this.dataset.tab);
+        });
+    });
+    
+    const savedTab = localStorage.getItem('activeProfileTab');
+    if (savedTab && ['personal', 'addresses', 'preferences', 'security'].includes(savedTab)) {
+        switchTab(savedTab);
+    }
+});
+
+// Address Modal Functions
+function openAddressModal(addressId = null) {
+    const modal = document.getElementById('addressModal');
+    const form = document.getElementById('addressForm');
+    const title = document.getElementById('addressModalTitle');
+    
+    // Clear any previous error messages
+    document.querySelectorAll('.error-message').forEach(el => el.remove());
+    document.querySelectorAll('.has-error').forEach(el => el.classList.remove('has-error'));
+    
+    if (addressId) {
+        currentAddressId = addressId;
+        title.innerHTML = '<i class="fas fa-edit"></i> Edit Address';
+        
+        fetch(`/profile/address/${addressId}/get/`)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('address_full_name').value = data.full_name || '';
+                document.getElementById('address_phone').value = data.phone_number || '';
+                document.getElementById('address_line1').value = data.address_line1 || '';
+                document.getElementById('address_line2').value = data.address_line2 || '';
+                document.getElementById('address_city').value = data.city || '';
+                document.getElementById('address_state').value = data.state || '';
+                document.getElementById('address_postal_code').value = data.postal_code || '';
+                document.getElementById('address_country').value = data.country || 'Rwanda';
+                
+                // Set address type radio
+                const addressType = data.address_type || 'both';
+                document.querySelectorAll('input[name="address_type"]').forEach(radio => {
+                    if (radio.value === addressType) {
+                        radio.checked = true;
+                    }
+                });
+                
+                document.getElementById('address_is_default').checked = data.is_default || false;
+                document.getElementById('address_instructions').value = data.delivery_instructions || '';
+            })
+            .catch(error => {
+                console.error('Error fetching address:', error);
+                showMessage('Failed to load address data', 'error');
+            });
+    } else {
+        currentAddressId = null;
+        title.innerHTML = '<i class="fas fa-plus"></i> Add New Address';
+        document.getElementById('addressForm').reset();
+        document.getElementById('address_country').value = 'Rwanda';
+        document.querySelector('input[name="address_type"][value="both"]').checked = true;
+    }
+    
+    modal.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+}
+
+function closeAddressModal() {
+    const modal = document.getElementById('addressModal');
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+    currentAddressId = null;
+}
+
+function submitAddressForm() {
+    const form = document.getElementById('addressForm');
+    const formData = new FormData(form);
+    const csrftoken = getCookie('csrftoken');
+    
+    // Clear previous errors
+    document.querySelectorAll('.error-message').forEach(el => el.remove());
+    document.querySelectorAll('.has-error').forEach(el => el.classList.remove('has-error'));
+    
+    const url = currentAddressId 
+        ? `/profile/address/${currentAddressId}/edit/`
+        : '/profile/address/add/';
+    
+    const saveBtn = document.querySelector('#addressModal .btn-save');
+    const originalText = saveBtn.innerHTML;
+    saveBtn.disabled = true;
+    saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+    
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrftoken,
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showMessage(data.message, 'success');
+            closeAddressModal();
+            setTimeout(() => location.reload(), 1000);
+        } else if (data.errors) {
+            // Display validation errors
+            for (const [field, error] of Object.entries(data.errors)) {
+                const inputMap = {
+                    'full_name': 'address_full_name',
+                    'phone': 'address_phone',
+                    'line1': 'address_line1',
+                    'line2': 'address_line2',
+                    'city': 'address_city',
+                    'state': 'address_state',
+                    'postal_code': 'address_postal_code',
+                    'country': 'address_country',
+                    'type': 'address_type',
+                    'instructions': 'address_instructions'
+                };
+                
+                const inputId = inputMap[field];
+                if (inputId) {
+                    const input = document.getElementById(inputId);
+                    if (input) {
+                        input.classList.add('error');
+                        const errorDiv = document.createElement('div');
+                        errorDiv.className = 'error-message';
+                        errorDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${error}`;
+                        input.parentElement.appendChild(errorDiv);
+                        input.parentElement.classList.add('has-error');
+                    }
+                }
+            }
+            showMessage('Please fix the errors in the form', 'error');
+        } else {
+            showMessage(data.error || 'Failed to save address', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showMessage('An error occurred. Please try again.', 'error');
+    })
+    .finally(() => {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = originalText;
+    });
+}
+
+function editAddress(addressId) {
+    openAddressModal(addressId);
+}
+
+function deleteAddress(addressId) {
+    addressToDelete = addressId;
+    const modal = document.getElementById('deleteModal');
+    modal.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+}
+
+function closeDeleteModal() {
+    const modal = document.getElementById('deleteModal');
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+    addressToDelete = null;
+}
+
+function setDefaultAddress(addressId) {
+    const csrftoken = getCookie('csrftoken');
+    
+    fetch(`/profile/address/${addressId}/set-default/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrftoken,
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showMessage('Default address updated', 'success');
+            setTimeout(() => location.reload(), 500);
+        } else {
+            showMessage(data.error || 'Failed to set default address', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showMessage('An error occurred', 'error');
+    });
+}
+
+function confirmDelete() {
+    if (!addressToDelete) return;
+    
+    const csrftoken = getCookie('csrftoken');
+    const confirmBtn = document.getElementById('confirmDeleteBtn');
+    const originalText = confirmBtn.innerHTML;
+    
+    confirmBtn.disabled = true;
+    confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+    
+    fetch(`/profile/address/${addressToDelete}/delete/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrftoken,
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showMessage('Address deleted successfully', 'success');
+            closeDeleteModal();
+            setTimeout(() => location.reload(), 500);
+        } else {
+            showMessage(data.error || 'Failed to delete address', 'error');
+            closeDeleteModal();
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showMessage('An error occurred', 'error');
+        closeDeleteModal();
+    })
+    .finally(() => {
+        confirmBtn.disabled = false;
+        confirmBtn.innerHTML = originalText;
+    });
+}
+
+function confirmLogout() {
+    if (confirm('Are you sure you want to logout from all devices? This will end all active sessions.')) {
+        window.location.href = '/logout-all/';
+    }
+}
+
+function confirmDeleteAccount() {
+    if (confirm('WARNING: This action cannot be undone. Are you sure you want to permanently delete your account?')) {
+        window.location.href = '/delete-account/';
+    }
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function showMessage(message, type = 'info') {
+    const container = document.querySelector('.edit-profile-container');
+    const existingMsg = document.querySelector('.message-toast');
+    if (existingMsg) existingMsg.remove();
+    
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `message-toast message-${type}`;
+    msgDiv.innerHTML = `
+        <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i>
+        <span>${message}</span>
+        <button class="message-close" onclick="this.parentElement.remove()">&times;</button>
+    `;
+    
+    container.insertBefore(msgDiv, container.firstChild);
+    
+    setTimeout(() => {
+        if (msgDiv.parentElement) {
+            msgDiv.style.opacity = '0';
+            msgDiv.style.transform = 'translateY(-10px)';
+            setTimeout(() => msgDiv.remove(), 300);
+        }
+    }, 5000);
+}
+
+// Initialize event listeners
+document.addEventListener('DOMContentLoaded', function() {
+    // Close modals on ESC
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeAddressModal();
+            closeDeleteModal();
+        }
+    });
+    
+    // Confirm delete button
+    const confirmBtn = document.getElementById('confirmDeleteBtn');
+    if (confirmBtn) {
+        confirmBtn.addEventListener('click', confirmDelete);
+    }
+    
+    // Auto-dismiss messages
+    const messages = document.querySelectorAll('.message-toast');
+    messages.forEach(msg => {
+        setTimeout(() => {
+            if (msg.parentElement) {
+                msg.style.opacity = '0';
+                msg.style.transform = 'translateY(-10px)';
+                setTimeout(() => msg.remove(), 300);
+            }
+        }, 5000);
+    });
+    
+    // Preferences form submission
+    const preferencesForm = document.getElementById('preferencesForm');
+    if (preferencesForm) {
+        preferencesForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const csrftoken = getCookie('csrftoken');
+            
+            fetch('/profile/update-preferences/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage('Preferences updated successfully', 'success');
+                } else {
+                    showMessage(data.error || 'Failed to update preferences', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showMessage('An error occurred', 'error');
+            });
+        });
+    }
+    
+    // Image upload preview
+    const fileInput = document.getElementById('profile_picture');
+    const imagePreview = document.getElementById('imagePreview');
+    const profileImage = document.getElementById('profileImage');
+    const removeBtn = document.getElementById('removeImageBtn');
+    
+    if (fileInput) {
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    showMessage('File size must be less than 5MB', 'error');
+                    fileInput.value = '';
+                    return;
+                }
+                
+                if (!file.type.startsWith('image/')) {
+                    showMessage('Please select an image file (JPG, PNG, GIF)', 'error');
+                    fileInput.value = '';
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    if (profileImage) {
+                        profileImage.src = e.target.result;
+                    } else {
+                        imagePreview.innerHTML = `<img src="${e.target.result}" alt="Profile Picture" id="profileImage">`;
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+    
+    if (removeBtn) {
+        removeBtn.addEventListener('click', function() {
+            if (confirm('Remove your profile picture?')) {
+                if (fileInput) fileInput.value = '';
+                if (profileImage) {
+                    imagePreview.innerHTML = `<div class="image-placeholder"><i class="fas fa-user-circle"></i></div>`;
+                }
+                const hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = 'remove_picture';
+                hiddenInput.value = 'true';
+                document.getElementById('editProfileForm').appendChild(hiddenInput);
+                showMessage('Profile picture will be removed', 'info');
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

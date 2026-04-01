@@ -10,12 +10,16 @@ from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.contrib.sites.shortcuts import get_current_site
 from django.conf import settings
-from store.models import UserProfile
+from store.models import UserProfile, Address, Order
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.contrib.auth import authenticate, login
-
-
+from django.http import JsonResponse, HttpResponse
+from django.db.models import Sum
+from django.db.models import (
+    Q, Min, Max, Count, Sum, F, Avg, Prefetch,
+    Case, When, IntegerField, DecimalField, Value, OuterRef, Subquery
+)
 
 User = get_user_model()
 
@@ -267,42 +271,387 @@ def password_reset_done(request):
 
 
 
-# from django.shortcuts import render, redirect
-# from django.contrib.auth.decorators import login_required
-# from django.contrib import messages
-# from store.models import UserProfile
+
+
+# @login_required
+# def edit_profile(request):
+#     # Only the logged-in user’s data
+#     user = request.user
+#     profile, _ = UserProfile.objects.get_or_create(user=user)
+
+#     if request.method == 'POST':
+#         # Fetch form data
+#         first_name = request.POST.get('first_name', '').strip()
+#         last_name = request.POST.get('last_name', '').strip()
+#         email = request.POST.get('email', '').strip()
+#         phone = request.POST.get('phone', '').strip()
+#         profile_picture = request.FILES.get('profile_picture')
+
+#         # Update Django's built-in user model
+#         user.first_name = first_name
+#         user.last_name = last_name
+#         user.email = email
+#         user.save()
+
+#         # Update linked UserProfile model
+#         profile.phone = phone
+#         if profile_picture:
+#             profile.profile_picture = profile_picture
+#             print("profile picture has been edited")
+#         profile.save()
+
+#         messages.success(request, 'Your profile has been updated successfully.')
+#         return redirect('edit_profile')
+
+#     context = {
+#         'user': user,
+#         'profile': profile,
+#     }
+#     return render(request, 'userAuthent/edit_profile.html', context)
+
+# @login_required
+# def edit_profile(request):
+#     # Only the logged-in user's data
+#     user = request.user
+#     profile, _ = UserProfile.objects.get_or_create(user=user)
+
+#     if request.method == 'POST':
+#         # Check if this is an AJAX request
+#         is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+        
+#         # Fetch form data
+#         first_name = request.POST.get('first_name', '').strip()
+#         last_name = request.POST.get('last_name', '').strip()
+#         email = request.POST.get('email', '').strip()
+#         phone = request.POST.get('phone', '').strip()
+#         profile_picture = request.FILES.get('profile_picture')
+#         remove_picture = request.POST.get('remove_picture') == 'true'
+
+#         # Update Django's built-in user model
+#         user.first_name = first_name
+#         user.last_name = last_name
+#         user.email = email
+#         user.save()
+
+#         # Update linked UserProfile model
+#         profile.phone = phone
+        
+#         # Handle profile picture removal
+#         if remove_picture:
+#             if profile.profile_picture:
+#                 profile.profile_picture.delete(save=False)
+#                 profile.profile_picture = None
+#                 print("Profile picture removed")
+        
+#         # Handle new profile picture upload
+#         if profile_picture:
+#             # Validate file size (5MB max)
+#             if profile_picture.size > 5 * 1024 * 1024:
+#                 if is_ajax:
+#                     return JsonResponse({
+#                         'success': False,
+#                         'error': 'File size must be less than 5MB'
+#                     })
+#                 messages.error(request, 'File size must be less than 5MB')
+#                 return redirect('edit_profile')
+            
+#             # Validate file type
+#             allowed_types = ['image/jpeg', 'image/png', 'image/gif', 'image/jpg']
+#             if profile_picture.content_type not in allowed_types:
+#                 if is_ajax:
+#                     return JsonResponse({
+#                         'success': False,
+#                         'error': 'Please upload a valid image file (JPG, PNG, GIF)'
+#                     })
+#                 messages.error(request, 'Please upload a valid image file (JPG, PNG, GIF)')
+#                 return redirect('edit_profile')
+            
+#             # Delete old picture if it exists
+#             if profile.profile_picture:
+#                 profile.profile_picture.delete(save=False)
+            
+#             # Save new picture
+#             profile.profile_picture = profile_picture
+#             print("Profile picture uploaded successfully")
+        
+#         profile.save()
+        
+#         # Handle AJAX response
+#         if is_ajax:
+#             return JsonResponse({
+#                 'success': True,
+#                 'message': 'Your profile has been updated successfully.',
+#                 'profile_picture_url': profile.profile_picture.url if profile.profile_picture else None
+#             })
+        
+#         # Handle regular form submission
+#         messages.success(request, 'Your profile has been updated successfully.')
+#         return redirect('edit_profile')
+
+#     # Handle AJAX GET requests (for fetching address data, etc.)
+#     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+#         return JsonResponse({
+#             'success': True,
+#             'user': {
+#                 'first_name': user.first_name,
+#                 'last_name': user.last_name,
+#                 'email': user.email,
+#                 'username': user.username,
+#             },
+#             'profile': {
+#                 'phone': profile.phone,
+#                 'profile_picture_url': profile.profile_picture.url if profile.profile_picture else None
+#             }
+#         })
+
+#     context = {
+#         'user': user,
+#         'profile': profile,
+#     }
+#     return render(request, 'userAuthent/edit_profile.html', context)
+
+
+
+from django.shortcuts import render, redirect
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.http import JsonResponse, HttpResponse
+# from .models import UserProfile
+import json
+
+# @login_required
+# def edit_profile(request):
+#     # Only the logged-in user's data
+#     user = request.user
+#     profile, _ = UserProfile.objects.get_or_create(user=user)
+#     addresses = Address.objects.filter(user=user)
+#     if request.method == 'POST':
+#         # Check if this is an AJAX request
+#         is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+        
+#         # Fetch form data
+#         first_name = request.POST.get('first_name', '').strip()
+#         last_name = request.POST.get('last_name', '').strip()
+#         email = request.POST.get('email', '').strip()
+#         phone = request.POST.get('phone', '').strip()
+#         profile_picture = request.FILES.get('profile_picture')
+#         remove_picture = request.POST.get('remove_picture') == 'true'
+
+#         # Update Django's built-in user model
+#         user.first_name = first_name
+#         user.last_name = last_name
+#         user.email = email
+#         user.save()
+
+#         # Update linked UserProfile model
+#         profile.phone = phone
+        
+#         # Handle profile picture removal
+#         if remove_picture:
+#             if profile.profile_picture:
+#                 profile.profile_picture.delete(save=False)
+#                 profile.profile_picture = None
+#                 print("Profile picture removed")
+        
+#         # Handle new profile picture upload
+#         if profile_picture:
+#             # Validate file size (5MB max)
+#             if profile_picture.size > 5 * 1024 * 1024:
+#                 if is_ajax:
+#                     return JsonResponse({
+#                         'success': False,
+#                         'error': 'File size must be less than 5MB'
+#                     })
+#                 messages.error(request, 'File size must be less than 5MB')
+#                 return redirect('edit_profile')
+            
+#             # Validate file type
+#             allowed_types = ['image/jpeg', 'image/png', 'image/gif', 'image/jpg']
+#             if profile_picture.content_type not in allowed_types:
+#                 if is_ajax:
+#                     return JsonResponse({
+#                         'success': False,
+#                         'error': 'Please upload a valid image file (JPG, PNG, GIF)'
+#                     })
+#                 messages.error(request, 'Please upload a valid image file (JPG, PNG, GIF)')
+#                 return redirect('edit_profile')
+            
+#             # Delete old picture if it exists
+#             if profile.profile_picture:
+#                 profile.profile_picture.delete(save=False)
+            
+#             # Save new picture
+#             profile.profile_picture = profile_picture
+#             print(f"Profile picture uploaded: {profile_picture.name}")
+        
+#         profile.save()
+        
+#         # Handle AJAX response
+#         if is_ajax:
+#             return JsonResponse({
+#                 'success': True,
+#                 'message': 'Your profile has been updated successfully.',
+#                 'profile_picture_url': profile.profile_picture.url if profile.profile_picture else None,
+#                 'user_data': {
+#                     'first_name': user.first_name,
+#                     'last_name': user.last_name,
+#                     'email': user.email,
+#                     'phone': profile.phone
+#                 }
+#             })
+        
+#         # Handle regular form submission
+#         messages.success(request, 'Your profile has been updated successfully.')
+#         return redirect('edit_profile')
+
+#     # Handle AJAX GET requests (for fetching address data, etc.)
+#     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+#         return JsonResponse({
+#             'success': True,
+#             'user': {
+#                 'first_name': user.first_name,
+#                 'last_name': user.last_name,
+#                 'email': user.email,
+#                 'username': user.username,
+#             },
+#             'profile': {
+#                 'phone': profile.phone,
+#                 'profile_picture_url': profile.profile_picture.url if profile.profile_picture else None
+#             }
+#         })
+
+#     # Get addresses and other data for the template
+#     try:
+#         from store.models import Address, Order
+#         addresses = Address.objects.filter(user=user)
+#         order_count = Order.objects.filter(user=user).count()
+#         total_spent = Order.objects.filter(user=user, status='completed').aggregate(total=models.Sum('total'))['total'] or 0
+#     except:
+#         addresses = []
+#         order_count = 0
+#         total_spent = 0
+
+#     context = {
+#         'user': user,
+#         'addresses': addresses,
+#         'profile': profile,
+#         'addresses': addresses,
+#         'order_count': order_count,
+#         'total_spent': total_spent,
+#     }
+#     return render(request, 'userAuthent/edit_profile.html', context)
+
 
 @login_required
 def edit_profile(request):
-    # Only the logged-in user’s data
     user = request.user
     profile, _ = UserProfile.objects.get_or_create(user=user)
 
     if request.method == 'POST':
-        # Fetch form data
+        is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+
+        # Form data
         first_name = request.POST.get('first_name', '').strip()
         last_name = request.POST.get('last_name', '').strip()
         email = request.POST.get('email', '').strip()
         phone = request.POST.get('phone', '').strip()
         profile_picture = request.FILES.get('profile_picture')
+        remove_picture = request.POST.get('remove_picture') == 'true'
 
-        # Update Django's built-in user model
+        # Update user
         user.first_name = first_name
         user.last_name = last_name
         user.email = email
         user.save()
 
-        # Update linked UserProfile model
+        # Update profile
         profile.phone = phone
+
+        # Remove picture
+        if remove_picture and profile.profile_picture:
+            profile.profile_picture.delete(save=False)
+            profile.profile_picture = None
+
+        # Upload new picture
         if profile_picture:
+            if profile_picture.size > 5 * 1024 * 1024:
+                if is_ajax:
+                    return JsonResponse({
+                        'success': False,
+                        'error': 'File size must be less than 5MB'
+                    })
+                messages.error(request, 'File size must be less than 5MB')
+                return redirect('edit_profile')
+
+            allowed_types = ['image/jpeg', 'image/png', 'image/gif', 'image/jpg']
+            if profile_picture.content_type not in allowed_types:
+                if is_ajax:
+                    return JsonResponse({
+                        'success': False,
+                        'error': 'Invalid image format'
+                    })
+                messages.error(request, 'Invalid image format')
+                return redirect('edit_profile')
+
+            if profile.profile_picture:
+                profile.profile_picture.delete(save=False)
+
             profile.profile_picture = profile_picture
+
         profile.save()
+
+        if is_ajax:
+            return JsonResponse({
+                'success': True,
+                'message': 'Profile updated successfully',
+                'profile_picture_url': profile.profile_picture.url if profile.profile_picture else None,
+                'user_data': {
+                    'first_name': user.first_name,
+                    'last_name': user.last_name,
+                    'email': user.email,
+                    'phone': profile.phone
+                }
+            })
 
         messages.success(request, 'Your profile has been updated successfully.')
         return redirect('edit_profile')
 
+    # AJAX GET
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return JsonResponse({
+            'success': True,
+            'user': {
+                'first_name': user.first_name,
+                'last_name': user.last_name,
+                'email': user.email,
+                'username': user.username,
+            },
+            'profile': {
+                'phone': profile.phone,
+                'profile_picture_url': profile.profile_picture.url if profile.profile_picture else None
+            }
+        })
+
+    # Normal page load
+    addresses = Address.objects.filter(user=user)
+
+    order_stats = Order.objects.filter(user=user).aggregate(
+        total_orders=Count('id'),
+        total_spent=Sum('total_amount'),
+        pending_orders=Count('id', filter=Q(status='pending')),
+        completed_orders=Count('id', filter=Q(status='delivered'))
+    )
+
+    # Fallback to 0 if None
+    order_count = order_stats['total_orders'] or 0
+    total_spent = order_stats['total_spent'] or 0
+
     context = {
         'user': user,
         'profile': profile,
+        'addresses': addresses,
+        'order_count': order_count,
+        'total_spent': total_spent,
     }
+
     return render(request, 'userAuthent/edit_profile.html', context)

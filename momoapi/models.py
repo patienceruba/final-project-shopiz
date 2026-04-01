@@ -10,7 +10,7 @@ class Transaction(models.Model):
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
     order = models.OneToOneField('store.Order', on_delete=models.SET_NULL, null=True, blank=True, related_name='payment_transaction')
-    phone_number = models.CharField(max_length=20)
+    phone_number = models.CharField(max_length=20, blank=True, default='')  # Allow blank, default empty
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     external_id = models.CharField(max_length=100, unique=True)

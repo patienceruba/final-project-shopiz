@@ -4,287 +4,761 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>shopiZ - Sign In</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{% static 'css/auth/sign-in.css' %}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        /* Additional inline styles */
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        }redirect
-        
-        /* Decorative elements */
-        .decoration {
-            position: absolute;
-            width: 300px;
-            height: 300px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1));
-            filter: blur(80px);
-            z-index: -1;
-        }
-        
-        .decoration:nth-child(1) {
-            top: 10%;
-            left: 10%;
-        }
-        
-        .decoration:nth-child(2) {
-            bottom: 10%;
-            right: 10%;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Sign In – shopiZ</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --ink:        #0e1117;
+      --ink-2:      #4a5568;
+      --ink-3:      #8c96a8;
+      --navy:       #133447;
+      --navy-dark:  #0a2132;
+      --navy-mid:   #1e4f6e;
+      --pop:        #e8563a;
+      --pop-soft:   #fdf1ee;
+      --success:    #0fa968;
+      --danger:     #e84141;
+      --surface:    #ffffff;
+      --surface-2:  #f5f6f9;
+      --surface-3:  #eceef4;
+      --border:     rgba(14,17,23,.1);
+      --border-2:   rgba(14,17,23,.18);
+      --r:          12px;
+      --r-pill:     999px;
+      --ease:       cubic-bezier(.22,.68,0,1.2);
+      --t:          .2s;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100dvh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-2);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── LEFT PANEL ──────────────────────────────────── */
+    .left-panel {
+      background: var(--navy);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 3rem 3.5rem;
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .left-panel::before,
+    .left-panel::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .left-panel::before {
+      width: 380px; height: 380px;
+      background: rgba(255,255,255,.04);
+      top: -120px; right: -100px;
+    }
+
+    .left-panel::after {
+      width: 220px; height: 220px;
+      background: rgba(232,86,58,.12);
+      bottom: 60px; left: -60px;
+    }
+
+    .panel-brand {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      text-decoration: none;
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel-brand-mark {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      background: rgba(255,255,255,.15);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff;
+      font-size: 1rem;
+      border: 1px solid rgba(255,255,255,.2);
+    }
+
+    .panel-brand-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: #fff;
+      letter-spacing: -.02em;
+    }
+
+    .panel-brand-name em { font-style: normal; color: rgba(255,255,255,.5); }
+
+    .panel-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2rem;
+      padding: 3rem 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.15);
+      color: rgba(255,255,255,.8);
+      font-size: .78rem;
+      font-weight: 500;
+      padding: .35rem .85rem;
+      border-radius: var(--r-pill);
+      width: fit-content;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .panel-headline {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.15;
+      letter-spacing: -.03em;
+    }
+
+    .panel-headline span { color: var(--pop); }
+
+    .panel-sub {
+      font-size: .95rem;
+      color: rgba(255,255,255,.55);
+      line-height: 1.7;
+      max-width: 320px;
+    }
+
+    .panel-perks {
+      display: flex;
+      flex-direction: column;
+      gap: .9rem;
+    }
+
+    .perk { display: flex; align-items: flex-start; gap: .85rem; }
+
+    .perk-icon {
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      background: rgba(255,255,255,.1);
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,.8);
+      font-size: .85rem;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,.12);
+    }
+
+    .perk-text strong {
+      display: block;
+      font-size: .875rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 1px;
+    }
+
+    .perk-text span { font-size: .8rem; color: rgba(255,255,255,.45); }
+
+    .panel-foot {
+      font-size: .78rem;
+      color: rgba(255,255,255,.3);
+      position: relative; z-index: 1;
+    }
+
+    /* ── RIGHT PANEL ─────────────────────────────────── */
+    .right-panel {
+      overflow-y: auto;
+      padding: 3rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .form-container {
+      max-width: 400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* heading */
+    .form-heading { margin-bottom: 2rem; }
+
+    .form-heading h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -.025em;
+      margin-bottom: .35rem;
+    }
+
+    .form-heading p { font-size: .9rem; color: var(--ink-2); }
+
+    /* django messages toasts */
+    .msg-stack {
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .msg-item {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      padding: .75rem 1rem;
+      border-radius: var(--r);
+      font-size: .855rem;
+      border: 1px solid transparent;
+      animation: fadeSlide .25s var(--ease);
+    }
+
+    .msg-item.error,
+    .msg-item.danger   { background: #fff2f2; border-color: #fecaca; color: #b91c1c; }
+    .msg-item.success  { background: #f0fdf8; border-color: #a7f3d0; color: #065f46; }
+    .msg-item.warning  { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+    .msg-item.info     { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+
+    .msg-close {
+      margin-left: auto;
+      cursor: pointer;
+      opacity: .45;
+      background: none; border: none; color: inherit; font-size: .8rem;
+    }
+
+    .msg-close:hover { opacity: 1; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* section label */
+    .section-label {
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: .75rem;
+      padding-bottom: .5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* field */
+    .field { margin-bottom: .9rem; }
+
+    .field-inner { position: relative; }
+
+    .field-icon {
+      position: absolute;
+      left: .95rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-3);
+      font-size: .85rem;
+      pointer-events: none;
+      z-index: 1;
+      transition: color var(--t);
+    }
+
+    .field input {
+      width: 100%;
+      padding: .78rem .95rem .78rem 2.5rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1.5px solid var(--border-2);
+      border-radius: var(--r);
+      outline: none;
+      transition: border-color var(--t), box-shadow var(--t);
+      -webkit-appearance: none;
+    }
+
+    .field input::placeholder { color: var(--ink-3); }
+
+    .field input:focus {
+      border-color: var(--navy-mid);
+      box-shadow: 0 0 0 3px rgba(19,52,71,.1);
+    }
+
+    .field-inner:focus-within .field-icon { color: var(--navy-mid); }
+
+    .field input.has-error { border-color: var(--danger); }
+    .field input.has-error:focus { box-shadow: 0 0 0 3px rgba(232,65,65,.1); }
+
+    /* eye toggle */
+    .eye-btn {
+      position: absolute;
+      right: .9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--ink-3);
+      cursor: pointer;
+      font-size: .85rem;
+      padding: .2rem;
+      z-index: 1;
+    }
+
+    .eye-btn:hover { color: var(--ink-2); }
+
+    /* options row */
+    .options-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .checkbox-wrap {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      cursor: pointer;
+    }
+
+    .checkbox-wrap input[type="checkbox"] {
+      width: 16px; height: 16px;
+      accent-color: var(--navy);
+      cursor: pointer;
+    }
+
+    .checkbox-wrap span {
+      font-size: .855rem;
+      color: var(--ink-2);
+      user-select: none;
+    }
+
+    .forgot-link {
+      font-size: .855rem;
+      color: var(--navy-mid);
+      font-weight: 500;
+      text-decoration: none;
+      transition: color var(--t);
+    }
+
+    .forgot-link:hover { color: var(--navy); text-decoration: underline; }
+
+    /* submit button */
+    .btn-submit {
+      width: 100%;
+      padding: .88rem;
+      font-family: 'Syne', sans-serif;
+      font-size: .95rem;
+      font-weight: 700;
+      letter-spacing: .01em;
+      color: #fff;
+      background: var(--navy);
+      border: none;
+      border-radius: var(--r);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: background var(--t), transform var(--t);
+      margin-bottom: 1.25rem;
+    }
+
+    .btn-submit::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,.06) 100%);
+    }
+
+    .btn-submit:hover { background: var(--navy-mid); transform: translateY(-1px); }
+    .btn-submit:active { transform: translateY(0); }
+    .btn-submit:disabled { opacity: .65; cursor: not-allowed; transform: none; }
+
+    .btn-loader { display: none; }
+
+    /* divider */
+    .or-divider {
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+      margin: 1.25rem 0;
+      color: var(--ink-3);
+      font-size: .78rem;
+    }
+
+    .or-divider::before,
+    .or-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* social */
+    .social-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .65rem;
+      width: 100%;
+      padding: .75rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem;
+      font-weight: 500;
+      color: var(--ink-2);
+      background: var(--surface);
+      border: 1.5px solid var(--border-2);
+      border-radius: var(--r);
+      text-decoration: none;
+      transition: border-color var(--t), background var(--t), transform var(--t);
+      margin-bottom: 1.25rem;
+    }
+
+    .social-btn:hover {
+      border-color: #4285f4;
+      background: #f8faff;
+      transform: translateY(-1px);
+    }
+
+    .social-btn .g-icon { color: #4285f4; font-size: .95rem; }
+
+    /* sign-up row */
+    .signup-row {
+      text-align: center;
+      font-size: .855rem;
+      color: var(--ink-3);
+      margin-bottom: 1.5rem;
+    }
+
+    .signup-row a {
+      color: var(--navy-mid);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .signup-row a:hover { text-decoration: underline; }
+
+    /* trust */
+    .trust {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .75rem;
+      color: var(--ink-3);
+    }
+
+    .trust-item i { color: var(--navy-mid); font-size: .8rem; }
+
+    /* ── RESPONSIVE ──────────────────────────────────── */
+    @media (max-width: 900px) {
+      body { grid-template-columns: 1fr; }
+
+      .left-panel {
+        position: relative;
+        height: auto;
+        padding: 1.5rem 1.75rem;
+        flex-direction: row;
+        align-items: center;
+        gap: 1.5rem;
+      }
+
+      .left-panel::before { display: none; }
+      .panel-body  { display: none; }
+      .panel-foot  { display: none; }
+
+      .right-panel { padding: 2rem 1.75rem 3rem; justify-content: flex-start; }
+    }
+
+    @media (max-width: 540px) {
+      .left-panel  { padding: 1.25rem; }
+      .right-panel { padding: 1.5rem 1.25rem 2.5rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
 </head>
 <body>
-    <!-- Background decorations -->
-    <div class="decoration"></div>
-    <div class="decoration"></div>
 
-    <div class="login-container">
-        <div class="login-card">
-            <div class="brand">
-                <h1 class="logo" style="color: black;">
-                    <i class="fa-solid fa-store"></i>shop<span>iZ</span>
-                </h1>
-            </div>
+<!-- ═══ LEFT PANEL ═══════════════════════════════════════════════ -->
+<div class="left-panel">
+  <a href="{% url 'store:home' %}" class="panel-brand">
+    <div class="panel-brand-mark"><i class="fas fa-shopping-bag"></i></div>
+    <span class="panel-brand-name">shop<em>iZ</em></span>
+  </a>
 
-            <h2>Welcome Back</h2>
-            <p class="subtitle">Sign in to continue your shopping experience</p>
+  <div class="panel-body">
+    <div class="panel-tag"><i class="fas fa-star" style="font-size:.65rem"></i> Welcome back</div>
 
-            {% if messages %}
-                {% for message in messages %}
-                    <div id="popupMessage" class="show {{ message.tags }}">
-                        {{ message }}
-                    </div>
-                {% endfor %}
-            {% endif %}
-
-            <form method="POST" id="loginForm" novalidate>
-                {% csrf_token %}
-                <div class="input-group">
-                    <label for="username">
-                        <i class="far fa-user"></i> Email or Username
-                    </label>
-                    <input 
-                        type="text" 
-                        id="username" 
-                        name="username" 
-                        placeholder="Enter your email or username" 
-                        required
-                        autocomplete="username"
-                        autocapitalize="none"
-                    >
-                </div>
-
-                <div class="input-group">
-                    <label for="password">
-                        <i class="far fa-lock"></i> Password
-                    </label>
-                    <div class="password-wrapper">
-                        <input 
-                            type="password" 
-                            id="password" 
-                            name="password" 
-                            placeholder="Enter your password" 
-                            required
-                            autocomplete="current-password"
-                            minlength="6"
-                        >
-                        <button 
-                            type="button" 
-                            class="toggle-password" 
-                            id="togglePassword"
-                            aria-label="Toggle password visibility"
-                        >
-                            <i class="far fa-eye"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="options">
-                    <label class="checkbox-label">
-                        <input type="checkbox" name="remember" id="remember">
-                        <span>Remember me</span>
-                    </label>
-                    <a href="{% url 'password_reset_request' %}" class="forgot-password">
-                        <i class="far fa-key"></i> Forgot Password?
-                    </a>
-                </div>
-
-                <button type="submit" class="btn-primary" id="submitBtn">
-                    <span id="buttonText">Sign In</span>
-                    <span id="buttonLoader" style="display: none;">
-                        <i class="fas fa-spinner fa-spin"></i> Signing In...
-                    </span>
-                </button>
-            </form>
-
-            <div class="divider">
-                <span>or continue with</span>
-            </div>
-
-            <div class="social-login">
-                <a href="{% provider_login_url 'google' %}" class="social-btn google">
-                    <i class="fab fa-google"></i> Google
-                </a>
-            </div>
-
-
-            <p class="signup-link">
-                Don't have an account?
-                <a href="{% url 'register' %}" class="signup-link-text">
-                    <i class="far fa-user-plus"></i> Create one
-                </a>
-            </p>
-        </div>
+    <div>
+      <h2 class="panel-headline">
+        Good to see<br>
+        you <span>again.</span>
+      </h2>
+      <p class="panel-sub">
+        Sign in to pick up where you left off — your cart, wishlist, and orders are waiting for you.
+      </p>
     </div>
 
-    <script>
-        // Enhanced password toggle
-        const togglePassword = document.getElementById('togglePassword');
-        const passwordField = document.getElementById('password');
-        
-        togglePassword.addEventListener('click', function () {
-            const type = passwordField.type === 'password' ? 'text' : 'password';
-            passwordField.type = type;
-            const icon = this.querySelector('i');
-            icon.classList.toggle('fa-eye');
-            icon.classList.toggle('fa-eye-slash');
-            this.setAttribute('aria-label', 
-                type === 'password' ? 'Show password' : 'Hide password'
-            );
-        });
+    <div class="panel-perks">
+      <div class="perk">
+        <div class="perk-icon"><i class="fas fa-shopping-cart"></i></div>
+        <div class="perk-text">
+          <strong>Your cart is saved</strong>
+          <span>Items waiting right where you left them</span>
+        </div>
+      </div>
+      <div class="perk">
+        <div class="perk-icon"><i class="fas fa-receipt"></i></div>
+        <div class="perk-text">
+          <strong>Track your orders</strong>
+          <span>Real-time updates on every purchase</span>
+        </div>
+      </div>
+      <div class="perk">
+        <div class="perk-icon"><i class="fas fa-heart"></i></div>
+        <div class="perk-text">
+          <strong>Wishlist intact</strong>
+          <span>All your saved favourites still here</span>
+        </div>
+      </div>
+    </div>
+  </div>
 
-        // Enhanced toast notification
-        const popup = document.getElementById('popupMessage');
-        if (popup) {
-            // Add entrance animation
-            setTimeout(() => {
-                popup.classList.add('show');
-            }, 100);
-            
-            // Auto-remove after 5 seconds
-            setTimeout(() => {
-                popup.style.transition = 'opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
-                popup.style.opacity = '0';
-                popup.style.transform = 'translateX(100%) scale(0.9)';
-                
-                setTimeout(() => {
-                    if (popup.parentNode) {
-                        popup.parentNode.removeChild(popup);
-                    }
-                }, 500);
-            }, 5000);
-            
-            // Manual close on click
-            popup.addEventListener('click', function() {
-                this.style.opacity = '0';
-                this.style.transform = 'translateX(100%) scale(0.9)';
-                setTimeout(() => {
-                    if (this.parentNode) {
-                        this.parentNode.removeChild(this);
-                    }
-                }, 500);
-            });
+  <p class="panel-foot">© 2026 shopiZ · All rights reserved</p>
+</div>
+
+<!-- ═══ RIGHT PANEL ══════════════════════════════════════════════ -->
+<div class="right-panel">
+  <div class="form-container">
+
+    <div class="form-heading">
+      <h1>Sign in</h1>
+      <p>Enter your credentials to continue</p>
+    </div>
+
+    <!-- Django messages -->
+    {% if messages %}
+    <div class="msg-stack">
+      {% for message in messages %}
+      <div class="msg-item {{ message.tags }}">
+        <i class="fas {% if 'success' in message.tags %}fa-check-circle{% elif 'error' in message.tags or 'danger' in message.tags %}fa-exclamation-circle{% elif 'warning' in message.tags %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %}"></i>
+        <span>{{ message }}</span>
+        <button class="msg-close" onclick="this.closest('.msg-item').remove()" aria-label="Dismiss"><i class="fas fa-times"></i></button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="POST" id="loginForm" novalidate>
+      {% csrf_token %}
+
+      <div class="section-label">Your credentials</div>
+
+      <!-- Username / Email -->
+      <div class="field">
+        <div class="field-inner">
+          <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Email or username"
+            required
+            autocomplete="username"
+            autocapitalize="none"
+          >
+          <span class="field-icon"><i class="far fa-user"></i></span>
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="field">
+        <div class="field-inner">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Password"
+            required
+            autocomplete="current-password"
+            minlength="6"
+          >
+          <span class="field-icon"><i class="far fa-lock"></i></span>
+          <button type="button" class="eye-btn" id="togglePassword" aria-label="Toggle password visibility">
+            <i class="far fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Remember me + forgot -->
+      <div class="options-row">
+        <label class="checkbox-wrap">
+          <input type="checkbox" name="remember" id="remember">
+          <span>Remember me</span>
+        </label>
+        <a href="{% url 'password_reset_request' %}" class="forgot-link">
+          Forgot password?
+        </a>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="btn-submit" id="submitBtn">
+        <span id="buttonText">Sign In</span>
+        <span id="buttonLoader" class="btn-loader"><i class="fas fa-spinner fa-spin"></i> Signing in…</span>
+      </button>
+
+    </form>
+
+    <!-- Divider -->
+    <div class="or-divider">or continue with</div>
+
+    <!-- Google -->
+    <a href="{% provider_login_url 'google' %}" class="social-btn">
+      <i class="fab fa-google g-icon"></i>
+      <span>Continue with Google</span>
+    </a>
+
+    <!-- Sign up link -->
+    <div class="signup-row">
+      Don't have an account? <a href="{% url 'register' %}">Create one</a>
+    </div>
+
+    <!-- Trust -->
+    <div class="trust">
+      <div class="trust-item"><i class="fas fa-lock"></i> Secure</div>
+      <div class="trust-item"><i class="fas fa-shield-alt"></i> Protected</div>
+      <div class="trust-item"><i class="fas fa-bolt"></i> Fast</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── password toggle ── */
+  const toggleBtn   = document.getElementById('togglePassword');
+  const passwordFld = document.getElementById('password');
+
+  if (toggleBtn && passwordFld) {
+    toggleBtn.addEventListener('click', function () {
+      const isText = passwordFld.type === 'text';
+      passwordFld.type = isText ? 'password' : 'text';
+      const icon = this.querySelector('i');
+      icon.className = isText ? 'far fa-eye' : 'far fa-eye-slash';
+      this.setAttribute('aria-label', isText ? 'Show password' : 'Hide password');
+    });
+  }
+
+  /* ── form submit ── */
+  const loginForm = document.getElementById('loginForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const btnText   = document.getElementById('buttonText');
+  const btnLoader = document.getElementById('buttonLoader');
+
+  if (loginForm) {
+    loginForm.addEventListener('submit', function (e) {
+      const userFld = document.getElementById('username');
+      const pwFld   = document.getElementById('password');
+      let valid = true;
+
+      [userFld, pwFld].forEach(inp => {
+        if (!inp.value.trim()) {
+          inp.classList.add('has-error');
+          valid = false;
+          inp.addEventListener('input', () => inp.classList.remove('has-error'), { once: true });
         }
+      });
 
-        // Form submission with loading state
-        const loginForm = document.getElementById('loginForm');
-        const submitBtn = document.getElementById('submitBtn');
-        const buttonText = document.getElementById('buttonText');
-        const buttonLoader = document.getElementById('buttonLoader');
-        
-        loginForm.addEventListener('submit', function(e) {
-            if (loginForm.checkValidity()) {
-                // Show loading state
-                submitBtn.disabled = true;
-                submitBtn.classList.add('loading');
-                buttonText.style.display = 'none';
-                buttonLoader.style.display = 'block';
-            } else {
-                // Add validation styles
-                const inputs = loginForm.querySelectorAll('input[required]');
-                inputs.forEach(input => {
-                    if (!input.value.trim()) {
-                        input.style.borderColor = 'var(--danger)';
-                        setTimeout(() => {
-                            input.style.borderColor = '';
-                        }, 3000);
-                    }
-                });
-            }
-        });
+      if (!valid) { e.preventDefault(); return; }
 
-        // Input validation feedback
-        const inputs = document.querySelectorAll('input[required]');
-        inputs.forEach(input => {
-            input.addEventListener('input', function() {
-                if (this.value.trim()) {
-                    this.style.borderColor = 'var(--success)';
-                } else {
-                    this.style.borderColor = '';
-                }
-            });
-            
-            input.addEventListener('blur', function() {
-                if (!this.value.trim() && !this.validity.valid) {
-                    this.style.borderColor = 'var(--danger)';
-                }
-            });
-        });
+      submitBtn.disabled = true;
+      btnText.style.display   = 'none';
+      btnLoader.style.display = 'inline';
+    });
+  }
 
-        // Add focus animation to inputs
-        inputs.forEach(input => {
-            input.addEventListener('focus', function() {
-                this.parentElement.style.transform = 'translateY(-2px)';
-            });
-            
-            input.addEventListener('blur', function() {
-                this.parentElement.style.transform = 'translateY(0)';
-            });
-        });
+  /* ── remember me ── */
+  const remember  = document.getElementById('remember');
+  const userField = document.getElementById('username');
 
-        // Keyboard shortcuts
-        document.addEventListener('keydown', function(e) {
-            // Ctrl + Enter to submit form
-            if (e.ctrlKey && e.key === 'Enter') {
-                loginForm.requestSubmit();
-            }
-            
-            // Escape to close popup
-            if (e.key === 'Escape' && popup) {
-                popup.click();
-            }
-        });
+  if (remember && userField) {
+    if (localStorage.getItem('rememberMe') === 'true') {
+      remember.checked = true;
+      const saved = localStorage.getItem('savedUsername');
+      if (saved) userField.value = saved;
+    }
 
-        // Remember me functionality with localStorage
-        const rememberCheckbox = document.getElementById('remember');
-        const usernameField = document.getElementById('username');
-        
-        // Check localStorage on page load
-        if (localStorage.getItem('rememberMe') === 'true') {
-            rememberCheckbox.checked = true;
-            const savedUsername = localStorage.getItem('savedUsername');
-            if (savedUsername) {
-                usernameField.value = savedUsername;
-            }
-        }
-        
-        // Save on form submission
-        loginForm.addEventListener('submit', function() {
-            if (rememberCheckbox.checked) {
-                localStorage.setItem('rememberMe', 'true');
-                localStorage.setItem('savedUsername', usernameField.value);
-            } else {
-                localStorage.removeItem('rememberMe');
-                localStorage.removeItem('savedUsername');
-            }
-        });
-    </script>
+    loginForm?.addEventListener('submit', function () {
+      if (remember.checked) {
+        localStorage.setItem('rememberMe', 'true');
+        localStorage.setItem('savedUsername', userField.value);
+      } else {
+        localStorage.removeItem('rememberMe');
+        localStorage.removeItem('savedUsername');
+      }
+    });
+  }
+
+  /* ── keyboard shortcuts ── */
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey && e.key === 'Enter' && loginForm) loginForm.requestSubmit();
+    if (e.key === 'Escape') {
+      document.querySelector('.msg-item')?.remove();
+    }
+  });
+
+  /* ── auto-dismiss messages after 5 s ── */
+  document.querySelectorAll('.msg-item').forEach(item => {
+    setTimeout(() => {
+      item.style.transition = 'opacity .3s';
+      item.style.opacity = '0';
+      setTimeout(() => item.remove(), 320);
+    }, 5000);
+  });
+
+  /* ── focus first empty field ── */
+  const uField = document.getElementById('username');
+  if (uField && !uField.value) uField.focus();
+
+})();
+</script>
 </body>
 </html>

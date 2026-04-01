@@ -1,0 +1,439 @@
+{% extends 'main.html' %}
+{% load static %}
+
+{% block content %}
+<section class="addresses-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">My Addresses</h2>
+            <p class="section-subtitle">Manage your shipping and billing addresses</p>
+        </div>
+        
+        {% if coming_soon %}
+        <div class="coming-soon-wrapper">
+            <div class="coming-soon-card">
+                <div class="coming-soon-icon">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <h3>Address Management Coming Soon!</h3>
+                <p>We're working hard to bring you a better address management experience. This feature will be available shortly.</p>
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Save multiple addresses</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Set default shipping/billing addresses</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Quick checkout with saved addresses</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Edit and delete addresses</span>
+                    </div>
+                </div>
+                <div class="coming-soon-actions">
+                    <a href="{% url 'store:home' %}" class="btn btn-primary">
+                        <i class="fas fa-home"></i> Back to Home
+                    </a>
+                    <a href="{% url 'store:profile' %}" class="btn btn-outline">
+                        <i class="fas fa-user"></i> My Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="addresses-container">
+            {% if addresses %}
+                <div class="addresses-grid">
+                    {% for address in addresses %}
+                    <div class="address-card">
+                        <div class="address-card-header">
+                            {% if address.is_default %}
+                            <span class="default-badge">
+                                <i class="fas fa-star"></i> Default
+                            </span>
+                            {% endif %}
+                            <span class="address-type">{{ address.get_address_type_display }}</span>
+                        </div>
+                        <div class="address-card-body">
+                            <h4>{{ address.full_name }}</h4>
+                            <p class="address-phone">
+                                <i class="fas fa-phone-alt"></i> {{ address.phone }}
+                            </p>
+                            <p class="address-street">
+                                <i class="fas fa-location-dot"></i> {{ address.street_address }}
+                            </p>
+                            <p class="address-city">
+                                {{ address.city }}, {{ address.state }} {{ address.postal_code }}
+                            </p>
+                            <p class="address-country">{{ address.country }}</p>
+                        </div>
+                        <div class="address-card-footer">
+                            <button class="btn-edit" onclick="editAddress({{ address.id }})">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="btn-delete" onclick="deleteAddress({{ address.id }})">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                            {% if not address.is_default %}
+                            <button class="btn-set-default" onclick="setDefaultAddress({{ address.id }})">
+                                <i class="fas fa-check"></i> Set as Default
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-addresses">
+                    <div class="empty-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <h3>No Addresses Added</h3>
+                    <p>You haven't added any addresses yet. Add your first address to make checkout faster and easier.</p>
+                    <button class="btn btn-primary" onclick="showAddAddressModal()">
+                        <i class="fas fa-plus"></i> Add New Address
+                    </button>
+                </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<style>
+.addresses-section {
+    padding: 80px 0;
+    min-height: 60vh;
+    background: linear-gradient(135deg, #f9fafb 0%, #ffffff 100%);
+}
+
+/* Coming Soon Styles */
+.coming-soon-wrapper {
+    max-width: 600px;
+    margin: 0 auto;
+    animation: fadeInUp 0.6s ease;
+}
+
+.coming-soon-card {
+    background: white;
+    border-radius: 24px;
+    padding: 48px 40px;
+    text-align: center;
+    box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(19, 52, 71, 0.1);
+}
+
+.coming-soon-icon {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, rgba(19, 52, 71, 0.1), rgba(19, 52, 71, 0.05));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+}
+
+.coming-soon-icon i {
+    font-size: 48px;
+    color: #133447;
+}
+
+.coming-soon-card h3 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #133447;
+    margin-bottom: 12px;
+}
+
+.coming-soon-card p {
+    font-size: 16px;
+    color: #6b7280;
+    line-height: 1.6;
+    margin-bottom: 32px;
+}
+
+.feature-list {
+    text-align: left;
+    margin-bottom: 32px;
+    padding: 0 20px;
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    color: #374151;
+    font-size: 14px;
+}
+
+.feature-item i {
+    color: #10b981;
+    font-size: 18px;
+}
+
+.coming-soon-actions {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* Empty State Styles */
+.empty-addresses {
+    text-align: center;
+    padding: 60px 40px;
+    background: white;
+    border-radius: 24px;
+    max-width: 500px;
+    margin: 0 auto;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.empty-icon {
+    width: 100px;
+    height: 100px;
+    background: #f3f4f6;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+}
+
+.empty-icon i {
+    font-size: 48px;
+    color: #9ca3af;
+}
+
+.empty-addresses h3 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 12px;
+}
+
+.empty-addresses p {
+    color: #6b7280;
+    margin-bottom: 24px;
+    line-height: 1.6;
+}
+
+/* Addresses Grid Styles */
+.addresses-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.addresses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 24px;
+}
+
+.address-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+    border: 1px solid #e5e7eb;
+}
+
+.address-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.15);
+}
+
+.address-card-header {
+    padding: 16px 20px;
+    background: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.default-badge {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.address-type {
+    color: #6b7280;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.address-card-body {
+    padding: 20px;
+}
+
+.address-card-body h4 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 12px;
+}
+
+.address-card-body p {
+    margin: 8px 0;
+    color: #4b5563;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.address-card-body p i {
+    width: 20px;
+    color: #133447;
+}
+
+.address-card-footer {
+    padding: 16px 20px;
+    background: #f9fafb;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.btn-edit, .btn-delete, .btn-set-default {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-edit {
+    background: #e8f0f7;
+    color: #133447;
+}
+
+.btn-edit:hover {
+    background: #133447;
+    color: white;
+}
+
+.btn-delete {
+    background: #fee2e2;
+    color: #ef4444;
+}
+
+.btn-delete:hover {
+    background: #ef4444;
+    color: white;
+}
+
+.btn-set-default {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.btn-set-default:hover {
+    background: #10b981;
+    color: white;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .addresses-section {
+        padding: 60px 0;
+    }
+    
+    .coming-soon-card {
+        padding: 32px 24px;
+        margin: 0 16px;
+    }
+    
+    .coming-soon-card h3 {
+        font-size: 24px;
+    }
+    
+    .feature-list {
+        padding: 0;
+    }
+    
+    .addresses-grid {
+        grid-template-columns: 1fr;
+        padding: 0 16px;
+    }
+    
+    .address-card-footer {
+        flex-direction: column;
+    }
+    
+    .btn-edit, .btn-delete, .btn-set-default {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .coming-soon-actions {
+        flex-direction: column;
+    }
+    
+    .coming-soon-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .empty-addresses {
+        margin: 0 16px;
+        padding: 40px 24px;
+    }
+}
+</style>
+
+<script>
+function showAddAddressModal() {
+    showToast('Address management feature coming soon!', 'info');
+}
+
+function editAddress(addressId) {
+    showToast('Edit address feature coming soon!', 'info');
+}
+
+function deleteAddress(addressId) {
+    showToast('Delete address feature coming soon!', 'info');
+}
+
+function setDefaultAddress(addressId) {
+    showToast('Set default address feature coming soon!', 'info');
+}
+</script>
+{% endblock %}

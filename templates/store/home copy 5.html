@@ -1,0 +1,1181 @@
+{% extends 'main.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block content %}
+
+<!-- ================= USER PANEL ================= -->
+{% if request.user.is_authenticated %}
+<section class="user-panel-modern">
+    <div class="container">
+        <!-- ================= USER PANEL ================= -->
+{% if request.user.is_authenticated %}
+<section class="user-panel-modern">
+    <div class="container">
+        <div class="profile-card">
+            <div class="profile-avatar">
+                {% if profile.profile_picture %}
+                    <img src="{{ profile.profile_picture.url }}" class="profile-img" alt="Profile Picture">
+                {% else %}
+                    <div class="avatar-placeholder">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                {% endif %}
+                <span class="profile-badge">Verified Shopper</span>
+            </div>
+            
+            <div class="profile-info">
+                <div class="profile-header">
+                    <h3 class="profile-name">{{ user.username }}</h3>
+                </div>
+                <p class="profile-email">
+                    <i class="fas fa-envelope"></i> {{ user.email }}
+                </p>
+                
+                {% if user.userprofile.phone %}
+                <p class="profile-phone">
+                    <i class="fas fa-phone-alt"></i> {{ user.userprofile.phone }}
+                </p>
+                {% endif %}
+                
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <span class="stat-number">{{ order_count|default:"0" }}</span>
+                        <span class="stat-label">Orders</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">{{ wishlist_count|default:"0" }}</span>
+                        <span class="stat-label">Wishlist</span>
+                    </div>
+                </div>
+                
+                <div class="profile-actions">
+                    <a href="{% url 'store:profile' %}" class="btn btn-primary">
+                        <i class="fas fa-user-edit"></i> Edit Profile
+                    </a>
+                    <a href="{% url 'store:order-list' %}" class="btn btn-outline">
+                        <i class="fas fa-history"></i> Order History
+                    </a>
+                    <a href="{% url 'store:wishlist' %}" class="btn btn-outline">
+                        <i class="fas fa-heart"></i> Wishlist
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+    </div>
+</section>
+{% endif %}
+
+
+<!-- ================= HERO ================= -->
+<section class="hero-modern">
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 class="hero-title">Shop Smart with <span class="brand-highlight">ShopiZ</span></h1>
+                <p class="hero-subtitle">Discover premium products, exclusive deals, and seamless shopping experience</p>
+                
+                <div class="hero-features">
+                    <div class="feature">
+                        <i class="fas fa-shipping-fast"></i>
+                        <span>Free Shipping</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Secure Payment</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-headset"></i>
+                        <span>24/7 Support</span>
+                    </div>
+                </div>
+                
+                <div class="hero-cta">
+                    <a href="#products" class="btn btn-secondary btn-large">
+                        <i class="fas fa-shopping-bag"></i> Shop Now
+                    </a>
+                    <a href="#categories" class="btn btn-outline btn-large">
+                        Browse Categories
+                    </a>
+                </div>
+            </div>
+            
+            <div class="hero-visual">
+                <div class="visual-card">
+                    <div class="badge">Trending</div>
+                    <img src="{% static 'images/tobias-tullius-Fg15LdqpWrs-unsplash.jpg' %}" alt="Shopping Illustration">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ================= PRODUCTS ================= -->
+<section class="products-modern" id="products">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Featured Products</h2>
+            <p class="section-subtitle">Carefully curated selection of premium items</p>
+            <a href="{% url 'store:all_products' %}" class="section-link">
+                View All <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        
+        <div class="product-grid-modern">
+            {% for product in featured_products %}
+            <div class="product-card-modern" data-product-id="{{ product.id }}">
+                <div class="product-image">
+                    {% with product.images.all|first as first_image %}
+                        {% if first_image %}
+                            <img src="{{ first_image.image.url }}" alt="{{ product.title }}">
+                        {% else %}
+                            <div class="image-placeholder">
+                                <i class="fas fa-image"></i>
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+                    
+                    {% if product.discounted and product.discount < product.price %}
+                    <div class="product-badge sale">Sale</div>
+                    {% endif %}
+                    
+                    <div class="product-actions">
+                        <button class="action-btn move-to-wishlist" onclick="moveToWishlist({{ product.id }})" data-product-id="{{ product.id }}">
+                            <i class="far fa-heart"></i>
+                        </button>
+                        <button class="action-btn quickview" title="Quick View" data-product-id="{{ product.id }}">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="product-body">
+                    <div class="product-category">{{ product.category.name|default:"Uncategorized" }}</div>
+                    <h4 class="product-title">{{ product.title }}</h4>
+                    
+                    <div class="product-price">
+                        {% if product.discounted_price and product.discounted_price < product.price %}
+                        <div class="price-container">
+                            <span class="current-price">
+                                RWF {{ product.discounted_price|floatformat:0|intcomma }}
+                            </span>
+                            <span class="original-price">
+                                RWF {{ product.price|floatformat:0|intcomma }}
+                            </span>
+                            <span class="discount-percent">
+                                -{{ product.discount|floatformat:0 }}%
+                            </span>
+                        </div>
+                        {% else %}
+                        <div class="price-container">
+                            <span class="current-price">
+                                RWF {{ product.price|floatformat:0|intcomma }}
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="product-meta">
+                        <span class="stock-status {% if product.quantity > 0 %}in-stock{% else %}out-of-stock{% endif %}">
+                            {% if product.quantity > 0 %}
+                            <i class="fas fa-check-circle"></i> {{ product.quantity }} in stock
+                            {% else %}
+                            <i class="fas fa-times-circle"></i> Out of stock
+                            {% endif %}
+                        </span>
+                    </div>
+                    
+                    <div class="product-footer">
+                        <a href="{% url 'store:cart-basket' product.id %}" class="btn btn-cart">
+                            <i class="fas fa-shopping-cart"></i> Add to Cart
+                        </a>
+                        <button class="btn btn-outline details-btn" data-product-id="{{ product.id }}">
+                            <i class="fas fa-info-circle"></i> Details
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fas fa-box-open"></i>
+                <h3>No Products Available</h3>
+                <p>Check back soon for new arrivals</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+
+<!-- ================= ADS ================= -->
+<section class="ads-modern">
+    <div class="container">
+        <div class="ads-content">
+            <div class="ads-text">
+                <h2 class="ads-title">Elevate Your Shopping Experience</h2>
+                <p class="ads-subtitle">Join thousands of satisfied customers who trust ShopiZ for quality and reliability</p>
+                
+                <div class="trust-indicators">
+                    <div class="indicator">
+                        <span class="number">100%</span>
+                        <span class="label">Secure Payment</span>
+                    </div>
+                    <div class="indicator">
+                        <span class="number">24/7</span>
+                        <span class="label">Customer Support</span>
+                    </div>
+                    <div class="indicator">
+                        <span class="number">30-Day</span>
+                        <span class="label">Returns</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="ads-visual">
+                <div class="visual-wrapper">
+                    <img src="{% static 'images/trust-badge.svg' %}" alt="Security Badge">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ================= CATEGORIES ================= -->
+<section class="categories-modern" id="categories">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Shop by Category</h2>
+            <p class="section-subtitle">Browse our extensive collection by category</p>
+        </div>
+
+        <div class="category-grid-modern">
+            {% for category in categories %}
+            <a href="{% url 'store:category_products' category.id %}" class="category-card-modern">
+                <div class="category-image">
+                    {% if category.image %}
+                        <img src="{{ category.image.url }}" alt="{{ category.name }}">
+                    {% else %}
+                        <div class="category-placeholder">
+                            <i class="fas fa-tag"></i>
+                        </div>
+                    {% endif %}
+                    <div class="category-overlay"></div>
+                </div>
+
+                <div class="category-info">
+                    <h4 class="category-name">{{ category.name }}</h4>
+                    <span class="category-count">{{ category.product_set.count }} items</span>
+                </div>
+            </a>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fas fa-tags"></i>
+                <h3>No Categories</h3>
+                <p>Categories will appear here</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ================= PRODUCT DETAIL MODAL ================= -->
+<div id="productModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal">&times;</span>
+        <div id="modalContent" class="modal-body">
+            <!-- Product details will be loaded here dynamically -->
+            <div class="loading-spinner">
+                <i class="fas fa-spinner fa-spin"></i> Loading...
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Styles -->
+<style>
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px);
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal-content {
+    background-color: white;
+    margin: 5% auto;
+    padding: 30px;
+    border-radius: var(--border-radius);
+    width: 90%;
+    max-width: 900px;
+    max-height: 85vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: var(--shadow-lg);
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateY(-30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.close-modal {
+    position: absolute;
+    right: 25px;
+    top: 15px;
+    color: var(--gray);
+    font-size: 35px;
+    font-weight: 300;
+    cursor: pointer;
+    transition: color 0.3s ease;
+    z-index: 10;
+}
+
+.close-modal:hover {
+    color: var(--danger);
+}
+
+.loading-spinner {
+    text-align: center;
+    padding: 50px;
+    font-size: 1.5rem;
+    color: var(--primary);
+}
+
+.loading-spinner i {
+    margin-right: 10px;
+}
+
+/* Product detail modal styles */
+.modal-product {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+.modal-product-gallery {
+    position: relative;
+}
+
+.modal-main-image {
+    width: 100%;
+    height: 350px;
+    object-fit: cover;
+    border-radius: var(--border-radius);
+    margin-bottom: 15px;
+}
+
+.modal-thumbnails {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+}
+
+.modal-thumbnail {
+    width: 70px;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.modal-thumbnail:hover,
+.modal-thumbnail.active {
+    border-color: var(--primary);
+}
+
+.modal-product-info {
+    padding: 10px 0;
+}
+
+.modal-category {
+    color: var(--gray);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.modal-title {
+    font-size: 2rem;
+    margin-bottom: 20px;
+    color: var(--dark);
+}
+
+.modal-price-section {
+    margin-bottom: 20px;
+}
+
+.modal-current-price {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.modal-original-price {
+    font-size: 1.2rem;
+    color: var(--gray);
+    text-decoration: line-through;
+    margin-left: 15px;
+}
+
+.modal-discount {
+    background: var(--danger);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    margin-left: 15px;
+}
+
+.modal-stock {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 30px;
+    margin-bottom: 20px;
+}
+
+.modal-stock.in-stock {
+    background: rgba(34, 197, 94, 0.1);
+    color: var(--success);
+}
+
+.modal-stock.out-of-stock {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--danger);
+}
+
+.modal-description {
+    margin: 25px 0;
+    line-height: 1.7;
+    color: #4b5563;
+}
+
+.modal-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+    padding: 12px;
+    background: var(--light);
+    border-radius: 10px;
+}
+
+.modal-meta-item i {
+    width: 25px;
+    color: var(--primary);
+    font-size: 1.2rem;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.modal-add-to-cart {
+    flex: 2;
+    padding: 15px 30px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+.modal-add-to-cart:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+}
+
+.modal-wishlist {
+    flex: 1;
+    padding: 15px;
+    background: var(--light);
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.modal-wishlist:hover {
+    background: #fee2e2;
+    border-color: #fecaca;
+}
+
+.modal-wishlist:hover i {
+    color: var(--danger);
+}
+
+.notification-toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: white;
+    color: var(--dark);
+    padding: 15px 25px;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transform: translateX(400px);
+    transition: transform 0.3s ease;
+    z-index: 9999;
+    border-left: 4px solid var(--primary);
+}
+
+.notification-toast.show {
+    transform: translateX(0);
+}
+
+.notification-success {
+    border-left-color: var(--success);
+}
+
+.notification-success i {
+    color: var(--success);
+}
+
+.notification-error {
+    border-left-color: var(--danger);
+}
+
+.notification-error i {
+    color: var(--danger);
+}
+
+.notification-info {
+    border-left-color: var(--primary);
+}
+
+.notification-info i {
+    color: var(--primary);
+}
+
+.notification-toast i {
+    font-size: 1.5rem;
+}
+
+.modal-add-to-cart:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+    .modal-product {
+        grid-template-columns: 1fr;
+    }
+    
+    .modal-content {
+        margin: 2% auto;
+        padding: 20px;
+    }
+}
+</style>
+
+<!-- JavaScript for Modal and Wishlist -->
+<script>
+// Wishlist Functions
+function moveToWishlist(productId) {
+    // Prevent default and stop propagation
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    
+    console.log('Moving to wishlist, product ID:', productId);
+    
+    // Find the button that was clicked
+    const button = document.querySelector(`.action-btn.move-to-wishlist[data-product-id="${productId}"]`);
+    if (!button) return;
+    
+    // Save original content
+    const originalHTML = button.innerHTML;
+    
+    // Show loading state
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    button.disabled = true;
+    
+    // Get CSRF token
+    const csrfToken = getCookie('csrftoken');
+    
+    if (!csrfToken) {
+        console.error('CSRF token not found');
+        showNotification('Security token missing. Please refresh the page.', 'error');
+        button.innerHTML = originalHTML;
+        button.disabled = false;
+        return;
+    }
+    
+    // Make request to add to wishlist
+    fetch(`/wishlist/add/${productId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken,
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({
+            product_id: productId
+        })
+    })
+    .then(response => {
+        if (!response.ok) {
+            return response.json().then(err => {
+                throw new Error(err.message || 'Failed to add to wishlist');
+            });
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            // Success - update button to show it's in wishlist
+            button.innerHTML = '<i class="fas fa-heart" style="color: #ef4444;"></i>';
+            button.classList.add('in-wishlist');
+            button.onclick = function() { removeFromWishlist(productId); };
+            
+            // Show success message
+            showNotification('Added to wishlist!', 'success');
+            
+            // Update wishlist count
+            updateWishlistCount(data.wishlist_count);
+        } else {
+            throw new Error(data.message || 'Failed to add to wishlist');
+        }
+    })
+    .catch(error => {
+        console.error('Error adding to wishlist:', error);
+        showNotification(error.message || 'Failed to add to wishlist', 'error');
+        
+        // Revert button
+        button.innerHTML = originalHTML;
+        button.disabled = false;
+    });
+}
+
+function removeFromWishlist(productId) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    
+    console.log('Removing from wishlist, product ID:', productId);
+    
+    const button = document.querySelector(`.action-btn.move-to-wishlist[data-product-id="${productId}"]`);
+    if (!button) return;
+    
+    const originalHTML = button.innerHTML;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    button.disabled = true;
+    
+    const csrfToken = getCookie('csrftoken');
+    
+    fetch(`/wishlist/remove/${productId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken,
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({
+            product_id: productId
+        })
+    })
+    .then(response => {
+        if (!response.ok) {
+            return response.json().then(err => {
+                throw new Error(err.message || 'Failed to remove from wishlist');
+            });
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            // Success - update button to show it's not in wishlist
+            button.innerHTML = '<i class="far fa-heart"></i>';
+            button.classList.remove('in-wishlist');
+            button.onclick = function() { moveToWishlist(productId); };
+            
+            showNotification('Removed from wishlist', 'info');
+            updateWishlistCount(data.wishlist_count);
+        } else {
+            throw new Error(data.message || 'Failed to remove from wishlist');
+        }
+    })
+    .catch(error => {
+        console.error('Error removing from wishlist:', error);
+        showNotification(error.message || 'Failed to remove from wishlist', 'error');
+        button.innerHTML = originalHTML;
+        button.disabled = false;
+    });
+}
+
+function toggleWishlistModal(productId, btn) {
+    const icon = btn.querySelector('i');
+    const isAdding = icon.classList.contains('far');
+    
+    btn.disabled = true;
+    const originalHTML = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    
+    const url = isAdding 
+        ? `/wishlist/add/${productId}/` 
+        : `/wishlist/remove/${productId}/`;
+    
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({product_id: productId})
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            if (isAdding) {
+                btn.innerHTML = '<i class="fas fa-heart" style="color: #ef4444;"></i>';
+                showNotification('Added to wishlist!', 'success');
+            } else {
+                btn.innerHTML = '<i class="far fa-heart"></i>';
+                showNotification('Removed from wishlist', 'info');
+            }
+            updateWishlistCount(data.wishlist_count);
+            
+            // Also update the main product card button if it exists
+            const mainButton = document.querySelector(`.action-btn.move-to-wishlist[data-product-id="${productId}"]`);
+            if (mainButton) {
+                if (isAdding) {
+                    mainButton.innerHTML = '<i class="fas fa-heart" style="color: #ef4444;"></i>';
+                    mainButton.classList.add('in-wishlist');
+                    mainButton.onclick = function() { removeFromWishlist(productId); };
+                } else {
+                    mainButton.innerHTML = '<i class="far fa-heart"></i>';
+                    mainButton.classList.remove('in-wishlist');
+                    mainButton.onclick = function() { moveToWishlist(productId); };
+                }
+            }
+        } else {
+            throw new Error(data.message || 'Operation failed');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification(error.message, 'error');
+        btn.innerHTML = originalHTML;
+    })
+    .finally(() => {
+        btn.disabled = false;
+    });
+}
+
+function checkWishlistStatus() {
+    const wishlistButtons = document.querySelectorAll('.action-btn.move-to-wishlist');
+    
+    wishlistButtons.forEach(button => {
+        const productId = button.getAttribute('data-product-id');
+        if (productId) {
+            fetch(`/wishlist/check/${productId}/`, {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.in_wishlist) {
+                    button.innerHTML = '<i class="fas fa-heart" style="color: #ef4444;"></i>';
+                    button.classList.add('in-wishlist');
+                    button.onclick = function() { removeFromWishlist(productId); };
+                }
+            })
+            .catch(error => console.error('Error checking wishlist:', error));
+        }
+    });
+}
+
+function updateWishlistCount(count) {
+    const userPanelCount = document.querySelector('.profile-stats .stat-item:last-child .stat-number');
+    if (userPanelCount) {
+        userPanelCount.textContent = count || 0;
+    }
+    
+    const headerWishlistCount = document.querySelector('.wishlist-count');
+    if (headerWishlistCount) {
+        headerWishlistCount.textContent = count || 0;
+        if (count === 0) {
+            headerWishlistCount.style.display = 'none';
+        } else {
+            headerWishlistCount.style.display = 'inline-block';
+        }
+    }
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function showNotification(message, type = 'info') {
+    const existingNotification = document.querySelector('.notification-toast');
+    if (existingNotification) {
+        existingNotification.remove();
+    }
+    
+    const notification = document.createElement('div');
+    notification.className = `notification-toast notification-${type}`;
+    notification.innerHTML = `
+        <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i>
+        <span>${message}</span>
+    `;
+    
+    document.body.appendChild(notification);
+    setTimeout(() => notification.classList.add('show'), 10);
+    
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+
+// Modal Functions
+document.addEventListener('DOMContentLoaded', function() {
+    const modal = document.getElementById('productModal');
+    const modalContent = document.getElementById('modalContent');
+    const closeBtn = document.querySelector('.close-modal');
+    
+    const detailButtons = document.querySelectorAll('.details-btn');
+    
+    detailButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const productId = this.dataset.productId;
+            loadProductDetails(productId);
+        });
+    });
+    
+    const quickViewButtons = document.querySelectorAll('.quickview');
+    quickViewButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const productId = this.dataset.productId;
+            loadProductDetails(productId);
+        });
+    });
+    
+    if (closeBtn) {
+        closeBtn.addEventListener('click', function() {
+            closeModal();
+        });
+    }
+    
+    window.addEventListener('click', function(event) {
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+    
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && modal.style.display === 'block') {
+            closeModal();
+        }
+    });
+    
+    function closeModal() {
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+    
+    function loadProductDetails(productId) {
+        modal.style.display = 'block';
+        document.body.style.overflow = 'hidden';
+        modalContent.innerHTML = `
+            <div class="loading-spinner">
+                <i class="fas fa-spinner fa-spin"></i> Loading product details...
+            </div>
+        `;
+        
+        fetch(`/api/product-detail/${productId}/`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                displayProductDetails(data);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                modalContent.innerHTML = `
+                    <div style="text-align: center; padding: 50px; color: var(--danger);">
+                        <i class="fas fa-exclamation-circle" style="font-size: 3rem; margin-bottom: 20px;"></i>
+                        <h3>Error Loading Product</h3>
+                        <p>Please try again later.</p>
+                        <button onclick="document.getElementById('productModal').style.display='none'" class="btn btn-primary" style="margin-top: 20px;">
+                            <i class="fas fa-times"></i> Close
+                        </button>
+                    </div>
+                `;
+            });
+    }
+    
+    function displayProductDetails(product) {
+        const formatPrice = (price) => {
+            if (!price) return '0';
+            return new Intl.NumberFormat('en-US', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(price);
+        };
+        
+        const stockStatus = product.quantity > 0 ? 'in-stock' : 'out-of-stock';
+        const stockText = product.quantity > 0 ? `${product.quantity} in stock` : 'Out of stock';
+        const stockIcon = product.quantity > 0 ? 'fa-check-circle' : 'fa-times-circle';
+        
+        let imagesHtml = '';
+        if (product.images && product.images.length > 0) {
+            imagesHtml = `
+                <div class="modal-product-gallery">
+                    <img src="${product.images[0].image}" alt="${product.title}" class="modal-main-image" id="modalMainImage">
+                    <div class="modal-thumbnails">
+                        ${product.images.map((img, index) => `
+                            <img src="${img.image}" 
+                                 alt="Thumbnail ${index + 1}" 
+                                 class="modal-thumbnail ${index === 0 ? 'active' : ''}"
+                                 onclick="document.getElementById('modalMainImage').src='${img.image}'; 
+                                          document.querySelectorAll('.modal-thumbnail').forEach(t => t.classList.remove('active'));
+                                          this.classList.add('active');">
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        } else {
+            imagesHtml = `
+                <div class="modal-product-gallery">
+                    <div class="image-placeholder" style="height: 350px; display: flex; align-items: center; justify-content: center; background: var(--light); border-radius: var(--border-radius);">
+                        <i class="fas fa-image" style="font-size: 5rem; color: var(--gray);"></i>
+                    </div>
+                </div>
+            `;
+        }
+        
+        let priceHtml = '';
+        if (product.discounted_price && product.discounted_price < product.price) {
+            priceHtml = `
+                <span class="modal-current-price">RWF ${formatPrice(product.discounted_price)}</span>
+                <span class="modal-original-price">RWF ${formatPrice(product.price)}</span>
+                ${product.discount_percentage ? `<span class="modal-discount">-${product.discount_percentage}%</span>` : ''}
+            `;
+        } else {
+            priceHtml = `
+                <span class="modal-current-price">RWF ${formatPrice(product.price)}</span>
+            `;
+        }
+        
+        const metaHtml = `
+            <div class="modal-meta-item">
+                <i class="fas fa-box"></i>
+                <span><strong>SKU:</strong> ${product.sku || 'N/A'}</span>
+            </div>
+            <div class="modal-meta-item">
+                <i class="fas fa-tag"></i>
+                <span><strong>Category:</strong> ${product.category_name || 'Uncategorized'}</span>
+            </div>
+            ${product.created_at ? `
+            <div class="modal-meta-item">
+                <i class="fas fa-calendar"></i>
+                <span><strong>Added:</strong> ${product.created_at}</span>
+            </div>
+            ` : ''}
+        `;
+        
+        modalContent.innerHTML = `
+            <div class="modal-product">
+                ${imagesHtml}
+                
+                <div class="modal-product-info">
+                    <div class="modal-category">${product.category_name || 'Uncategorized'}</div>
+                    <h2 class="modal-title">${product.title}</h2>
+                    
+                    <div class="modal-price-section">
+                        ${priceHtml}
+                    </div>
+                    
+                    <div class="modal-stock ${stockStatus}">
+                        <i class="fas ${stockIcon}"></i>
+                        ${stockText}
+                    </div>
+                    
+                    <div class="modal-description">
+                        <strong>Description:</strong>
+                        <p>${product.description || 'No description available.'}</p>
+                    </div>
+                    
+                    <div class="modal-meta">
+                        ${metaHtml}
+                    </div>
+                    
+                    <div class="modal-actions">
+                        <button class="modal-add-to-cart" onclick="addToCart(${product.id})">
+                            <i class="fas fa-shopping-cart"></i> Add to Cart
+                        </button>
+                        <button class="modal-wishlist" onclick="toggleWishlistModal(${product.id}, this)">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    // Check wishlist status on page load
+    setTimeout(checkWishlistStatus, 500);
+});
+
+// Add to Cart function
+window.addToCart = function(productId) {
+    const btn = event.currentTarget;
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
+    btn.disabled = true;
+    
+    console.log('Adding to cart, product ID:', productId);
+    
+    fetch(`/quick-add/${productId}/`, {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            quantity: 1
+        })
+    })
+    .then(response => {
+        if (!response.ok) {
+            return response.text().then(text => {
+                console.error('Error response:', text);
+                throw new Error(`Server returned ${response.status}`);
+            });
+        }
+        
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+            return response.json();
+        } else {
+            return response.text().then(text => {
+                console.error('Non-JSON response:', text);
+                throw new Error('Server returned non-JSON response');
+            });
+        }
+    })
+    .then(data => {
+        console.log('Success:', data);
+        showNotification(data.message || 'Product added to cart!', 'success');
+        updateCartCount(data.cart_count);
+        
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification(error.message || 'Failed to add to cart', 'error');
+        
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+    });
+};
+
+function updateCartCount(count) {
+    const cartCountElement = document.querySelector('.cart-count');
+    if (cartCountElement) {
+        if (count !== undefined) {
+            cartCountElement.textContent = count;
+        } else {
+            fetch('/api/cart/count/')
+                .then(response => response.json())
+                .then(data => {
+                    cartCountElement.textContent = data.count || 0;
+                })
+                .catch(() => {
+                    const current = parseInt(cartCountElement.textContent) || 0;
+                    cartCountElement.textContent = current + 1;
+                });
+        }
+    }
+}
+
+function moveToWishlistFromCart(itemId) {
+    showNotification('Moving to wishlist...', 'info');
+    
+    fetch(`/cart/move-to-wishlist/${itemId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Item moved to wishlist', 'success');
+            location.reload();
+        } else {
+            showNotification('Failed to move item to wishlist', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('An error occurred', 'error');
+    });
+}
+</script>
+
+{% endblock %}

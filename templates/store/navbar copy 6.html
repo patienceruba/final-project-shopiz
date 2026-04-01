@@ -1,0 +1,2530 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>shopiZ - Premium E-commerce</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0,1" rel="stylesheet">
+    
+    <style>
+        /* ==================== RESET & VARIABLES ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Colors */
+            --primary: #133447;
+            --primary-dark: #0a1f2c;
+            --primary-light: #e8f0f7;
+            --primary-bg: rgba(19, 52, 71, 0.1);
+            --secondary: #7c3aed;
+            --secondary-dark: #6d28d9;
+            --success: #10b981;
+            --success-dark: #059669;
+            --danger: #ef4444;
+            --danger-dark: #dc2626;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --dark-light: #374151;
+            --gray: #6b7280;
+            --gray-light: #9ca3af;
+            --light: #f9fafb;
+            --light-dark: #f3f4f6;
+            --border: #e5e7eb;
+            --white: #ffffff;
+            
+            /* Layout */
+            --header-height: 70px;
+            --navbar-height: 56px;
+            --container-width: 1400px;
+            
+            /* Shadows */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            --shadow-primary: 0 4px 12px rgba(19, 52, 71, 0.25);
+            
+            /* Border Radius */
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+            --radius-full: 9999px;
+            
+            /* Transitions */
+            --transition-fast: 0.2s ease;
+            --transition-normal: 0.3s ease;
+            --transition-slow: 0.5s ease;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        /* ==================== HEADER STYLES ==================== */
+        .header {
+            position: sticky;
+            top: 0;
+            background: var(--white);
+            box-shadow: var(--shadow-sm);
+            z-index: 1000;
+            transition: var(--transition-normal);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-container {
+            max-width: var(--container-width);
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+
+        /* Left Section */
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* Mobile Menu Toggle */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            z-index: 100;
+            border-radius: var(--radius-md);
+            transition: var(--transition-fast);
+        }
+
+        .menu-toggle:hover {
+            background: var(--light);
+        }
+
+        .menu-toggle span {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background: var(--dark);
+            margin: 5px 0;
+            transition: var(--transition-fast);
+            border-radius: var(--radius-full);
+        }
+
+        /* Brand */
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .brand-icon {
+            font-size: 1.75rem;
+            color: var(--primary);
+            transition: var(--transition-fast);
+        }
+
+        .brand:hover .brand-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .brand-text {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-text span {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Search Box */
+        .desktop-search {
+            flex: 1;
+            max-width: 500px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: var(--light);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+            transition: var(--transition-normal);
+        }
+
+        .search-box:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+            background: var(--white);
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.75rem 1.25rem;
+            border: none;
+            background: transparent;
+            font-size: 0.875rem;
+            outline: none;
+            color: var(--dark);
+        }
+
+        .search-input::placeholder {
+            color: var(--gray-light);
+        }
+
+        .search-btn {
+            padding: 0.75rem 1.25rem;
+            background: transparent;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .search-btn:hover {
+            color: var(--primary);
+        }
+
+        /* Header Right */
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        /* ==================== COMBINED ACTIONS DROPDOWN (MOBILE) ==================== */
+        .actions-dropdown {
+            display: none;
+            position: relative;
+        }
+
+        .actions-trigger {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-full);
+            background: var(--light);
+            border: 2px solid var(--border);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-fast);
+            position: relative;
+        }
+
+        .actions-trigger i {
+            font-size: 1.25rem;
+            color: var(--gray);
+        }
+
+        .actions-trigger:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .actions-trigger:hover i {
+            color: var(--primary);
+        }
+
+        .total-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            min-width: 18px;
+            height: 18px;
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+        }
+
+        .actions-menu {
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--white);
+            z-index: 1001;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .actions-dropdown.active .actions-menu {
+            transform: translateX(0);
+        }
+
+        .actions-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            color: var(--dark);
+            text-decoration: none;
+            transition: var(--transition-fast);
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+        }
+
+        .actions-item i {
+            width: 24px;
+            font-size: 1.25rem;
+            color: var(--gray);
+        }
+
+        .actions-item span:not(.item-badge) {
+            flex: 1;
+            font-size: 1rem;
+        }
+
+        .actions-item:hover {
+            background: var(--light);
+            color: var(--primary);
+        }
+
+        .actions-item:hover i {
+            color: var(--primary);
+        }
+
+        .item-badge {
+            background: var(--danger);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            min-width: 20px;
+            height: 20px;
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 6px;
+        }
+
+        .submenu-icon {
+            font-size: 0.75rem !important;
+            margin-left: auto;
+            width: auto !important;
+        }
+
+        .actions-divider {
+            height: 8px;
+            background: var(--light);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Profile Item in Menu */
+        .profile-info-mini {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+        }
+
+        .profile-img-mini {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-full);
+            object-fit: cover;
+        }
+
+        .profile-icon-mini {
+            font-size: 2rem;
+            color: var(--gray);
+        }
+
+        .profile-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-name {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--dark);
+        }
+
+        .profile-email {
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        /* Submenus */
+        .notifications-submenu,
+        .profile-submenu {
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--white);
+            z-index: 1002;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .notifications-submenu.active,
+        .profile-submenu.active {
+            transform: translateX(0);
+        }
+
+        .submenu-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--white);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-fast);
+        }
+
+        .back-btn:hover {
+            background: var(--light);
+        }
+
+        .back-btn i {
+            font-size: 1.25rem;
+            color: var(--gray);
+        }
+
+        .submenu-header h4 {
+            flex: 1;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .submenu-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            color: var(--dark);
+            text-decoration: none;
+            transition: var(--transition-fast);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .submenu-item i {
+            width: 24px;
+            font-size: 1.25rem;
+            color: var(--gray);
+        }
+
+        .submenu-item:hover {
+            background: var(--light);
+            color: var(--primary);
+        }
+
+        .submenu-item:hover i {
+            color: var(--primary);
+        }
+
+        .submenu-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 0.5rem 0;
+        }
+
+        .logout-item {
+            color: var(--danger);
+        }
+
+        .logout-item i {
+            color: var(--danger);
+        }
+
+        /* Desktop Actions - visible on larger screens */
+        .desktop-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .action-link {
+            position: relative;
+            color: var(--gray);
+            text-decoration: none;
+            font-size: 1.25rem;
+            transition: var(--transition-fast);
+            padding: 0.5rem;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-link:hover {
+            color: var(--primary);
+            background: var(--light);
+            transform: translateY(-2px);
+        }
+
+        .action-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            min-width: 18px;
+            height: 18px;
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Profile Dropdown Desktop */
+        .profile-dropdown {
+            position: relative;
+        }
+
+        .profile-trigger {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-full);
+            background: var(--light);
+            border: 2px solid var(--border);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-fast);
+            overflow: hidden;
+        }
+
+        .profile-trigger:hover {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .profile-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-icon {
+            font-size: 1.5rem;
+            color: var(--gray);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-xl);
+            min-width: 220px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: var(--transition-normal);
+            z-index: 1000;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .profile-dropdown.active .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: var(--dark);
+            text-decoration: none;
+            transition: var(--transition-fast);
+            font-size: 0.875rem;
+        }
+
+        .dropdown-item:hover {
+            background: var(--light);
+            color: var(--primary);
+            padding-left: 1.25rem;
+        }
+
+        .dropdown-item i {
+            width: 20px;
+            font-size: 1rem;
+            color: var(--gray);
+        }
+
+        .dropdown-item:hover i {
+            color: var(--primary);
+        }
+
+        /* Notification Bell Desktop */
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .notification-dropdown {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            width: 340px;
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-xl);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: var(--transition-normal);
+            z-index: 1000;
+            border: 1px solid var(--border);
+            max-height: 500px;
+            overflow: hidden;
+        }
+
+        .notification-bell.active .notification-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .notification-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--white);
+        }
+
+        .notification-header h4 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .mark-all-read {
+            font-size: 0.75rem;
+            color: var(--primary);
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition-fast);
+        }
+
+        .mark-all-read:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        .notification-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            padding: 0.875rem 1rem;
+            border-bottom: 1px solid var(--border);
+            transition: var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .notification-item.unread {
+            background: var(--primary-light);
+            border-left: 3px solid var(--primary);
+        }
+
+        .notification-item:hover {
+            background: var(--light);
+        }
+
+        .notification-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: var(--dark);
+        }
+
+        .notification-message {
+            font-size: 0.75rem;
+            color: var(--gray);
+            line-height: 1.4;
+        }
+
+        .notification-time {
+            font-size: 0.7rem;
+            color: var(--gray-light);
+            margin-top: 0.5rem;
+        }
+
+        .empty-notifications {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray);
+            font-size: 0.875rem;
+        }
+
+        /* Login Button */
+        .login-btn {
+            padding: 0.625rem 1.25rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            text-decoration: none;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: var(--transition-normal);
+            border: none;
+            cursor: pointer;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-primary);
+        }
+
+        /* Toast Notification */
+        .toast-notification {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: var(--white);
+            padding: 1rem 1.25rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-xl);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 10001;
+            animation: slideInLeft 0.3s ease;
+            border-left: 4px solid var(--success);
+            max-width: 400px;
+        }
+
+        .toast-notification.toast-success {
+            border-left-color: var(--success);
+        }
+
+        .toast-notification.toast-error {
+            border-left-color: var(--danger);
+        }
+
+        .toast-notification.toast-info {
+            border-left-color: var(--primary);
+        }
+
+        .toast-notification i {
+            font-size: 1.25rem;
+        }
+
+        .toast-success i { color: var(--success); }
+        .toast-error i { color: var(--danger); }
+        .toast-info i { color: var(--primary); }
+
+        @keyframes slideInLeft {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOutLeft {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+        }
+
+        /* ==================== NAVBAR STYLES ==================== */
+        .navbar {
+            position: sticky;
+            top: var(--header-height);
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            z-index: 999;
+            transition: var(--transition-normal);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .nav-container {
+            max-width: var(--container-width);
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: var(--navbar-height);
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            color: var(--gray);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.875rem;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0;
+            position: relative;
+        }
+
+        .nav-link:hover,
+        .nav-item.active .nav-link {
+            color: var(--primary);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--primary);
+            border-radius: var(--radius-full);
+        }
+
+        .dropdown-icon {
+            font-size: 0.7rem;
+            transition: var(--transition-fast);
+        }
+
+        .nav-item.dropdown:hover .dropdown-icon {
+            transform: rotate(180deg);
+        }
+
+        .nav-item.dropdown .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: var(--white);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            min-width: 220px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: var(--transition-normal);
+            z-index: 1000;
+            border: 1px solid var(--border);
+            padding: 0.5rem 0;
+        }
+
+        .nav-item.dropdown:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-link {
+            display: block;
+            padding: 0.625rem 1rem;
+            color: var(--dark);
+            text-decoration: none;
+            transition: var(--transition-fast);
+            font-size: 0.875rem;
+        }
+
+        .dropdown-link:hover {
+            background: var(--light);
+            color: var(--primary);
+            padding-left: 1.25rem;
+        }
+
+        /* Mobile Search */
+        .mobile-search {
+            display: none;
+        }
+
+        /* ==================== CHATBOT STYLES ==================== */
+        .chatbot-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            cursor: pointer;
+            box-shadow: var(--shadow-xl);
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            transition: var(--transition-normal);
+            animation: pulse 2s infinite;
+        }
+
+        .chatbot-btn:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-primary);
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(19, 52, 71, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(19, 52, 71, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(19, 52, 71, 0); }
+        }
+
+        .chat-wrapper {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 380px;
+            height: 500px;
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xl);
+            display: none !important;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 10000;
+            border: 1px solid var(--border);
+            animation: slideUp 0.3s ease;
+        }
+
+        .chat-wrapper.active {
+            display: flex !important;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chat-header {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            position: relative;
+        }
+
+        .chat-avatar {
+            width: 45px;
+            height: 45px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+        }
+
+        .chat-avatar span {
+            font-size: 1.5rem;
+        }
+
+        .chat-info {
+            flex: 1;
+        }
+
+        .chat-info h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0 0 4px 0;
+        }
+
+        .chat-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.7rem;
+            opacity: 0.9;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: var(--radius-full);
+            background: #ef4444;
+            transition: var(--transition-fast);
+        }
+
+        .status-dot.online {
+            background: #10b981;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .chat-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 8px;
+        }
+
+        .clear-chat-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-fast);
+        }
+
+        .clear-chat-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            background: var(--light);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            display: flex;
+            animation: messageIn 0.3s ease;
+        }
+
+        @keyframes messageIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.received {
+            justify-content: flex-start;
+        }
+
+        .message.sent {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .message.received .message-content {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+            color: var(--dark);
+        }
+
+        .message.sent .message-content {
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 0.65rem;
+            opacity: 0.7;
+            display: block;
+            margin-top: 4px;
+        }
+
+        .chat-footer {
+            padding: 1rem;
+            background: var(--white);
+            border-top: 1px solid var(--border);
+        }
+
+        .chat-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-full);
+            outline: none;
+            font-size: 0.875rem;
+            transition: var(--transition-fast);
+        }
+
+        .chat-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .chat-send {
+            width: 42px;
+            height: 42px;
+            border-radius: var(--radius-full);
+            background: var(--primary);
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-fast);
+        }
+
+        .chat-send:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+        }
+
+        .chat-send:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Confirm Modal */
+        .confirm-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 20000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .confirm-modal.active {
+            display: flex;
+        }
+
+        .confirm-content {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            max-width: 340px;
+            width: 90%;
+            text-align: center;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .confirm-icon {
+            font-size: 3rem;
+            color: var(--warning);
+            margin-bottom: 1rem;
+        }
+
+        .confirm-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .confirm-message {
+            font-size: 0.875rem;
+            color: var(--gray);
+            margin-bottom: 1.5rem;
+        }
+
+        .confirm-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .confirm-btn {
+            padding: 0.625rem 1.25rem;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: var(--transition-fast);
+        }
+
+        .confirm-cancel {
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .confirm-cancel:hover {
+            background: var(--border);
+        }
+
+        .confirm-confirm {
+            background: var(--danger);
+            color: white;
+        }
+
+        .confirm-confirm:hover {
+            background: var(--danger-dark);
+            transform: translateY(-2px);
+        }
+
+        /* Back to Top Button */
+        .back-to-top-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all var(--transition-normal);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            box-shadow: var(--shadow-md);
+        }
+
+        .back-to-top-btn.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .back-to-top-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .back-to-top-btn i {
+            font-size: 1.25rem;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--light);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray-light);
+            border-radius: var(--radius-full);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray);
+        }
+
+        /* ==================== RESPONSIVE DESIGN ==================== */
+        @media (max-width: 1024px) {
+            .desktop-search {
+                display: none;
+            }
+            
+            .mobile-search {
+                display: block;
+                width: 100%;
+                padding: 0.75rem 1rem;
+                background: var(--white);
+                border-bottom: 1px solid var(--border);
+            }
+            
+            .nav-container {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 0;
+                height: auto;
+            }
+            
+            .navbar {
+                top: auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            :root {
+                --header-height: 60px;
+            }
+            
+            .header-container {
+                padding: 0 1rem;
+                gap: 1rem;
+            }
+            
+            .brand-text {
+                font-size: 1.25rem;
+            }
+            
+            .brand-icon {
+                font-size: 1.5rem;
+            }
+            
+            .menu-toggle {
+                display: block;
+            }
+            
+            .desktop-actions {
+                display: none;
+            }
+            
+            .actions-dropdown {
+                display: block;
+            }
+            
+            .nav-menu {
+                position: fixed;
+                top: calc(var(--header-height) + var(--navbar-height));
+                left: -100%;
+                width: 100%;
+                height: calc(100vh - var(--header-height) - var(--navbar-height));
+                background: var(--white);
+                flex-direction: column;
+                align-items: stretch;
+                padding: 1rem;
+                overflow-y: auto;
+                transition: left 0.3s ease;
+                z-index: 998;
+                gap: 0;
+            }
+            
+            .nav-menu.active {
+                left: 0;
+            }
+            
+            .nav-item {
+                width: 100%;
+                border-bottom: 1px solid var(--border);
+            }
+            
+            .nav-link {
+                padding: 1rem;
+                justify-content: space-between;
+            }
+            
+            .nav-item.dropdown .dropdown-menu {
+                position: static;
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+                box-shadow: none;
+                display: none;
+                padding-left: 1rem;
+                background: var(--light);
+                border: none;
+                margin-top: 0;
+            }
+            
+            .nav-item.dropdown.active .dropdown-menu {
+                display: block;
+            }
+            
+            .nav-item.dropdown:hover .dropdown-menu {
+                display: none;
+            }
+            
+            .chat-wrapper {
+                width: calc(100% - 2rem);
+                right: 1rem;
+                left: 1rem;
+                bottom: 90px;
+                height: 60vh;
+            }
+            
+            .toast-notification {
+                left: 1rem;
+                right: 1rem;
+                max-width: none;
+            }
+            
+            .back-to-top-btn {
+                bottom: 20px;
+                left: 20px;
+                width: 45px;
+                height: 45px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header-right {
+                gap: 0.5rem;
+            }
+            
+            .profile-trigger {
+                width: 36px;
+                height: 36px;
+            }
+            
+            .profile-icon {
+                font-size: 1.25rem;
+            }
+            
+            .login-btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.75rem;
+            }
+            
+            .chat-wrapper {
+                height: 70vh;
+            }
+            
+            .actions-trigger {
+                width: 36px;
+                height: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <!-- Left Section with Menu Toggle -->
+            <div class="header-left">
+                <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                
+                <a href="{% url 'store:home' %}" class="brand">
+                    <i class="fas fa-shopping-bag brand-icon"></i>
+                    <span class="brand-text">shop<span>iZ</span></span>
+                </a>
+            </div>
+
+            <!-- Center Section - Search (Desktop) -->
+            {% if request.resolver_match.url_name in 'home category_room' %}
+            <div class="header-center desktop-search">
+                <form action="{% url 'store:search' %}" method="GET" class="search-box">
+                    <input type="text" name="q" placeholder="Search products..." class="search-input">
+                    <button type="submit" class="search-btn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+
+            <!-- Right Section -->
+            <div class="header-right">
+                {% if request.user.is_authenticated %}
+                    <!-- Combined Actions Dropdown for Mobile -->
+                    <div class="actions-dropdown" id="actionsDropdown">
+                        <button class="actions-trigger" id="actionsTrigger">
+                            <i class="fas fa-ellipsis-v"></i>
+                            <span class="total-badge" id="totalBadge">0</span>
+                        </button>
+                        
+                        <div class="actions-menu" id="actionsMenu">
+                            <!-- Cart Item -->
+                            <a href="{% url 'store:cart' %}" class="actions-item cart-item">
+                                <i class="fas fa-shopping-cart"></i>
+                                <span>Cart</span>
+                                <span class="item-badge cart-count" id="cartCountMobile">0</span>
+                            </a>
+                            
+                            <!-- Orders Item -->
+                            <a href="{% url 'store:order-list' %}" class="actions-item orders-item">
+                                <i class="fas fa-receipt"></i>
+                                <span>Orders</span>
+                                <span class="item-badge order-count" id="orderCountMobile">{{ order_count|default:"0" }}</span>
+                            </a>
+                            
+                            <!-- Wishlist Item -->
+                            <a href="{% url 'store:wishlist' %}" class="actions-item wishlist-item">
+                                <i class="fas fa-heart"></i>
+                                <span>Wishlist</span>
+                                <span class="item-badge wishlist-count" id="wishlistCountMobile">{{ wishlist_count|default:"0" }}</span>
+                            </a>
+                            
+                            <!-- Notifications Item with Dropdown -->
+                            <div class="actions-item notifications-item" id="notificationsItem">
+                                <i class="fas fa-bell"></i>
+                                <span>Notifications</span>
+                                <span class="item-badge notification-count" id="notificationCountMobile">0</span>
+                                <i class="fas fa-chevron-right submenu-icon"></i>
+                            </div>
+                            
+                            <div class="actions-divider"></div>
+                            
+                            <!-- Profile Item -->
+                            <div class="actions-item profile-item" id="profileItem">
+                                <div class="profile-info-mini">
+                                    {% if profile.profile_picture %}
+                                        <img src="{{ profile.profile_picture.url }}" alt="{{ user.username }}" class="profile-img-mini">
+                                    {% else %}
+                                        <span class="material-symbols-outlined profile-icon-mini">account_circle</span>
+                                    {% endif %}
+                                    <div class="profile-text">
+                                        <span class="profile-name">{{ user.get_full_name|default:user.username }}</span>
+                                        <span class="profile-email">{{ user.email }}</span>
+                                    </div>
+                                </div>
+                                <i class="fas fa-chevron-right submenu-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Notifications Submenu -->
+                    <div class="notifications-submenu" id="notificationsSubmenu">
+                        <div class="submenu-header">
+                            <button class="back-btn" id="backToMain">
+                                <i class="fas fa-arrow-left"></i>
+                            </button>
+                            <h4>Notifications</h4>
+                            <a href="#" class="mark-all-read" id="markAllReadMobile">Mark all</a>
+                        </div>
+                        <div class="notification-list" id="notificationListMobile">
+                            <div class="empty-notifications">
+                                <i class="fas fa-bell-slash"></i>
+                                <p>No notifications yet</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Profile Submenu -->
+                    <div class="profile-submenu" id="profileSubmenu">
+                        <div class="submenu-header">
+                            <button class="back-btn" id="backToMainProfile">
+                                <i class="fas fa-arrow-left"></i>
+                            </button>
+                            <h4>My Account</h4>
+                        </div>
+                        <a href="{% url 'store:profile' %}" class="submenu-item">
+                            <i class="fas fa-user"></i> My Profile
+                        </a>
+                        <a href="{% url 'store:wishlist' %}" class="submenu-item">
+                            <i class="fas fa-heart"></i> Wishlist
+                        </a>
+                        <a href="{% url 'store:order-list' %}" class="submenu-item">
+                            <i class="fas fa-receipt"></i> Orders
+                        </a>
+                        <div class="submenu-divider"></div>
+                        <a href="{% url 'logout' %}" class="submenu-item logout-item" onclick="clearAllChatHistory()">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                    
+                    <!-- Desktop Actions (visible on larger screens) -->
+                    <div class="desktop-actions">
+                        <a href="{% url 'store:cart' %}" class="action-link">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="action-badge cart-count" id="cartCountDesktop">0</span>
+                        </a>
+                        <a href="{% url 'store:order-list' %}" class="action-link">
+                            <i class="fas fa-receipt"></i>
+                            <span class="action-badge order-count" id="orderCountDesktop">{{ order_count|default:"0" }}</span>
+                        </a>
+                        <div class="notification-bell" id="notificationBellDesktop">
+                            <i class="fas fa-bell action-link" style="margin: 0;"></i>
+                            <span class="action-badge notification-count" id="notificationCountDesktop">0</span>
+                            <div class="notification-dropdown" id="notificationDropdownDesktop">
+                                <div class="notification-header">
+                                    <h4>Notifications</h4>
+                                    <a href="#" class="mark-all-read" id="markAllReadDesktop">Mark all as read</a>
+                                </div>
+                                <div class="notification-list" id="notificationListDesktop">
+                                    <div class="empty-notifications">
+                                        <i class="fas fa-bell-slash"></i>
+                                        <p>No notifications yet</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="profile-dropdown">
+                            <button class="profile-trigger" id="profileTriggerDesktop">
+                                {% if profile.profile_picture %}
+                                    <img src="{{ profile.profile_picture.url }}" alt="{{ user.username }}" class="profile-img">
+                                {% else %}
+                                    <span class="material-symbols-outlined profile-icon">account_circle</span>
+                                {% endif %}
+                            </button>
+                            <div class="dropdown-menu" id="profileMenuDesktop">
+                                <a href="{% url 'store:profile' %}" class="dropdown-item">
+                                    <i class="fas fa-user"></i> My Profile
+                                </a>
+                                <a href="{% url 'store:wishlist' %}" class="dropdown-item">
+                                    <i class="fas fa-heart"></i> Wishlist
+                                </a>
+                                <a href="{% url 'store:order-list' %}" class="dropdown-item">
+                                    <i class="fas fa-receipt"></i> Orders
+                                </a>
+                                <div class="dropdown-divider" style="height: 1px; background: var(--border); margin: 0.5rem 0;"></div>
+                                <a href="{% url 'logout' %}" class="dropdown-item" onclick="clearAllChatHistory()">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{% url 'login' %}" class="login-btn">Sign In</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Search (Visible on mobile) -->
+    {% if request.resolver_match.url_name in 'home category_room' %}
+    <div class="mobile-search">
+        <form action="{% url 'store:search' %}" method="GET" class="search-box">
+            <input type="text" name="q" placeholder="Search products..." class="search-input">
+            <button type="submit" class="search-btn">
+                <i class="fas fa-search"></i>
+            </button>
+        </form>
+    </div>
+    {% endif %}
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <!-- Navigation Menu -->
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-item">
+                    <a href="{% url 'store:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                        <i class="fas fa-home"></i> Home
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a href="{% url 'store:about-us' %}" class="nav-link {% if request.resolver_match.url_name == 'about-us' %}active{% endif %}">
+                        <i class="fas fa-info-circle"></i> About Us
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a href="{% url 'send_email_manual' %}" class="nav-link {% if request.resolver_match.url_name == 'send_email_manual' %}active{% endif %}">
+                        <i class="fas fa-envelope"></i> Contact
+                    </a>
+                </li>
+                
+                <!-- Categories Dropdown -->
+                <li class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle">
+                        <i class="fas fa-th-large"></i> Categories 
+                        <i class="fas fa-chevron-down dropdown-icon"></i>
+                    </a>
+                    
+                    <ul class="dropdown-menu">
+                        {% if categories %}
+                            {% for categ in categories %}
+                            <li>
+                                <a href="{% url 'store:category_room' categ.id %}" class="dropdown-link">
+                                    <i class="fas fa-tag" style="font-size: 0.75rem; margin-right: 8px;"></i>
+                                    {{ categ.name }}
+                                </a>
+                            </li>
+                            {% endfor %}
+                        {% else %}
+                            <li><a href="#" class="dropdown-link">No categories available</a></li>
+                        {% endif %}
+                    </ul>
+                </li>
+
+                <!-- Vendor/Admin Links -->
+                {% if request.user.is_authenticated %}
+                    {% if request.user.role == 'vendor' or request.user.role == 'admin' %}
+                    <li class="nav-item">
+                        <a href="{% url 'admin-panel' %}" class="nav-link">
+                            <i class="fas fa-chart-line"></i> Vendor Dashboard
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% if request.user.role == 'admin' %}
+                    <li class="nav-item">
+                        <a href="/admin/" target="_blank" class="nav-link">
+                            <i class="fas fa-crown"></i> Admin Panel
+                        </a>
+                    </li>
+                    {% endif %}
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Chatbot Button -->
+    <button class="chatbot-btn" id="chatbotBtn" aria-label="Chat with AI Assistant">
+        <span class="material-symbols-outlined">chat</span>
+    </button>
+
+    <!-- Chatbot Wrapper -->
+    <div class="chat-wrapper" id="chatWrapper" data-username="{{ request.user.username|default:'guest' }}">
+        <div class="chat-header">
+            <div class="chat-avatar">
+                <span class="material-symbols-outlined">smart_toy</span>
+            </div>
+            <div class="chat-info">
+                <h3>AI Shopping Assistant</h3>
+                <div class="chat-status">
+                    <span class="status-dot" id="statusDot"></span>
+                    <span class="status-text" id="statusText">Connecting...</span>
+                </div>
+            </div>
+            <div class="chat-actions">
+                <button class="clear-chat-btn" id="clearChatBtn" title="Clear chat history">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            </div>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message received">
+                <div class="message-content">
+                    <p>👋 Hello! I'm your AI shopping assistant. I can help you find products, answer questions, and assist with your shopping experience. How can I help you today?</p>
+                    <span class="message-time" id="currentTime"></span>
+                </div>
+            </div>
+        </div>
+        <div class="chat-footer">
+            <form class="chat-form" id="chatForm">
+                <input type="text" 
+                       class="chat-input" 
+                       id="chatInput" 
+                       placeholder="Type your message here..." 
+                       autocomplete="off"
+                       required>
+                <button type="submit" class="chat-send" id="chatSend">
+                    <span class="material-symbols-outlined">send</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirm Clear Modal -->
+    <div class="confirm-modal" id="confirmModal">
+        <div class="confirm-content">
+            <div class="confirm-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3 class="confirm-title">Clear Chat History?</h3>
+            <p class="confirm-message">This will permanently delete all your chat messages. This action cannot be undone.</p>
+            <div class="confirm-actions">
+                <button class="confirm-btn confirm-cancel" id="cancelClearBtn">Cancel</button>
+                <button class="confirm-btn confirm-confirm" id="confirmClearBtn">Clear All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back to Top Button -->
+    <button class="back-to-top-btn" id="backToTopBtn" aria-label="Back to top">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <script>
+    (function() {
+        'use strict';
+        
+        // ==================== CSRF Token Helper ====================
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // ==================== Toast Notification ====================
+        function showToast(message, type = 'success') {
+            const existingToast = document.querySelector('.toast-notification');
+            if (existingToast) existingToast.remove();
+            
+            const toast = document.createElement('div');
+            toast.className = `toast-notification toast-${type}`;
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                info: 'fa-info-circle'
+            };
+            toast.innerHTML = `
+                <i class="fas ${icons[type] || icons.info}"></i>
+                <span>${escapeHtml(message)}</span>
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideOutLeft 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ==================== REAL-TIME NOTIFICATIONS ====================
+        let notificationSocket = null;
+        let notifications = [];
+        
+        function connectNotifications() {
+            const protocol = window.location.protocol === "https:" ? "wss" : "ws";
+            const wsUrl = `${protocol}://${window.location.host}/ws/notifications/`;
+            
+            try {
+                notificationSocket = new WebSocket(wsUrl);
+                
+                notificationSocket.onopen = function() {
+                    console.log('🔔 Notification WebSocket connected');
+                };
+                
+                notificationSocket.onmessage = function(e) {
+                    try {
+                        const data = JSON.parse(e.data);
+                        handleNotification(data);
+                    } catch (error) {
+                        console.error('Error parsing notification:', error);
+                    }
+                };
+                
+                notificationSocket.onclose = function() {
+                    console.log('Notification WebSocket disconnected, reconnecting...');
+                    setTimeout(connectNotifications, 3000);
+                };
+                
+                notificationSocket.onerror = function(error) {
+                    console.error('Notification WebSocket error:', error);
+                };
+            } catch (error) {
+                console.error('Error creating notification WebSocket:', error);
+            }
+        }
+        
+        function handleNotification(data) {
+            if (data.type === 'cart_update') {
+                updateCartCount(data.cart_count);
+                showToast('Cart updated!', 'info');
+            } else if (data.type === 'order_update') {
+                addNotification({
+                    title: 'Order Update',
+                    message: data.message,
+                    time: new Date(),
+                    unread: true
+                });
+                showToast(data.message, 'success');
+            } else if (data.type === 'price_drop') {
+                addNotification({
+                    title: '💰 Price Drop!',
+                    message: `${data.product_title} has dropped in price!`,
+                    time: new Date(),
+                    unread: true
+                });
+                showToast(`${data.product_title} price dropped!`, 'success');
+            } else if (data.type === 'back_in_stock') {
+                addNotification({
+                    title: '📦 Back in Stock!',
+                    message: `${data.product_title} is back in stock!`,
+                    time: new Date(),
+                    unread: true
+                });
+                showToast(`${data.product_title} is back in stock!`, 'success');
+            }
+        }
+        
+        function updateCartCount(count) {
+            const cartCountElements = document.querySelectorAll('.cart-count');
+            cartCountElements.forEach(el => {
+                el.textContent = count;
+                el.style.display = count > 0 ? 'flex' : 'none';
+            });
+            updateTotalBadge();
+        }
+        
+        function addNotification(notification) {
+            notifications.unshift(notification);
+            if (notifications.length > 20) notifications.pop();
+            updateAllNotificationUI();
+            updateNotificationCount();
+        }
+        
+        function updateAllNotificationUI() {
+            updateNotificationUI('notificationListDesktop');
+            updateNotificationUI('notificationListMobile');
+        }
+        
+        function updateNotificationUI(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            
+            if (notifications.length === 0) {
+                container.innerHTML = '<div class="empty-notifications"><i class="fas fa-bell-slash"></i><p>No notifications yet</p></div>';
+                return;
+            }
+            
+            container.innerHTML = notifications.map((notif, index) => `
+                <div class="notification-item ${notif.unread ? 'unread' : ''}" 
+                     onclick="markNotificationRead(${index})">
+                    <div class="notification-title">${escapeHtml(notif.title)}</div>
+                    <div class="notification-message">${escapeHtml(notif.message)}</div>
+                    <div class="notification-time">${formatTime(notif.time)}</div>
+                </div>
+            `).join('');
+        }
+        
+        function updateNotificationCount() {
+            const unreadCount = notifications.filter(n => n.unread).length;
+            const countElements = document.querySelectorAll('.notification-count');
+            countElements.forEach(el => {
+                el.textContent = unreadCount;
+                el.style.display = unreadCount > 0 ? 'flex' : 'none';
+            });
+            updateTotalBadge();
+        }
+        
+        function formatTime(date) {
+            const now = new Date();
+            const diff = now - date;
+            if (diff < 60000) return 'Just now';
+            if (diff < 3600000) return `${Math.floor(diff / 60000)} minutes ago`;
+            if (diff < 86400000) return `${Math.floor(diff / 3600000)} hours ago`;
+            return date.toLocaleDateString();
+        }
+        
+        function markAllNotificationsRead() {
+            notifications.forEach(n => n.unread = false);
+            updateAllNotificationUI();
+            updateNotificationCount();
+            showToast('All notifications marked as read', 'info');
+        }
+        
+        function updateTotalBadge() {
+            const cartCount = parseInt(document.querySelector('.cart-count')?.textContent || '0');
+            const orderCount = parseInt(document.querySelector('.order-count')?.textContent || '0');
+            const notifCount = parseInt(document.querySelector('.notification-count')?.textContent || '0');
+            const total = cartCount + orderCount + notifCount;
+            
+            const totalBadge = document.getElementById('totalBadge');
+            if (totalBadge) {
+                totalBadge.textContent = total;
+                totalBadge.style.display = total > 0 ? 'flex' : 'none';
+            }
+        }
+        
+        // ==================== CHATBOT FUNCTIONALITY ====================
+        const chatBtn = document.getElementById('chatbotBtn');
+        const chatWrap = document.getElementById('chatWrapper');
+        const chatForm = document.getElementById('chatForm');
+        const chatInput = document.getElementById('chatInput');
+        const chatSend = document.getElementById('chatSend');
+        const chatMessages = document.getElementById('chatMessages');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const currentTimeSpan = document.getElementById('currentTime');
+        const clearChatBtn = document.getElementById('clearChatBtn');
+        const confirmModal = document.getElementById('confirmModal');
+        const confirmClearBtn = document.getElementById('confirmClearBtn');
+        const cancelClearBtn = document.getElementById('cancelClearBtn');
+        
+        const username = chatWrap?.dataset.username || "guest";
+        const isGuest = username === "guest";
+        let chatHistory = [];
+        let chatSocket = null;
+        let reconnectAttempts = 0;
+        const maxReconnectAttempts = 5;
+        
+        // Load chat history
+        if (!isGuest) {
+            try {
+                const savedHistory = localStorage.getItem(`chatHistory_${username}`);
+                if (savedHistory) {
+                    chatHistory = JSON.parse(savedHistory);
+                    if (chatMessages) {
+                        chatMessages.innerHTML = '';
+                        chatHistory.forEach(msg => addMessageToUI(msg.content, msg.isUser, false));
+                    }
+                }
+            } catch (e) {
+                console.log('Error loading chat history:', e);
+            }
+        }
+        
+        // Update current time
+        function updateCurrentTime() {
+            if (currentTimeSpan) {
+                const now = new Date();
+                currentTimeSpan.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+        }
+        updateCurrentTime();
+        setInterval(updateCurrentTime, 60000);
+        
+        // Scroll to bottom
+        function scrollToBottom() {
+            if (chatMessages) {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+        
+        // Add message to UI
+        function addMessageToUI(content, isUser = false, saveToHistory = true) {
+            if (!chatMessages) return;
+
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', isUser ? 'sent' : 'received');
+
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            messageDiv.innerHTML = `
+                <div class="message-content">
+                    <p>${escapeHtml(content)}</p>
+                    <span class="message-time">${timeStr}</span>
+                </div>
+            `;
+
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+
+            if (saveToHistory && !isGuest) {
+                chatHistory.push({ content, isUser, time: timeStr });
+                if (chatHistory.length > 100) chatHistory = chatHistory.slice(-100);
+                saveChatHistory();
+            }
+        }
+        
+        function addMessage(content, isUser = false) {
+            addMessageToUI(content, isUser, true);
+        }
+        
+        function saveChatHistory() {
+            if (!isGuest) {
+                try {
+                    localStorage.setItem(`chatHistory_${username}`, JSON.stringify(chatHistory));
+                } catch (e) {
+                    console.log('Error saving chat history:', e);
+                }
+            }
+        }
+        
+        // Update connection status
+        function updateStatus(connected) {
+            if (statusDot) {
+                statusDot.classList.toggle('online', connected);
+                statusDot.style.backgroundColor = connected ? '#10b981' : '#ef4444';
+            }
+            if (statusText) {
+                statusText.textContent = connected ? 'Online' : 'Offline';
+            }
+        }
+        
+        // Connect WebSocket
+        function connectWebSocket() {
+            const protocol = window.location.protocol === "https:" ? "wss" : "ws";
+            const wsUrl = `${protocol}://${window.location.host}/ws/chat/12345/`;
+            
+            try {
+                chatSocket = new WebSocket(wsUrl);
+                
+                chatSocket.onopen = function() {
+                    updateStatus(true);
+                    reconnectAttempts = 0;
+                    console.log('💬 Chat WebSocket connected');
+                };
+                
+                chatSocket.onmessage = function(e) {
+                    try {
+                        const data = JSON.parse(e.data);
+                        if (data.type === 'clear') {
+                            clearAllChatMessages();
+                            return;
+                        }
+                        if (data.message) {
+                            addMessage(data.message, false);
+                        } else if (data.response) {
+                            addMessage(data.response, false);
+                        } else if (typeof data === 'string') {
+                            addMessage(data, false);
+                        }
+                    } catch (error) {
+                        addMessage(e.data, false);
+                    }
+                };
+                
+                chatSocket.onerror = function(error) {
+                    updateStatus(false);
+                    console.error('Chat WebSocket error:', error);
+                };
+                
+                chatSocket.onclose = function() {
+                    updateStatus(false);
+                    if (reconnectAttempts < maxReconnectAttempts) {
+                        reconnectAttempts++;
+                        setTimeout(connectWebSocket, 3000);
+                    }
+                };
+            } catch (error) {
+                updateStatus(false);
+                console.error('Error creating chat WebSocket:', error);
+            }
+        }
+        
+        // Clear chat functions
+        function showClearConfirmation() {
+            if (confirmModal) confirmModal.classList.add('active');
+        }
+        
+        function hideClearConfirmation() {
+            if (confirmModal) confirmModal.classList.remove('active');
+        }
+        
+        function clearAllChatMessages() {
+            if (chatMessages) {
+                chatMessages.innerHTML = `
+                    <div class="message received">
+                        <div class="message-content">
+                            <p>👋 Hello! I'm your AI shopping assistant. I can help you find products, answer questions, and assist with your shopping experience. How can I help you today?</p>
+                            <span class="message-time">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                        </div>
+                    </div>
+                `;
+            }
+            chatHistory = [];
+            if (!isGuest) {
+                try {
+                    localStorage.removeItem(`chatHistory_${username}`);
+                } catch (e) {}
+            }
+            addSystemMessage('✨ Chat history cleared! Start a new conversation.');
+            hideClearConfirmation();
+        }
+        
+        function addSystemMessage(content) {
+            if (!chatMessages) return;
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', 'received');
+            const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            messageDiv.innerHTML = `
+                <div class="message-content" style="background: #f3f4f6; color: #6b7280; border: 1px solid #e5e7eb;">
+                    <p><i class="fas fa-info-circle"></i> ${escapeHtml(content)}</p>
+                    <span class="message-time">${timeStr}</span>
+                </div>
+            `;
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+        
+        // Initialize WebSocket
+        connectWebSocket();
+        
+        // Chat form submit
+        if (chatForm && chatInput && chatSend) {
+            chatForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const message = chatInput.value.trim();
+                if (!message) return;
+                
+                if (message.toLowerCase() === 'clear' || message.toLowerCase() === 'clear chat') {
+                    showClearConfirmation();
+                    chatInput.value = '';
+                    return;
+                }
+                
+                chatSend.disabled = true;
+                
+                try {
+                    if (chatSocket && chatSocket.readyState === WebSocket.OPEN) {
+                        chatSocket.send(JSON.stringify({ message: message }));
+                        addMessage(message, true);
+                    } else {
+                        addMessage(message, true);
+                        setTimeout(() => {
+                            addMessage("Thanks for your message! I'll help you find what you're looking for.", false);
+                        }, 500);
+                    }
+                    chatInput.value = '';
+                } catch (error) {
+                    console.error('Error sending message:', error);
+                    addMessage('Sorry, I encountered an error. Please try again.', false);
+                } finally {
+                    setTimeout(() => { chatSend.disabled = false; }, 500);
+                }
+            });
+            
+            chatInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    chatForm.dispatchEvent(new Event('submit'));
+                }
+            });
+            
+            chatInput.addEventListener('input', function() {
+                chatSend.disabled = this.value.trim() === '';
+            });
+        }
+        
+        // Clear chat button
+        if (clearChatBtn) {
+            clearChatBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                showClearConfirmation();
+            });
+        }
+        
+        if (confirmClearBtn) {
+            confirmClearBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                clearAllChatMessages();
+            });
+        }
+        
+        if (cancelClearBtn) {
+            cancelClearBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                hideClearConfirmation();
+            });
+        }
+        
+        if (confirmModal) {
+            confirmModal.addEventListener('click', function(e) {
+                if (e.target === confirmModal) hideClearConfirmation();
+            });
+        }
+        
+        // Chatbot toggle
+        if (chatBtn && chatWrap) {
+            chatBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                chatWrap.classList.toggle('active');
+                if (chatWrap.classList.contains('active') && chatInput) {
+                    setTimeout(() => chatInput.focus(), 300);
+                }
+            });
+            
+            document.addEventListener('click', function(e) {
+                if (chatWrap && !chatWrap.contains(e.target) && !chatBtn.contains(e.target)) {
+                    if (chatWrap.classList.contains('active')) {
+                        chatWrap.classList.remove('active');
+                    }
+                }
+            });
+            
+            if (chatWrap) {
+                chatWrap.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                });
+            }
+        }
+        
+        // ==================== UI INTERACTIONS ====================
+        // Mobile menu toggle
+        const menuToggle = document.getElementById('menuToggle');
+        const navMenu = document.getElementById('navMenu');
+        
+        if (menuToggle && navMenu) {
+            menuToggle.addEventListener('click', function() {
+                navMenu.classList.toggle('active');
+                const spans = this.querySelectorAll('span');
+                if (navMenu.classList.contains('active')) {
+                    spans[0].style.transform = 'rotate(45deg) translate(6px, 6px)';
+                    spans[1].style.opacity = '0';
+                    spans[2].style.transform = 'rotate(-45deg) translate(6px, -6px)';
+                } else {
+                    spans[0].style.transform = 'none';
+                    spans[1].style.opacity = '1';
+                    spans[2].style.transform = 'none';
+                }
+            });
+        }
+        
+        // Combined Actions Dropdown
+        const actionsDropdown = document.getElementById('actionsDropdown');
+        const actionsTrigger = document.getElementById('actionsTrigger');
+        const actionsMenu = document.getElementById('actionsMenu');
+        const notificationsItem = document.getElementById('notificationsItem');
+        const notificationsSubmenu = document.getElementById('notificationsSubmenu');
+        const profileItem = document.getElementById('profileItem');
+        const profileSubmenu = document.getElementById('profileSubmenu');
+        const backToMain = document.getElementById('backToMain');
+        const backToMainProfile = document.getElementById('backToMainProfile');
+        
+        if (actionsTrigger && actionsMenu) {
+            actionsTrigger.addEventListener('click', function(e) {
+                e.stopPropagation();
+                actionsDropdown.classList.toggle('active');
+            });
+            
+            document.addEventListener('click', function(e) {
+                if (actionsDropdown && !actionsDropdown.contains(e.target)) {
+                    actionsDropdown.classList.remove('active');
+                    notificationsSubmenu?.classList.remove('active');
+                    profileSubmenu?.classList.remove('active');
+                }
+            });
+        }
+        
+        // Open notifications submenu
+        if (notificationsItem && notificationsSubmenu) {
+            notificationsItem.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                notificationsSubmenu.classList.add('active');
+            });
+        }
+        
+        // Open profile submenu
+        if (profileItem && profileSubmenu) {
+            profileItem.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                profileSubmenu.classList.add('active');
+            });
+        }
+        
+        // Back to main menu
+        if (backToMain && notificationsSubmenu) {
+            backToMain.addEventListener('click', function() {
+                notificationsSubmenu.classList.remove('active');
+            });
+        }
+        
+        if (backToMainProfile && profileSubmenu) {
+            backToMainProfile.addEventListener('click', function() {
+                profileSubmenu.classList.remove('active');
+            });
+        }
+        
+        // Profile dropdown desktop
+        const profileTriggerDesktop = document.getElementById('profileTriggerDesktop');
+        const profileMenuDesktop = document.getElementById('profileMenuDesktop');
+        
+        if (profileTriggerDesktop && profileMenuDesktop) {
+            const profileDropdownDesktop = profileTriggerDesktop.closest('.profile-dropdown');
+            
+            profileTriggerDesktop.addEventListener('click', function(e) {
+                e.stopPropagation();
+                profileDropdownDesktop.classList.toggle('active');
+            });
+            
+            document.addEventListener('click', function() {
+                if (profileDropdownDesktop) profileDropdownDesktop.classList.remove('active');
+            });
+        }
+        
+        // Notification bell desktop
+        const notificationBellDesktop = document.getElementById('notificationBellDesktop');
+        if (notificationBellDesktop) {
+            notificationBellDesktop.addEventListener('click', function(e) {
+                e.stopPropagation();
+                this.classList.toggle('active');
+            });
+            
+            document.addEventListener('click', function() {
+                if (notificationBellDesktop) notificationBellDesktop.classList.remove('active');
+            });
+        }
+        
+        // Category dropdown mobile
+        const navDropdowns = document.querySelectorAll('.nav-item.dropdown');
+        navDropdowns.forEach(dropdown => {
+            const toggle = dropdown.querySelector('.dropdown-toggle');
+            if (toggle) {
+                toggle.addEventListener('click', function(e) {
+                    if (window.innerWidth <= 768) {
+                        e.preventDefault();
+                        dropdown.classList.toggle('active');
+                        const icon = this.querySelector('.dropdown-icon');
+                        if (icon) {
+                            icon.style.transform = dropdown.classList.contains('active') ? 'rotate(180deg)' : 'rotate(0)';
+                        }
+                    }
+                });
+            }
+        });
+        
+        // Mark all read buttons
+        const markAllReadDesktop = document.getElementById('markAllReadDesktop');
+        const markAllReadMobile = document.getElementById('markAllReadMobile');
+        
+        if (markAllReadDesktop) {
+            markAllReadDesktop.addEventListener('click', function(e) {
+                e.preventDefault();
+                markAllNotificationsRead();
+            });
+        }
+        
+        if (markAllReadMobile) {
+            markAllReadMobile.addEventListener('click', function(e) {
+                e.preventDefault();
+                markAllNotificationsRead();
+            });
+        }
+        
+        // Back to Top Button
+        const backToTopBtn = document.getElementById('backToTopBtn');
+        if (backToTopBtn) {
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 300) {
+                    backToTopBtn.classList.add('visible');
+                } else {
+                    backToTopBtn.classList.remove('visible');
+                }
+            });
+            
+            backToTopBtn.addEventListener('click', function() {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+        }
+        
+        // Global functions
+        window.markNotificationRead = function(index) {
+            if (notifications[index]) {
+                notifications[index].unread = false;
+                updateAllNotificationUI();
+                updateNotificationCount();
+            }
+        };
+        
+        window.clearAllChatHistory = function() {
+            if (!isGuest) {
+                localStorage.removeItem(`chatHistory_${username}`);
+            }
+            return true;
+        };
+        
+        // Initialize notifications
+        connectNotifications();
+        
+        // Fetch initial counts
+        fetch('/api/cart/count/')
+            .then(response => response.json())
+            .then(data => updateCartCount(data.count))
+            .catch(() => {});
+        
+        // Fetch initial notifications
+        fetch('/api/notifications/')
+            .then(response => response.json())
+            .then(data => {
+                if (data.notifications) {
+                    notifications = data.notifications;
+                    updateAllNotificationUI();
+                    updateNotificationCount();
+                }
+            })
+            .catch(() => {});
+        
+        console.log('🎉 All systems initialized');
+    })();
+    </script>
+</body>
+</html>

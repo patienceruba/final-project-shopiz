@@ -179,15 +179,137 @@ class ReviewForm(forms.ModelForm):
 
 # ==================== ADDRESS FORMS ====================
 
+# class AddressForm(forms.ModelForm):
+#     """Form for shipping/billing addresses"""
+#     COUNTRY_CHOICES = [
+#         ('RW', 'Rwanda'),
+#         ('UG', 'Uganda'),
+#         ('KE', 'Kenya'),
+#         ('TZ', 'Tanzania'),
+#         ('BI', 'Burundi'),
+#         ('CD', 'DR Congo'),
+#     ]
+    
+#     address_type = forms.ChoiceField(
+#         choices=Address.ADDRESS_TYPE_CHOICES,
+#         widget=forms.RadioSelect(attrs={'class': 'address-type-radio'}),
+#         initial='both'
+#     )
+    
+#     full_name = forms.CharField(
+#         max_length=100,
+#         widget=forms.TextInput(attrs={
+#             'class': 'form-control',
+#             'placeholder': 'Full name (e.g., John Doe)'
+#         })
+#     )
+    
+#     phone_number = forms.CharField(
+#         max_length=15,
+#         validators=[
+#             RegexValidator(
+#                 regex=r'^\+?[0-9]{10,15}$',
+#                 message="Enter a valid phone number"
+#             )
+#         ],
+#         widget=forms.TextInput(attrs={
+#             'class': 'form-control',
+#             'placeholder': 'Phone number (e.g., 0788888888)'
+#         })
+#     )
+    
+#     address_line1 = forms.CharField(
+#         max_length=255,
+#         widget=forms.TextInput(attrs={
+#             'class': 'form-control',
+#             'placeholder': 'Street address, P.O. Box'
+#         })
+#     )
+    
+#     address_line2 = forms.CharField(
+#         required=False,
+#         max_length=255,
+#         widget=forms.TextInput(attrs={
+#             'class': 'form-control',
+#             'placeholder': 'Apartment, suite, unit, building (optional)'
+#         })
+#     )
+    
+#     city = forms.CharField(
+#         max_length=100,
+#         widget=forms.TextInput(attrs={
+#             'class': 'form-control',
+#             'placeholder': 'City (e.g., Kigali)'
+#         })
+#     )
+    
+#     state = forms.CharField(
+#         max_length=100,
+#         required=False,
+#         widget=forms.TextInput(attrs={
+#             'class': 'form-control',
+#             'placeholder': 'State/Province (optional)'
+#         })
+#     )
+    
+#     postal_code = forms.CharField(
+#         max_length=20,
+#         required=False,
+#         widget=forms.TextInput(attrs={
+#             'class': 'form-control',
+#             'placeholder': 'Postal code (optional)'
+#         })
+#     )
+    
+#     country = forms.ChoiceField(
+#         choices=COUNTRY_CHOICES,
+#         widget=forms.Select(attrs={'class': 'form-control'})
+#     )
+    
+#     delivery_instructions = forms.CharField(
+#         required=False,
+#         widget=forms.Textarea(attrs={
+#             'class': 'form-control',
+#             'rows': 3,
+#             'placeholder': 'Special delivery instructions (e.g., gate code, landmark)'
+#         })
+#     )
+    
+#     is_default = forms.BooleanField(
+#         required=False,
+#         initial=False,
+#         widget=forms.CheckboxInput(attrs={'class': 'form-check-input'})
+#     )
+    
+#     class Meta:
+#         model = Address
+#         fields = [
+#             'address_type', 'full_name', 'phone_number', 'address_line1',
+#             'address_line2', 'city', 'state', 'postal_code', 'country',
+#             'delivery_instructions', 'is_default'
+#         ]
+    
+#     def clean_phone_number(self):
+#         phone = self.cleaned_data.get('phone_number')
+#         # Remove any non-digit characters
+#         phone = re.sub(r'\D', '', phone)
+#         return phone
+import re
+from django import forms
+from django.core.validators import RegexValidator
+from .models import Address
+
 class AddressForm(forms.ModelForm):
     """Form for shipping/billing addresses"""
+    
+    # Use the actual country names, not codes
     COUNTRY_CHOICES = [
-        ('RW', 'Rwanda'),
-        ('UG', 'Uganda'),
-        ('KE', 'Kenya'),
-        ('TZ', 'Tanzania'),
-        ('BI', 'Burundi'),
-        ('CD', 'DR Congo'),
+        ('Rwanda', 'Rwanda'),
+        ('Uganda', 'Uganda'),
+        ('Kenya', 'Kenya'),
+        ('Tanzania', 'Tanzania'),
+        ('Burundi', 'Burundi'),
+        ('DR Congo', 'DR Congo'),
     ]
     
     address_type = forms.ChoiceField(
@@ -198,31 +320,37 @@ class AddressForm(forms.ModelForm):
     
     full_name = forms.CharField(
         max_length=100,
+        required=True,
         widget=forms.TextInput(attrs={
             'class': 'form-control',
-            'placeholder': 'Full name (e.g., John Doe)'
+            'placeholder': 'Full name (e.g., John Doe)',
+            'required': 'required'
         })
     )
     
     phone_number = forms.CharField(
         max_length=15,
+        required=True,
         validators=[
             RegexValidator(
                 regex=r'^\+?[0-9]{10,15}$',
-                message="Enter a valid phone number"
+                message="Enter a valid phone number (10-15 digits)"
             )
         ],
         widget=forms.TextInput(attrs={
             'class': 'form-control',
-            'placeholder': 'Phone number (e.g., 0788888888)'
+            'placeholder': 'Phone number (e.g., 0788888888)',
+            'required': 'required'
         })
     )
     
     address_line1 = forms.CharField(
         max_length=255,
+        required=True,
         widget=forms.TextInput(attrs={
             'class': 'form-control',
-            'placeholder': 'Street address, P.O. Box'
+            'placeholder': 'Street address, P.O. Box',
+            'required': 'required'
         })
     )
     
@@ -237,9 +365,11 @@ class AddressForm(forms.ModelForm):
     
     city = forms.CharField(
         max_length=100,
+        required=True,
         widget=forms.TextInput(attrs={
             'class': 'form-control',
-            'placeholder': 'City (e.g., Kigali)'
+            'placeholder': 'City (e.g., Kigali)',
+            'required': 'required'
         })
     )
     
@@ -263,7 +393,8 @@ class AddressForm(forms.ModelForm):
     
     country = forms.ChoiceField(
         choices=COUNTRY_CHOICES,
-        widget=forms.Select(attrs={'class': 'form-control'})
+        required=True,
+        widget=forms.Select(attrs={'class': 'form-control', 'required': 'required'})
     )
     
     delivery_instructions = forms.CharField(
@@ -291,48 +422,64 @@ class AddressForm(forms.ModelForm):
     
     def clean_phone_number(self):
         phone = self.cleaned_data.get('phone_number')
-        # Remove any non-digit characters
-        phone = re.sub(r'\D', '', phone)
+        if phone:
+            # Remove any non-digit characters
+            phone = re.sub(r'\D', '', phone)
+            if len(phone) < 10 or len(phone) > 15:
+                raise forms.ValidationError('Phone number must be between 10 and 15 digits')
         return phone
-
+    
+    def clean(self):
+        cleaned_data = super().clean()
+        # If state is empty, set it to city for model compatibility
+        if not cleaned_data.get('state'):
+            cleaned_data['state'] = cleaned_data.get('city', '')
+        return cleaned_data
 # ==================== PAYMENT FORMS ====================
 
+# forms.py - Updated PaymentForm
+
 class PaymentForm(forms.Form):
-    """Form for payment information"""
+    """Form for payment information with proper phone number handling"""
+    
+    # Payment method choices
     PAYMENT_METHOD_CHOICES = [
         ('momo', 'Mobile Money (MTN, Airtel, Tigo)'),
-        ('card', 'Credit/Debit Card (Visa, Mastercard)'),
-        ('bank_transfer', 'Bank Transfer'),
+        ('card', 'Credit/Debit Card'),
         ('cash', 'Cash on Delivery'),
     ]
     
     payment_method = forms.ChoiceField(
         choices=PAYMENT_METHOD_CHOICES,
         widget=forms.RadioSelect(attrs={'class': 'payment-method-radio'}),
-        initial='momo'
+        initial='momo',
+        required=True
     )
     
     phone_number = forms.CharField(
+        max_length=20,
         required=False,
-        validators=[
-            RegexValidator(
-                regex=r'^\+?[0-9]{10,15}$',
-                message="Enter a valid phone number"
-            )
-        ],
+        label="Phone Number",
         widget=forms.TextInput(attrs={
             'class': 'form-control',
-            'placeholder': 'Mobile money number (e.g., 0788888888)',
-            'data-momo': 'true'
-        })
+            'placeholder': '07X XXX XXXX',
+            'id': 'payment_phone_number',
+            'autocomplete': 'tel'
+        }),
+        validators=[
+            RegexValidator(
+                regex=r'^[0-9]{10,12}$',
+                message="Enter a valid phone number (10-12 digits)"
+            )
+        ]
     )
     
+    # Optional card fields
     card_number = forms.CharField(
         required=False,
         widget=forms.TextInput(attrs={
             'class': 'form-control',
-            'placeholder': 'Card number',
-            'data-card': 'true',
+            'placeholder': 'XXXX XXXX XXXX XXXX',
             'autocomplete': 'cc-number'
         })
     )
@@ -342,7 +489,6 @@ class PaymentForm(forms.Form):
         widget=forms.TextInput(attrs={
             'class': 'form-control',
             'placeholder': 'MM/YY',
-            'data-card': 'true',
             'autocomplete': 'cc-exp'
         })
     )
@@ -352,7 +498,6 @@ class PaymentForm(forms.Form):
         widget=forms.PasswordInput(attrs={
             'class': 'form-control',
             'placeholder': 'CVV',
-            'data-card': 'true',
             'autocomplete': 'cc-csc',
             'maxlength': '4'
         })
@@ -363,54 +508,76 @@ class PaymentForm(forms.Form):
         widget=forms.TextInput(attrs={
             'class': 'form-control',
             'placeholder': 'Name on card',
-            'data-card': 'true',
             'autocomplete': 'cc-name'
         })
     )
     
-    save_info = forms.BooleanField(
+    order_id = forms.IntegerField(
         required=False,
-        initial=True,
-        widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}),
-        label="Save payment info for next time"
+        widget=forms.HiddenInput()
     )
     
-    notes = forms.CharField(
-        required=False,
-        widget=forms.Textarea(attrs={
-            'class': 'form-control',
-            'rows': 3,
-            'placeholder': 'Order notes (optional)'
-        })
-    )
+    def clean_phone_number(self):
+        """Clean and validate phone number"""
+        payment_method = self.cleaned_data.get('payment_method')
+        phone_number = self.cleaned_data.get('phone_number')
+        
+        # If payment method is mobile money, phone number is required
+        if payment_method == 'momo':
+            if not phone_number:
+                raise forms.ValidationError("Phone number is required for mobile money payment.")
+            
+            # Clean phone number - remove spaces and special characters
+            phone_number = re.sub(r'\s+', '', phone_number.strip())
+            phone_number = re.sub(r'[^0-9]', '', phone_number)
+            
+            # Validate Rwandan phone number format
+            if len(phone_number) == 9:
+                phone_number = '0' + phone_number
+            elif len(phone_number) == 12 and phone_number.startswith('250'):
+                phone_number = '0' + phone_number[3:]
+            elif len(phone_number) == 13 and phone_number.startswith('+250'):
+                phone_number = '0' + phone_number[4:]
+            
+            # Check if it's a valid Rwandan phone number
+            if not re.match(r'^07[2-9][0-9]{7}$', phone_number):
+                raise forms.ValidationError(
+                    "Enter a valid Rwandan phone number (e.g., 0788888888 or 250788888888)"
+                )
+            
+            return phone_number
+        
+        return phone_number or ''
     
     def clean(self):
+        """Cross-field validation"""
         cleaned_data = super().clean()
         payment_method = cleaned_data.get('payment_method')
         
-        if payment_method == 'momo':
-            phone = cleaned_data.get('phone_number')
-            if not phone:
-                raise forms.ValidationError("Phone number is required for mobile money payment.")
-        
-        elif payment_method == 'card':
+        # Validate card details if card payment is selected
+        if payment_method == 'card':
             card_number = cleaned_data.get('card_number')
             card_expiry = cleaned_data.get('card_expiry')
             card_cvv = cleaned_data.get('card_cvv')
             card_name = cleaned_data.get('card_name')
             
-            if not all([card_number, card_expiry, card_cvv, card_name]):
-                raise forms.ValidationError("All card details are required.")
+            if not card_number:
+                self.add_error('card_number', 'Card number is required.')
+            elif not re.match(r'^[0-9]{15,16}$', re.sub(r'\s', '', card_number)):
+                self.add_error('card_number', 'Invalid card number format.')
             
-            # Basic card validation
-            if not re.match(r'^[0-9]{16}$', card_number.replace(' ', '')):
-                raise forms.ValidationError("Invalid card number format.")
+            if not card_expiry:
+                self.add_error('card_expiry', 'Expiry date is required.')
+            elif not re.match(r'^(0[1-9]|1[0-2])\/([0-9]{2})$', card_expiry):
+                self.add_error('card_expiry', 'Invalid expiry date format. Use MM/YY.')
             
-            if not re.match(r'^(0[1-9]|1[0-2])\/([0-9]{2})$', card_expiry):
-                raise forms.ValidationError("Invalid expiry date format. Use MM/YY.")
+            if not card_cvv:
+                self.add_error('card_cvv', 'CVV is required.')
+            elif not re.match(r'^[0-9]{3,4}$', card_cvv):
+                self.add_error('card_cvv', 'Invalid CVV format.')
             
-            if not re.match(r'^[0-9]{3,4}$', card_cvv):
-                raise forms.ValidationError("Invalid CVV format.")
+            if not card_name:
+                self.add_error('card_name', 'Name on card is required.')
         
         return cleaned_data
 

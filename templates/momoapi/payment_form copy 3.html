@@ -1,0 +1,750 @@
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MTN MoMo Payment</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+:root {
+    --mtn-yellow: #ffcc00;
+    --mtn-purple: #68217a;
+    --mtn-purple-dark: #501664;
+    --mtn-purple-light: #8a4b9e;
+    --success-green: #10b981;
+    --error-red: #ef4444;
+    --warning-orange: #f59e0b;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(145deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    background-color: #fff;
+    padding: 48px 40px;
+    border-radius: 24px;
+    box-shadow: var(--shadow-xl), 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+    width: 440px;
+    max-width: 100%;
+    position: relative;
+    overflow: hidden;
+    animation: slideUp 0.5s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Decorative elements */
+.container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--mtn-yellow), var(--mtn-purple), var(--mtn-yellow));
+    background-size: 200% 100%;
+    animation: gradientMove 3s ease infinite;
+}
+
+@keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Logo area */
+.mtn-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 32px;
+}
+
+.mtn-logo i {
+    font-size: 40px;
+    color: var(--mtn-yellow);
+    filter: drop-shadow(0 4px 6px rgba(255, 204, 0, 0.3));
+}
+
+.mtn-logo span {
+    font-size: 32px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--mtn-purple), var(--mtn-yellow));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+h1 {
+    color: var(--gray-800);
+    margin-bottom: 32px;
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    position: relative;
+    display: inline-block;
+}
+
+h1::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--mtn-yellow), var(--mtn-purple));
+    border-radius: 2px;
+}
+
+/* Form styling */
+form {
+    margin-top: 24px;
+}
+
+form p {
+    margin-bottom: 24px;
+    text-align: left;
+}
+
+label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--gray-700);
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+label i {
+    color: var(--mtn-purple);
+    font-size: 16px;
+}
+
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-icon {
+    position: absolute;
+    left: 12px;
+    color: var(--gray-400);
+    font-size: 18px;
+}
+
+input {
+    width: 100%;
+    padding: 14px 16px 14px 44px;
+    border: 2px solid var(--gray-200);
+    border-radius: 12px;
+    font-size: 15px;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s ease;
+    background-color: var(--gray-50);
+}
+
+input:hover {
+    border-color: var(--gray-300);
+    background-color: #fff;
+}
+
+input:focus {
+    border-color: var(--mtn-purple);
+    background-color: #fff;
+    box-shadow: 0 0 0 4px rgba(104, 33, 122, 0.1);
+    outline: none;
+}
+
+input::placeholder {
+    color: var(--gray-400);
+}
+
+/* Amount display */
+.amount-display {
+    background: linear-gradient(135deg, var(--gray-50), var(--gray-100));
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 24px;
+    border: 2px solid var(--gray-200);
+}
+
+.amount-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--gray-600);
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+}
+
+.amount-label i {
+    color: var(--success-green);
+}
+
+.amount-value {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.amount-currency {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--gray-600);
+}
+
+.amount-number {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--gray-800);
+    letter-spacing: -1px;
+}
+
+.amount-breakdown {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 2px dashed var(--gray-300);
+    font-size: 13px;
+    color: var(--gray-500);
+}
+
+/* Button styling */
+button {
+    background: linear-gradient(135deg, var(--mtn-purple), var(--mtn-purple-dark));
+    color: #fff;
+    padding: 16px 0;
+    border: none;
+    border-radius: 16px;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 16px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(104, 33, 122, 0.4);
+}
+
+button i {
+    font-size: 20px;
+    transition: transform 0.3s ease;
+}
+
+button::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(104, 33, 122, 0.5);
+}
+
+button:hover:not(:disabled) i {
+    transform: translateX(5px);
+}
+
+button:hover:not(:disabled)::before {
+    width: 300px;
+    height: 300px;
+}
+
+button:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 4px 12px rgba(104, 33, 122, 0.4);
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Error messages */
+.error-message, .warning-message {
+    padding: 14px 16px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: shake 0.5s ease;
+}
+
+.error-message {
+    background: rgba(239, 68, 68, 0.1);
+    border-left: 4px solid var(--error-red);
+    color: var(--error-red);
+}
+
+.warning-message {
+    background: rgba(245, 158, 11, 0.1);
+    border-left: 4px solid var(--warning-orange);
+    color: var(--warning-orange);
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+.error-message i, .warning-message i {
+    font-size: 20px;
+}
+
+/* Success message */
+.success-message {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--success-green);
+    padding: 14px 16px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-left: 4px solid var(--success-green);
+}
+
+.success-message i {
+    font-size: 20px;
+}
+
+/* Back link */
+.back-link {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 2px solid var(--gray-200);
+}
+
+.back-link a {
+    color: var(--gray-500);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+    padding: 8px 16px;
+    border-radius: 30px;
+}
+
+.back-link a:hover {
+    color: var(--mtn-purple);
+    background: rgba(104, 33, 122, 0.05);
+    gap: 12px;
+}
+
+.back-link a i {
+    font-size: 14px;
+}
+
+/* Security badge */
+.security-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 24px;
+    padding: 12px;
+    background: var(--gray-50);
+    border-radius: 30px;
+    font-size: 12px;
+    color: var(--gray-500);
+}
+
+.security-badge i {
+    color: var(--success-green);
+    font-size: 14px;
+}
+
+/* Loading state */
+.loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: #fff;
+    animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Phone number input helper text */
+.helper-text {
+    font-size: 12px;
+    color: var(--gray-500);
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.helper-text i {
+    font-size: 12px;
+    color: var(--gray-400);
+}
+
+/* Info box */
+.info-box {
+    background: var(--gray-50);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 24px 0;
+    font-size: 13px;
+    color: var(--gray-600);
+    display: flex;
+    gap: 12px;
+    border: 1px solid var(--gray-200);
+}
+
+.info-box i {
+    color: var(--mtn-purple);
+    font-size: 20px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 480px) {
+    .container {
+        padding: 32px 24px;
+    }
+    
+    h1 {
+        font-size: 24px;
+    }
+    
+    .amount-number {
+        font-size: 28px;
+    }
+    
+    button {
+        font-size: 16px;
+        padding: 14px 0;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <!-- MTN Logo -->
+    <div class="mtn-logo">
+        <i class="fas fa-mobile-alt"></i>
+        <span>MTN MoMo</span>
+    </div>
+
+    <h1>Secure Checkout</h1>
+
+    {% if messages %}
+        {% for message in messages %}
+            {% if message.tags == 'error' %}
+                <div class="error-message">
+                    <i class="fas fa-exclamation-circle"></i>
+                    {{ message }}
+                </div>
+            {% elif message.tags == 'warning' %}
+                <div class="warning-message">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    {{ message }}
+                </div>
+            {% elif message.tags == 'success' %}
+                <div class="success-message">
+                    <i class="fas fa-check-circle"></i>
+                    {{ message }}
+                </div>
+            {% else %}
+                <div class="error-message">
+                    <i class="fas fa-info-circle"></i>
+                    {{ message }}
+                </div>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" id="paymentForm">
+        {% csrf_token %}
+        
+        <!-- Phone Number Field -->
+        <p>
+            <label for="id_phone_number">
+                <i class="fas fa-phone"></i>
+                MTN Mobile Money Number
+                <span class="tooltip">
+                    <i class="fas fa-info-circle"></i>
+                </span>
+            </label>
+            <div class="input-wrapper">
+                <i class="fas fa-mobile-alt input-icon"></i>
+                {{ form.phone_number }}
+            </div>
+            <div class="helper-text">
+                <i class="fas fa-info-circle"></i>
+                Enter your MTN Rwanda number (e.g., 0788XXXXXX or 250788XXXXXX)
+            </div>
+        </p>
+
+        <!-- Amount Display -->
+        <div class="amount-display">
+            <div class="amount-label">
+                <i class="fas fa-lock"></i>
+                Total Amount to Pay
+            </div>
+            <div class="amount-value">
+                <span class="amount-currency">RWF</span>
+                <span class="amount-number">{{ total_amount|intcomma }}</span>
+            </div>
+            <div class="amount-breakdown">
+                <span>Total including all fees</span>
+                <span>RWF {{ total_amount|intcomma }}</span>
+            </div>
+        </div>
+
+        <!-- Info Box -->
+        <div class="info-box">
+            <i class="fas fa-shield-alt"></i>
+            <div>
+                <strong>Secure Payment Process</strong><br>
+                1. Enter your MTN number<br>
+                2. Click Pay<br>
+                3. You'll receive an MTN USSD prompt<br>
+                4. Confirm the payment on your phone<br>
+                5. Wait for confirmation
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="submitBtn">
+            <span>Pay RWF {{ total_amount|intcomma }}</span>
+            <i class="fas fa-arrow-right"></i>
+        </button>
+    </form>
+
+    <!-- Security Badge -->
+    <div class="security-badge">
+        <i class="fas fa-lock"></i>
+        <span>256-bit SSL Encrypted</span>
+        <i class="fas fa-shield-alt"></i>
+        <span>PCI Compliant</span>
+    </div>
+
+    <!-- Back Link -->
+    <div class="back-link">
+        <a href="{% url 'store:cart' %}">
+            <i class="fas fa-arrow-left"></i>
+            Back to Cart
+        </a>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('paymentForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const phoneInput = document.getElementById('id_phone_number');
+    
+    // Store original button text
+    const originalButtonText = submitBtn.innerHTML;
+    
+    // Remove any automatic validation styling
+    if (phoneInput) {
+        // Remove the :valid pseudo-class styling effect
+        phoneInput.addEventListener('input', function() {
+            this.setCustomValidity('');
+        });
+    }
+    
+    // Gentle real-time validation (just for user guidance, not blocking)
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function(e) {
+            let value = this.value;
+            
+            // Remove any existing helper error messages
+            const existingHelperError = this.parentElement.parentElement.querySelector('.helper-error');
+            if (existingHelperError) {
+                existingHelperError.remove();
+            }
+            
+            // Just provide guidance, don't prevent submission
+            if (value && value.length > 0) {
+                const cleaned = value.replace(/\D/g, '');
+                if (cleaned.length > 0 && !cleaned.startsWith('07') && !cleaned.startsWith('2507')) {
+                    const helperError = document.createElement('div');
+                    helperError.className = 'helper-text';
+                    helperError.style.color = 'var(--warning-orange)';
+                    helperError.innerHTML = '<i class="fas fa-exclamation-triangle"></i> MTN Rwanda numbers usually start with 07 or 2507';
+                    this.parentElement.parentElement.appendChild(helperError);
+                    
+                    setTimeout(() => {
+                        if (helperError.parentElement) {
+                            helperError.remove();
+                        }
+                    }, 3000);
+                }
+            }
+        });
+    }
+    
+    form.addEventListener('submit', function(e) {
+        // Don't prevent default - let the form submit normally
+        // But we'll show loading state and do basic sanitization
+        
+        // Get phone number
+        let phone = phoneInput.value.trim();
+        
+        // Basic sanitization (not strict validation)
+        if (!phone) {
+            e.preventDefault();
+            showMessage('Please enter your MTN phone number', 'error');
+            phoneInput.focus();
+            return;
+        }
+        
+        // Remove any non-digit characters for validation only
+        const digitsOnly = phone.replace(/\D/g, '');
+        
+        // Very basic check - just to ensure it's not obviously wrong
+        if (digitsOnly.length < 9) {
+            e.preventDefault();
+            showMessage('Please enter a valid phone number (at least 9 digits)', 'error');
+            phoneInput.focus();
+            return;
+        }
+        
+        // Check if it starts with 0 or 250 - just for user guidance
+        if (!digitsOnly.startsWith('07') && !digitsOnly.startsWith('2507')) {
+            // Show warning but allow submission (the backend will validate properly)
+            if (!confirm('Your phone number doesn\'t look like a standard MTN Rwanda number. Are you sure you want to continue?')) {
+                e.preventDefault();
+                return;
+            }
+        }
+        
+        // Show loading state
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `
+            <span>Processing Payment</span>
+            <span class="loading"></span>
+        `;
+        
+        // Let the form submit normally
+        // The loading state will remain until the page redirects
+    });
+    
+    function showMessage(message, type = 'error') {
+        // Remove any existing messages
+        const existingMessages = document.querySelectorAll('.error-message, .warning-message, .success-message');
+        existingMessages.forEach(msg => msg.remove());
+        
+        const messageDiv = document.createElement('div');
+        messageDiv.className = type === 'error' ? 'error-message' : (type === 'warning' ? 'warning-message' : 'success-message');
+        const icon = type === 'error' ? 'fa-exclamation-circle' : (type === 'warning' ? 'fa-exclamation-triangle' : 'fa-check-circle');
+        messageDiv.innerHTML = `<i class="fas ${icon}"></i> ${message}`;
+        
+        // Insert at the top of the form
+        const form = document.getElementById('paymentForm');
+        form.insertBefore(messageDiv, form.firstChild);
+        
+        // Remove after 5 seconds
+        setTimeout(() => {
+            if (messageDiv.parentElement) {
+                messageDiv.remove();
+            }
+        }, 5000);
+    }
+    
+    // Format phone number as user types (optional, doesn't block submission)
+    if (phoneInput) {
+        phoneInput.addEventListener('blur', function() {
+            let value = this.value.trim();
+            if (value) {
+                // Remove all non-digits
+                let digits = value.replace(/\D/g, '');
+                
+                // Don't auto-format, just clean up if user entered something obvious
+                if (digits.length === 12 && digits.startsWith('250')) {
+                    // Convert 25078XXXXXX to 078XXXXXX
+                    if (digits.startsWith('2507')) {
+                        this.value = '0' + digits.slice(3);
+                    }
+                } else if (digits.length === 10 && digits.startsWith('07')) {
+                    // Keep as is, it's fine
+                    this.value = digits;
+                }
+            }
+        });
+    }
+});
+</script>
+
+</body>
+</html>

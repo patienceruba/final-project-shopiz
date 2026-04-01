@@ -3,152 +3,411 @@
 
 {% block title %}Vendor - Manage Orders{% endblock %}
 
-{% block content %}
-<div class="container mx-auto px-4 py-6">
-    <link rel="stylesheet" href="{% static 'css/admin_panel/manage_orders.css' %}">
-
-    <h1 class="text-2xl font-semibold mb-4">Manage Orders - Vendor Dashboard</h1>
-    
-    <!-- Vendor Info -->
-    <div class="vendor-info">
-        <strong>{{ request.user.username }}</strong> - 
-        Showing orders containing your products only
-    </div>
-
-    <!-- Summary Cards -->
-    <div class="summary-cards">
-        <div class="card">
-            <h3>Your Orders</h3>
-            <p class="number">{{ orders|length }}</p>
-        </div>
-        <div class="card">
-            <h3>Pending</h3>
-            <p class="number">{{ pending_count|default:"0" }}</p>
-        </div>
-        <div class="card">
-            <h3>Processing</h3>
-            <p class="number">{{ processing_count|default:"0" }}</p>
-        </div>
-        <div class="card">
-            <h3>Delivered</h3>
-            <p class="number">{{ delivered_count|default:"0" }}</p>
-        </div>
-        <div class="card">
-            <h3>Revenue</h3>
-            <p class="number">RWF {{ total_revenue|default:"0" }}</p>
-        </div>
-    </div>
-
-    <!-- Filter Section -->
-    <div class="filter-section">
-        <div class="status-filter">
-            <label for="status">Filter by Status: </label>
-            <select id="status" onchange="filterByStatus(this.value)">
-                <option value="all">All Orders</option>
-                <option value="pending">Pending</option>
-                <option value="processing">Processing</option>
-                <option value="shipped">Shipped</option>
-                <option value="delivered">Delivered</option>
-                <option value="cancelled">Cancelled</option>
-            </select>
-        </div>
-        
-        <div class="search-box">
-            <input type="text" id="searchInput" placeholder="Search by Order ID or Customer...">
-            <button onclick="searchOrders()">Search</button>
-        </div>
-    </div>
-
-    {% if orders %}
-    <table class="w-full border border-gray-300 shadow-sm">
-        <thead class="bg-gray-100">
-            <tr>
-                <th class="border px-4 py-2">Order ID</th>
-                <th class="border px-4 py-2">Customer</th>
-                <th class="border px-4 py-2">Transaction ID</th>
-                <th class="border px-4 py-2">Phone</th>
-                <th class="border px-4 py-2">Status</th>
-                <th class="border px-4 py-2">Your Items</th>
-                <th class="border px-4 py-2">Your Subtotal</th>
-                <th class="border px-4 py-2">Date</th>
-                <th class="border px-4 py-2">Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for order in orders %}
-            <tr class="text-center align-top">
-                <td class="border px-4 py-2">#{{ order.id }}</td>
-                <td class="border px-4 py-2">{{ order.user.get_full_name|default:order.user.username }}</td>
-                <td class="border px-4 py-2">{{ order.transaction_id|default:"-"|truncatechars:12 }}</td>
-                <td class="border px-4 py-2">{{ order.transaction_phone|default:"-" }}</td>
-                <td class="border px-4 py-2">
-                    <span class="status-badge status-{{ order.status|lower }}">
-                        {{ order.status }}
-                    </span>
-                </td>
-                <td class="border px-4 py-2 text-left">
-                    <ul class="list-disc pl-5">
-                        {% for item in order.items %}
-                            <li class="vendor-item">
-                                {{ item.name }} (x{{ item.quantity }}) - RWF {{ item.subtotal }}
-                            </li>
-                        {% endfor %}
-                    </ul>
-                </td>
-                <td class="border px-4 py-2">
-                    <span class="vendor-subtotal">RWF {{ order.total|floatformat:2 }}</span>
-                </td>
-                <td class="border px-4 py-2">{{ order.created_at|date:"M d, Y H:i" }}</td>
-                <td class="border px-4 py-2">
-                    <div class="action-buttons">
-                        <!-- View Details Button (opens modal) -->
-                        <button onclick="openOrderModal({{ order.id }})" class="btn btn-view">View</button>
-                        
-                        <!-- Update Status Form - Posts to current page -->
-                        <form method="POST" action="{% url 'orders' %}" class="status-form">
-                            {% csrf_token %}
-                            <input type="hidden" name="order_id" value="{{ order.id }}">
-                            <select name="status" onchange="this.form.submit()" style="padding: 4px;">
-                                <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>Pending</option>
-                                <option value="processing" {% if order.status == 'processing' %}selected{% endif %}>Processing</option>
-                                <option value="shipped" {% if order.status == 'shipped' %}selected{% endif %}>Shipped</option>
-                                <option value="delivered" {% if order.status == 'delivered' %}selected{% endif %}>Delivered</option>
-                                <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
-                            </select>
-                        </form>
-                    </div>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-
-    {% else %}
-    <div class="no-orders">
-        <p>No orders found for your products.</p>
-        <p style="font-size: 14px; margin-top: 10px; color: #888;">
-            When customers order your products, they will appear here.
-        </p>
-    </div>
-    {% endif %}
-</div>
-
-<!-- Order Details Modal -->
-<div id="orderModal" class="modal" style="display: none;">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h2>Order Details #<span id="modalOrderId"></span></h2>
-            <span class="close-btn" onclick="closeModal()">&times;</span>
-        </div>
-        <div class="modal-body" id="modalBody">
-            <!-- Content will be loaded here via JavaScript -->
-            <div class="loading">Loading...</div>
-        </div>
-    </div>
-</div>
-
+{% block extra_css %}
 <style>
-/* Modal Styles */
+:root {
+    --primary: #133447;
+    --primary-dark: #0a1f2c;
+    --primary-light: #e8f0f7;
+    --secondary: #7c3aed;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --dark: #1f2937;
+    --gray: #6b7280;
+    --gray-light: #9ca3af;
+    --light: #f9fafb;
+    --border: #e5e7eb;
+    --white: #ffffff;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    --radius-sm: 0.375rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --radius-xl: 1rem;
+    --transition: all 0.3s ease;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+.dashboard-wrapper {
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 2rem;
+    background: var(--light);
+    min-height: 100vh;
+}
+
+/* Page Header */
+.page-header {
+    margin-bottom: 2rem;
+}
+
+.page-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+}
+
+.vendor-info {
+    background: var(--white);
+    padding: 1rem;
+    border-radius: var(--radius-lg);
+    border-left: 4px solid var(--primary);
+    margin-bottom: 1.5rem;
+    color: var(--gray);
+    font-size: 0.875rem;
+}
+
+.vendor-info strong {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+/* Summary Cards */
+.summary-cards {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.card {
+    background: var(--white);
+    padding: 1.25rem;
+    border-radius: var(--radius-xl);
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    border: 1px solid var(--border);
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+.card h3 {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--gray);
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.card .number {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--dark);
+    margin: 0;
+}
+
+/* Filter Section */
+.filter-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+
+.status-filter {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.status-filter label {
+    font-weight: 500;
+    color: var(--gray);
+}
+
+.status-filter select {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--white);
+    color: var(--dark);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.status-filter select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.search-box {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.search-box input {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    width: 250px;
+    transition: var(--transition);
+}
+
+.search-box input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.search-box button {
+    padding: 0.5rem 1.25rem;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: var(--transition);
+    font-weight: 500;
+}
+
+.search-box button:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+/* Orders Table Container - Perfect Centering */
+.orders-table-container {
+    background: var(--white);
+    border-radius: var(--radius-xl);
+    overflow-x: auto;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
+    width: 100%;
+    margin: 0 auto;
+}
+
+.orders-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+}
+
+.orders-table th {
+    background: var(--light);
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--gray);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.orders-table td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    font-size: 0.875rem;
+    word-break: break-word;
+}
+
+.orders-table tr:hover {
+    background: var(--light);
+}
+
+/* Column Widths */
+.orders-table th:first-child,
+.orders-table td:first-child {
+    width: 80px;
+}
+
+.orders-table th:nth-child(2),
+.orders-table td:nth-child(2) {
+    width: 150px;
+}
+
+.orders-table th:nth-child(3),
+.orders-table td:nth-child(3) {
+    width: 120px;
+}
+
+.orders-table th:nth-child(4),
+.orders-table td:nth-child(4) {
+    width: 100px;
+}
+
+.orders-table th:nth-child(5),
+.orders-table td:nth-child(5) {
+    width: 100px;
+}
+
+.orders-table th:nth-child(6),
+.orders-table td:nth-child(6) {
+    width: 200px;
+}
+
+.orders-table th:nth-child(7),
+.orders-table td:nth-child(7) {
+    width: 100px;
+}
+
+.orders-table th:nth-child(8),
+.orders-table td:nth-child(8) {
+    width: 100px;
+}
+
+.orders-table th:last-child,
+.orders-table td:last-child {
+    width: 120px;
+}
+
+/* Status Badges */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-full);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.status-badge.status-pending {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--warning);
+}
+
+.status-badge.status-processing {
+    background: rgba(99, 102, 241, 0.1);
+    color: var(--primary);
+}
+
+.status-badge.status-shipped {
+    background: rgba(139, 92, 246, 0.1);
+    color: var(--secondary);
+}
+
+.status-badge.status-delivered {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--success);
+}
+
+.status-badge.status-cancelled {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--danger);
+}
+
+/* Vendor Items */
+.vendor-items-list {
+    margin: 0;
+    padding-left: 1rem;
+    list-style-type: disc;
+}
+
+.vendor-item {
+    margin-bottom: 0.5rem;
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+.vendor-subtotal {
+    font-weight: 600;
+    color: var(--primary);
+    font-size: 0.9rem;
+}
+
+.text-muted {
+    color: var(--gray-light);
+    font-size: 0.7rem;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.btn {
+    padding: 0.4rem 0.75rem;
+    border-radius: var(--radius-md);
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    justify-content: center;
+    width: 100%;
+}
+
+.btn-view {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.btn-view:hover {
+    background: var(--primary);
+    color: white;
+    transform: translateY(-1px);
+}
+
+.status-form select {
+    padding: 0.4rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    font-size: 0.75rem;
+    background: var(--white);
+    cursor: pointer;
+    width: 100%;
+}
+
+.status-form select:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+/* No Orders */
+.no-orders {
+    text-align: center;
+    padding: 4rem;
+    background: var(--white);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--border);
+    color: var(--gray);
+}
+
+.no-orders i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    display: block;
+    color: var(--gray-light);
+}
+
+.no-orders p {
+    margin: 0.5rem 0;
+}
+
+/* Modal */
 .modal {
     display: none;
     position: fixed;
@@ -157,28 +416,26 @@
     top: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0,0,0,0.5);
+    background-color: rgba(0, 0, 0, 0.5);
     animation: fadeIn 0.3s;
 }
 
 .modal-content {
-    background-color: #fefefe;
+    background-color: var(--white);
     margin: 5% auto;
-    padding: 0;
-    border: 1px solid #888;
-    width: 80%;
-    max-width: 800px;
-    border-radius: 10px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    border-radius: var(--radius-xl);
+    width: 90%;
+    max-width: 700px;
+    box-shadow: var(--shadow-xl);
     animation: slideIn 0.3s;
 }
 
 .modal-header {
-    padding: 15px 20px;
-    background-color: #007bff;
+    padding: 1.25rem 1.5rem;
+    background: var(--primary);
     color: white;
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
+    border-top-left-radius: var(--radius-xl);
+    border-top-right-radius: var(--radius-xl);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -186,102 +443,161 @@
 
 .modal-header h2 {
     margin: 0;
-    font-size: 20px;
+    font-size: 1.25rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
 }
 
 .close-btn {
-    color: white;
-    font-size: 28px;
+    font-size: 1.75rem;
     font-weight: bold;
     cursor: pointer;
-    transition: color 0.3s;
+    transition: opacity 0.3s;
+    line-height: 1;
 }
 
 .close-btn:hover {
-    color: #f1f1f1;
+    opacity: 0.7;
 }
 
 .modal-body {
-    padding: 20px;
+    padding: 1.5rem;
     max-height: 70vh;
     overflow-y: auto;
 }
 
-.loading {
-    text-align: center;
-    padding: 40px;
-    color: #666;
-}
-
-/* Order Details in Modal */
-.order-info {
+/* Modal Order Info */
+.modal-order-info {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 15px;
-    margin-bottom: 20px;
-    padding: 15px;
-    background-color: #f8f9fa;
-    border-radius: 8px;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    background: var(--light);
+    border-radius: var(--radius-lg);
 }
 
 .info-group {
-    margin-bottom: 10px;
+    margin-bottom: 0.5rem;
 }
 
 .info-label {
+    font-size: 0.7rem;
     font-weight: 600;
-    color: #555;
-    font-size: 13px;
+    color: var(--gray);
     text-transform: uppercase;
     letter-spacing: 0.5px;
+    margin-bottom: 0.25rem;
 }
 
 .info-value {
-    font-size: 16px;
-    color: #333;
-    margin-top: 5px;
+    font-size: 0.875rem;
+    color: var(--dark);
+    font-weight: 500;
+    word-break: break-word;
 }
 
-.items-table {
+.modal-items-table {
     width: 100%;
     border-collapse: collapse;
-    margin-top: 15px;
+    margin: 1rem 0;
 }
 
-.items-table th {
-    background-color: #f1f1f1;
-    padding: 10px;
+.modal-items-table th {
+    background: var(--light);
+    padding: 0.75rem;
     text-align: left;
-    font-size: 14px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--gray);
+    border-bottom: 1px solid var(--border);
 }
 
-.items-table td {
-    padding: 10px;
-    border-bottom: 1px solid #eee;
+.modal-items-table td {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.8rem;
 }
 
-.items-table tr:last-child td {
-    border-bottom: none;
-}
-
-.total-section {
-    margin-top: 20px;
+.modal-total {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: var(--light);
+    border-radius: var(--radius-lg);
     text-align: right;
-    padding: 15px;
-    background-color: #f8f9fa;
-    border-radius: 8px;
-    font-size: 18px;
+    font-size: 1rem;
     font-weight: 600;
 }
 
-.total-section .amount {
-    color: #28a745;
-    margin-left: 10px;
+.modal-total .amount {
+    color: var(--success);
+    margin-left: 0.5rem;
+    font-size: 1.25rem;
 }
 
+.loading {
+    text-align: center;
+    padding: 2rem;
+    color: var(--gray);
+}
+
+.loading i {
+    margin-right: 0.5rem;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .dashboard-wrapper {
+        padding: 1rem;
+    }
+    
+    .summary-cards {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .dashboard-wrapper {
+        padding: 1rem;
+    }
+    
+    .filter-section {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .status-filter {
+        justify-content: space-between;
+    }
+    
+    .search-box {
+        width: 100%;
+    }
+    
+    .search-box input {
+        flex: 1;
+    }
+    
+    .modal-content {
+        margin: 10% auto;
+        width: 95%;
+    }
+    
+    .modal-order-info {
+        grid-template-columns: 1fr;
+    }
+    
+    .summary-cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Animations */
 @keyframes fadeIn {
-    from {opacity: 0;}
-    to {opacity: 1;}
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 @keyframes slideIn {
@@ -295,6 +611,167 @@
     }
 }
 </style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1><i class="fas fa-shopping-cart"></i> Manage Orders</h1>
+        <div class="vendor-info">
+            <i class="fas fa-store"></i> 
+            <strong>{{ request.user.get_full_name|default:request.user.username }}</strong> - 
+            Showing orders containing your products only
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+        <div class="card">
+            <h3><i class="fas fa-chart-line"></i> Total Orders</h3>
+            <p class="number">{{ orders|length }}</p>
+        </div>
+        <div class="card">
+            <h3><i class="fas fa-clock"></i> Pending</h3>
+            <p class="number">{{ pending_count|default:"0" }}</p>
+        </div>
+        <div class="card">
+            <h3><i class="fas fa-spinner"></i> Processing</h3>
+            <p class="number">{{ processing_count|default:"0" }}</p>
+        </div>
+        <div class="card">
+            <h3><i class="fas fa-check-circle"></i> Delivered</h3>
+            <p class="number">{{ delivered_count|default:"0" }}</p>
+        </div>
+        <div class="card">
+            <h3><i class="fas fa-dollar-sign"></i> Revenue</h3>
+            <p class="number">RWF {{ total_revenue|floatformat:0|default:"0" }}</p>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <!-- <div class="filter-section">
+        <div class="status-filter">
+            <label><i class="fas fa-filter"></i> Filter:</label>
+            <select id="statusFilter" onchange="filterByStatus(this.value)">
+                <option value="all">All Orders</option>
+                <option value="pending">Pending</option>
+                <option value="processing">Processing</option>
+                <option value="shipped">Shipped</option>
+                <option value="delivered">Delivered</option>
+                <option value="cancelled">Cancelled</option>
+            </select>
+        </div>
+        
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search by Order ID or Customer...">
+            <button onclick="searchOrders()"><i class="fas fa-search"></i> Search</button>
+        </div>
+    </div> -->
+
+    {% if orders %}
+    <div class="orders-table-container">
+        <table class="orders-table">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Trans. ID</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Your Items</th>
+                    <th>Subtotal</th>
+                    <th>Date</th>
+                    <!-- <th>Actions</th> -->
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr class="order-row" data-status="{{ order.status|lower }}">
+                    <td><strong>#{{ order.id }}</strong></td>
+                    <td>
+                        <strong>{{ order.user.get_full_name|default:order.user.username }}</strong>
+                        {% if order.user.email %}
+                        <br><small class="text-muted">{{ order.user.email|truncatechars:20 }}</small>
+                        {% endif %}
+                    </td>
+                    <td><code>{{ order.transaction_id|default:"-"|truncatechars:10 }}</code></td>
+                    <td>{{ order.transaction_phone|default:"-" }}</td>
+                    <td>
+                        <span class="status-badge status-{{ order.status|lower }}">
+                            <i class="fas 
+                                {% if order.status == 'pending' %}fa-clock
+                                {% elif order.status == 'processing' %}fa-spinner fa-pulse
+                                {% elif order.status == 'shipped' %}fa-truck
+                                {% elif order.status == 'delivered' %}fa-check-circle
+                                {% elif order.status == 'cancelled' %}fa-times-circle
+                                {% else %}fa-circle{% endif %}"></i>
+                            {{ order.get_status_display|default:order.status|title }}
+                        </span>
+                    </td>
+                    <td>
+                        <ul class="vendor-items-list">
+                            {% for item in order.items %}
+                                <li class="vendor-item">
+                                    <strong>{{ item.name|truncatechars:20 }}</strong> 
+                                    <span class="text-muted">(x{{ item.quantity }})</span>
+                                    <br><small>RWF {{ item.subtotal|floatformat:0 }}</small>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </td>
+                    <td class="vendor-subtotal"><strong>RWF {{ order.total|floatformat:0 }}</strong></td>
+                    <td>
+                        {{ order.created_at|date:"M d, Y" }}
+                        <br><small class="text-muted">{{ order.created_at|time:"H:i" }}</small>
+                    </td>
+                    <!-- <td>
+                        <div class="action-buttons">
+                            <button onclick="openOrderModal({{ order.id }})" class="btn btn-view">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                            
+                            <form method="POST" action="{% url 'orders' %}" class="status-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="order_id" value="{{ order.id }}">
+                                <select name="status" onchange="this.form.submit()">
+                                    <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>Pending</option>
+                                    <option value="processing" {% if order.status == 'processing' %}selected{% endif %}>Processing</option>
+                                    <option value="shipped" {% if order.status == 'shipped' %}selected{% endif %}>Shipped</option>
+                                    <option value="delivered" {% if order.status == 'delivered' %}selected{% endif %}>Delivered</option>
+                                    <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                                </select>
+                            </form>
+                        </div>
+                    </td> -->
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="no-orders">
+        <i class="fas fa-inbox"></i>
+        <p>No orders found for your products.</p>
+        <p class="text-muted">When customers order your products, they will appear here.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Order Details Modal -->
+<div id="orderModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2><i class="fas fa-receipt"></i> Order Details #<span id="modalOrderId"></span></h2>
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+        </div>
+        <div class="modal-body" id="modalBody">
+            <div class="loading">
+                <i class="fas fa-spinner fa-pulse"></i> Loading...
+            </div>
+        </div>
+    </div>
+</div>
 
 <script>
 // Order data from server
@@ -303,10 +780,13 @@ const ordersData = [
     {
         id: {{ order.id }},
         customer: "{{ order.user.get_full_name|default:order.user.username|escapejs }}",
+        email: "{{ order.user.email|escapejs }}",
         transaction_id: "{{ order.transaction_id|default:'-'|escapejs }}",
         phone: "{{ order.transaction_phone|default:'-'|escapejs }}",
         status: "{{ order.status|escapejs }}",
-        date: "{{ order.created_at|date:'M d, Y H:i'|escapejs }}",
+        status_display: "{{ order.get_status_display|default:order.status|escapejs }}",
+        date: "{{ order.created_at|date:'F d, Y'|escapejs }}",
+        time: "{{ order.created_at|time:'H:i'|escapejs }}",
         items: [
             {% for item in order.items %}
             {
@@ -328,17 +808,19 @@ function openOrderModal(orderId) {
     
     document.getElementById('modalOrderId').textContent = orderId;
     
-    // Build modal content
     const modalBody = document.getElementById('modalBody');
     modalBody.innerHTML = `
-        <div class="order-info">
+        <div class="modal-order-info">
             <div class="info-group">
                 <div class="info-label">Customer</div>
-                <div class="info-value">${order.customer}</div>
+                <div class="info-value">
+                    <strong>${order.customer}</strong>
+                    ${order.email ? `<br><small>${order.email}</small>` : ''}
+                </div>
             </div>
             <div class="info-group">
                 <div class="info-label">Transaction ID</div>
-                <div class="info-value">${order.transaction_id}</div>
+                <div class="info-value"><code>${order.transaction_id}</code></div>
             </div>
             <div class="info-group">
                 <div class="info-label">Phone</div>
@@ -347,44 +829,47 @@ function openOrderModal(orderId) {
             <div class="info-group">
                 <div class="info-label">Status</div>
                 <div class="info-value">
-                    <span class="status-badge status-${order.status.toLowerCase()}">${order.status}</span>
+                    <span class="status-badge status-${order.status.toLowerCase()}">
+                        <i class="fas ${
+                            order.status === 'pending' ? 'fa-clock' :
+                            order.status === 'processing' ? 'fa-spinner fa-pulse' :
+                            order.status === 'shipped' ? 'fa-truck' :
+                            order.status === 'delivered' ? 'fa-check-circle' :
+                            order.status === 'cancelled' ? 'fa-times-circle' : 'fa-circle'
+                        }"></i>
+                        ${order.status_display}
+                    </span>
                 </div>
             </div>
             <div class="info-group">
                 <div class="info-label">Order Date</div>
-                <div class="info-value">${order.date}</div>
+                <div class="info-value">${order.date}<br><small>${order.time}</small></div>
             </div>
         </div>
         
-        <h3 style="margin-bottom: 10px;">Order Items</h3>
-        <table class="items-table">
+        <h4 style="margin: 1rem 0 0.5rem 0;"><i class="fas fa-box"></i> Order Items</h4>
+        <table class="modal-items-table">
             <thead>
-                <tr>
-                    <th>Product</th>
-                    <th>Quantity</th>
-                    <th>Price</th>
-                    <th>Subtotal</th>
-                </tr>
+                <tr><th>Product</th><th>Qty</th><th>Price</th><th>Subtotal</th></tr>
             </thead>
             <tbody>
                 ${order.items.map(item => `
                     <tr>
-                        <td>${item.name}</td>
+                        <td><strong>${item.name}</strong></td>
                         <td>${item.quantity}</td>
-                        <td>RWF ${item.price.toFixed(2)}</td>
-                        <td>RWF ${item.subtotal.toFixed(2)}</td>
+                        <td>RWF ${item.price.toFixed(0)}</td>
+                        <td><strong>RWF ${item.subtotal.toFixed(0)}</strong></td>
                     </tr>
                 `).join('')}
             </tbody>
         </table>
         
-        <div class="total-section">
+        <div class="modal-total">
             <span>Total Amount:</span>
-            <span class="amount">RWF ${order.total.toFixed(2)}</span>
+            <span class="amount">RWF ${order.total.toFixed(0)}</span>
         </div>
     `;
     
-    // Show modal
     document.getElementById('orderModal').style.display = 'block';
 }
 
@@ -392,7 +877,6 @@ function closeModal() {
     document.getElementById('orderModal').style.display = 'none';
 }
 
-// Close modal when clicking outside
 window.onclick = function(event) {
     const modal = document.getElementById('orderModal');
     if (event.target === modal) {
@@ -421,17 +905,22 @@ function searchOrders() {
     window.location.href = url.toString();
 }
 
-// Set current filter values on page load
 document.addEventListener('DOMContentLoaded', function() {
     const urlParams = new URLSearchParams(window.location.search);
     const status = urlParams.get('status');
     if (status) {
-        document.getElementById('status').value = status;
+        document.getElementById('statusFilter').value = status;
     }
     
     const search = urlParams.get('search');
     if (search) {
         document.getElementById('searchInput').value = search;
+    }
+});
+
+document.getElementById('searchInput')?.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        searchOrders();
     }
 });
 </script>

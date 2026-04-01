@@ -1,0 +1,904 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>shopiZ</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    
+    <style>
+        /* Quick fixes for chatbot */
+        .chatbot-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #00c853;
+            color: white;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            transition: all 0.3s ease;
+        }
+        
+        .chat-wrapper {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 360px;
+            height: 500px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            display: none !important;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 10000;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .chat-wrapper.active {
+            display: flex !important;
+        }
+        
+        /* Clear Chat Button Styles */
+        .chat-header {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #00c853;
+            color: white;
+            position: relative;
+        }
+        
+        .chat-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 8px;
+        }
+        
+        .clear-chat-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        
+        .clear-chat-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+        
+        .clear-chat-btn i {
+            font-size: 16px;
+        }
+        
+        /* Confirm Modal Styles */
+        .confirm-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 20000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .confirm-modal.active {
+            display: flex;
+        }
+        
+        .confirm-content {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 320px;
+            width: 90%;
+            text-align: center;
+            animation: modalSlideIn 0.3s ease;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .confirm-icon {
+            font-size: 48px;
+            color: #f59e0b;
+            margin-bottom: 16px;
+        }
+        
+        .confirm-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .confirm-message {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 24px;
+        }
+        
+        .confirm-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+        
+        .confirm-btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .confirm-cancel {
+            background: #e5e7eb;
+            color: #374151;
+        }
+        
+        .confirm-cancel:hover {
+            background: #d1d5db;
+        }
+        
+        .confirm-confirm {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .confirm-confirm:hover {
+            background: #dc2626;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <!-- Left Section -->
+            <div class="header-left">
+                <a href="{% url 'store:home' %}" class="brand">
+                    <i class="fas fa-shopping-bag brand-icon"></i>
+                    <span class="brand-text">shop<span>iZ</span></span>
+                </a>
+            </div>
+
+            <!-- Center Section - Search (Desktop) -->
+            {% if request.resolver_match.url_name in 'home category_room' %}
+            <div class="header-center desktop-search">
+                <form action="{% url 'store:search' %}" method="GET" class="search-box">
+                    <input type="text" name="q" placeholder="Search products..." class="search-input">
+                    <button type="submit" class="search-btn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+
+            <!-- Right Section -->
+            <div class="header-right">
+                {% if request.user.is_authenticated %}
+                    <!-- Cart -->
+                    <a href="{% url 'store:cart' %}" class="action-link">
+                        <i class="fas fa-shopping-cart"></i>
+                        {% if cart_count > 0 %}
+                        <span class="action-badge">{{ cart_count }}</span>
+                        {% endif %}
+                    </a>
+
+                    <!-- Orders -->
+                    <a href="{% url 'store:order-list' %}" class="action-link">
+                        <i class="fas fa-receipt"></i>
+                        {% if order_count > 0 %}
+                        <span class="action-badge">{{ order_count }}</span>
+                        {% endif %}
+                    </a>
+
+                    <!-- Profile Dropdown -->
+                    <div class="profile-dropdown">
+                        <button class="profile-trigger" id="profileTrigger">
+                            {% if profile.profile_picture %}
+                                <img src="{{ profile.profile_picture.url }}" alt="{{ user.username }}" class="profile-img">
+                            {% else %}
+                                <span class="material-symbols-outlined profile-icon">account_circle</span>
+                            {% endif %}
+                        </button>
+                        
+                        <div class="dropdown-menu" id="profileMenu">
+                            <a href="{% url 'store:profile' %}" class="dropdown-item">
+                                <i class="fas fa-user"></i> Profile
+                            </a>
+                            <a href="{% url 'logout' %}" onclick="clearAllChatHistory()" class="dropdown-item">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{% url 'login' %}" class="login-btn">Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <!-- Mobile Search (Hidden on Desktop) -->
+            {% if request.resolver_match.url_name in 'home category_room' %}
+            <div class="mobile-search">
+                <form action="{% url 'store:search' %}" method="GET" class="search-box">
+                    <input type="text" name="q" placeholder="Search products..." class="search-input">
+                    <button type="submit" class="search-btn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+
+            <!-- Navigation Menu -->
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-item">
+                    <a href="{% url 'store:home' %}" class="nav-link">Home</a>
+                </li>
+                
+                <li class="nav-item">
+                    <a href="{% url 'store:about-us' %}" class="nav-link">About Us</a>
+                </li>
+                
+                <li class="nav-item">
+                    <a href="{% url 'send_email_manual' %}" class="nav-link">Contact</a>
+                </li>
+                
+                <!-- Categories Dropdown -->
+                <li class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle">
+                        Categories <i class="fas fa-chevron-down dropdown-icon"></i>
+                    </a>
+                    
+                    <ul class="dropdown-menu">
+                        {% if categories %}
+                            {% for categ in categories %}
+                            <li class='list-cat'>
+                                <a href="{% url 'store:category_room' categ.id %}" class="dropdown-link">
+                                    {{ categ.name }}
+                                </a>
+                            </li>
+                            {% endfor %}
+                        {% else %}
+                            <li><a href="#" class="dropdown-link">No categories</a></li>
+                        {% endif %}
+                    </ul>
+                </li>
+
+                <!-- Vendor/Admin Links -->
+                {% if request.user.is_authenticated %}
+                    {% if request.user.role == 'vendor' or request.user.role == 'admin' %}
+                    <li class="nav-item">
+                        <a href="{% url 'admin-panel' %}" class="nav-link">Vendor Dashboard</a>
+                    </li>
+                    {% endif %}
+                    
+                    {% if request.user.role == 'admin' %}
+                    <li class="nav-item">
+                        <a href="/admin/" target="_blank" class="nav-link">Admin Panel</a>
+                    </li>
+                    {% endif %}
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Chatbot Button -->
+    <button class="chatbot-btn" id="chatbotBtn" aria-label="Chat">
+        <span class="material-symbols-outlined">chat</span>
+    </button>
+
+    <!-- Chatbot Wrapper -->
+    <div class="chat-wrapper" id="chatWrapper" data-username="{{ request.user.username }}">
+        <div class="chat-header">
+            <div class="chat-avatar">
+                <span class="material-symbols-outlined">smart_toy</span>
+            </div>
+            <div class="chat-info">
+                <h3>AI Assistant</h3>
+                <div class="chat-status">
+                    <span class="status-dot" id="statusDot"></span>
+                    <span class="status-text" id="statusText">Connecting...</span>
+                </div>
+            </div>
+            <div class="chat-actions">
+                <button class="clear-chat-btn" id="clearChatBtn" title="Clear chat history">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            </div>
+        </div>
+        <!-- message part -->
+        <div class="chat-messages" id="chatMessages">
+            <div class="message received">
+                <div class="message-content">
+                    <p>Hello! I'm your AI assistant. How can I help you today?</p>
+                    <span class="message-time" id="currentTime"></span>
+                </div>
+            </div>
+        </div>
+        <!-- chatbot input and send button -->
+        <div class="chat-footer">
+            <form class="chat-form" id="chatForm">
+                <input type="text" 
+                       class="chat-input" 
+                       id="chatInput" 
+                       placeholder="Type a message..." 
+                       autocomplete="off"
+                       required>
+                <button type="submit" class="chat-send" id="chatSend">
+                    <span class="material-symbols-outlined">send</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirm Clear Modal -->
+    <div class="confirm-modal" id="confirmModal">
+        <div class="confirm-content">
+            <div class="confirm-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3 class="confirm-title">Clear Chat History?</h3>
+            <p class="confirm-message">This will delete all your chat messages. This action cannot be undone.</p>
+            <div class="confirm-actions">
+                <button class="confirm-btn confirm-cancel" id="cancelClearBtn">Cancel</button>
+                <button class="confirm-btn confirm-confirm" id="confirmClearBtn">Clear All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main JavaScript - With Clear Chat Functionality -->
+    <script>
+(function() {
+    'use strict';
+    
+    // Wait for DOM to be fully loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM fully loaded');
+        
+        // ===== CHATBOT ELEMENTS =====
+        const chatBtn = document.getElementById('chatbotBtn');
+        const chatWrap = document.getElementById('chatWrapper');
+        const chatForm = document.getElementById('chatForm');
+        const chatInput = document.getElementById('chatInput');
+        const chatSend = document.getElementById('chatSend');
+        const chatMessages = document.getElementById('chatMessages');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const currentTimeSpan = document.getElementById('currentTime');
+        const clearChatBtn = document.getElementById('clearChatBtn');
+        const confirmModal = document.getElementById('confirmModal');
+        const confirmClearBtn = document.getElementById('confirmClearBtn');
+        const cancelClearBtn = document.getElementById('cancelClearBtn');
+        
+        // Check if user is authenticated (has username) or is guest
+        const username = chatWrap.dataset.username || "guest";
+        const isGuest = username === "guest";
+        console.log('User:', username, 'Is guest:', isGuest);
+        
+        // Store chat messages in memory
+        let chatHistory = [];
+        
+        // Load chat history ONLY if user is not guest
+        if (!isGuest) {
+            try {
+                const savedHistory = localStorage.getItem(`chatHistory_${username}`);
+                if (savedHistory) {
+                    chatHistory = JSON.parse(savedHistory);
+                    chatHistory.forEach(msg => addMessageToUI(msg.content, msg.isUser, false));
+                    console.log('Loaded chat history for user:', username, 'Messages:', chatHistory.length);
+                }
+            } catch (e) {
+                console.log('Error loading chat history:', e);
+            }
+        } else {
+            console.log('Guest user - chat history disabled');
+        }
+
+        // Check if elements exist
+        console.log('Chatbot button:', chatBtn);
+        console.log('Chat wrapper:', chatWrap);
+        
+        if (!chatBtn || !chatWrap) {
+            console.error('Chatbot elements not found!');
+            return;
+        }
+        
+        // ===== CLEAR CHAT FUNCTIONALITY =====
+        
+        // Show confirmation modal
+        function showClearConfirmation() {
+            if (confirmModal) {
+                confirmModal.classList.add('active');
+            }
+        }
+        
+        // Hide confirmation modal
+        function hideClearConfirmation() {
+            if (confirmModal) {
+                confirmModal.classList.remove('active');
+            }
+        }
+        
+        // Clear all chat messages
+        function clearAllChatMessages() {
+            console.log('Clearing all chat messages...');
+            
+            // Clear the chat messages container
+            if (chatMessages) {
+                // Keep only the welcome message
+                chatMessages.innerHTML = `
+                    <div class="message received">
+                        <div class="message-content">
+                            <p>Hello! I'm your AI assistant. How can I help you today?</p>
+                            <span class="message-time">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Clear the in-memory chat history
+            chatHistory = [];
+            
+            // Clear localStorage if user is not guest
+            if (!isGuest) {
+                try {
+                    localStorage.removeItem(`chatHistory_${username}`);
+                    console.log('Cleared chat history from localStorage for user:', username);
+                } catch (e) {
+                    console.log('Error clearing localStorage:', e);
+                }
+            }
+            
+            // Add system message confirming clear
+            addSystemMessage('Chat history cleared! Start a new conversation.');
+            
+            // Hide the modal
+            hideClearConfirmation();
+        }
+        
+        // Add system message
+        function addSystemMessage(content) {
+            if (!chatMessages) return;
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', 'system');
+            
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            messageDiv.innerHTML = `
+                <div class="message-content" style="background: #f3f4f6; color: #6b7280;">
+                    <p><i class="fas fa-info-circle"></i> ${content}</p>
+                    <span class="message-time">${timeStr}</span>
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+        
+        // Clear chat button click handler
+        if (clearChatBtn) {
+            clearChatBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                showClearConfirmation();
+            });
+        }
+        
+        // Confirm clear button handler
+        if (confirmClearBtn) {
+            confirmClearBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                clearAllChatMessages();
+            });
+        }
+        
+        // Cancel clear button handler
+        if (cancelClearBtn) {
+            cancelClearBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                hideClearConfirmation();
+            });
+        }
+        
+        // Close modal when clicking outside
+        if (confirmModal) {
+            confirmModal.addEventListener('click', function(e) {
+                if (e.target === confirmModal) {
+                    hideClearConfirmation();
+                }
+            });
+        }
+        
+        // ===== CHATBOT TOGGLE =====
+        chatBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('Chat button clicked');
+            
+            // Toggle active class
+            chatWrap.classList.toggle('active');
+            console.log('Chat active:', chatWrap.classList.contains('active'));
+            
+            // Focus input when opened
+            if (chatWrap.classList.contains('active') && chatInput) {
+                setTimeout(() => chatInput.focus(), 300);
+            }
+        });
+        
+        // Close when clicking outside
+        document.addEventListener('click', function(e) {
+            if (chatWrap && !chatWrap.contains(e.target) && !chatBtn.contains(e.target)) {
+                if (chatWrap.classList.contains('active')) {
+                    console.log('Closing chat - outside click');
+                    chatWrap.classList.remove('active');
+                }
+            }
+        });
+        
+        // Prevent closing when clicking inside chat
+        if (chatWrap) {
+            chatWrap.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+        }
+        
+        // ===== WEBSOCKET CONNECTION =====
+        const conversationId = "12345";
+        let chatSocket = null;
+        let reconnectAttempts = 0;
+        const maxReconnectAttempts = 5;
+        
+        // Update current time
+        function updateCurrentTime() {
+            if (currentTimeSpan) {
+                const now = new Date();
+                currentTimeSpan.textContent = now.toLocaleTimeString([], { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+            }
+        }
+        updateCurrentTime();
+        setInterval(updateCurrentTime, 60000);
+        
+        // Scroll chat to bottom
+        function scrollToBottom() {
+            if (chatMessages) {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+        
+        // Add message to UI (without saving to storage - used for loading)
+        function addMessageToUI(content, isUser = false, saveToHistory = true) {
+            if (!chatMessages) return;
+
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', isUser ? 'sent' : 'received');
+
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            let messageHTML = `
+                <div class="message-content">
+                    <p>${escapeHtml(content)}</p>
+                    <span class="message-time">${timeStr}</span>
+            `;
+            if (isUser) {
+                messageHTML += `<span class="material-symbols-outlined" style="font-size: 14px; margin-left: 4px;">done_all</span>`;
+            }
+            messageHTML += `</div>`;
+            messageDiv.innerHTML = messageHTML;
+
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+
+            // Save to history if needed
+            if (saveToHistory && !isGuest) {
+                chatHistory.push({ content, isUser, time: timeStr });
+                // Limit history to last 100 messages
+                if (chatHistory.length > 100) {
+                    chatHistory = chatHistory.slice(-100);
+                }
+                saveChatHistory();
+            }
+        }
+        
+        // Add message (main function)
+        function addMessage(content, isUser = false) {
+            addMessageToUI(content, isUser, true);
+        }
+        
+        // Save chat history to localStorage
+        function saveChatHistory() {
+            if (!isGuest) {
+                try {
+                    localStorage.setItem(`chatHistory_${username}`, JSON.stringify(chatHistory));
+                    console.log('Chat history saved, messages:', chatHistory.length);
+                } catch (e) {
+                    console.log('Error saving chat history:', e);
+                }
+            }
+        }
+        
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Update connection status
+        function updateStatus(connected) {
+            if (statusDot) {
+                statusDot.style.backgroundColor = connected ? '#10b981' : '#ef4444';
+            }
+            if (statusText) {
+                statusText.textContent = connected ? 'Online' : 'Offline';
+            }
+        }
+        
+        // Connect to WebSocket
+        function connectWebSocket() {
+            const protocol = window.location.protocol === "https:" ? "wss" : "ws";
+            const wsUrl = `${protocol}://${window.location.host}/ws/chat/${conversationId}/`;
+            
+            console.log('Connecting to WebSocket:', wsUrl);
+            
+            try {
+                chatSocket = new WebSocket(wsUrl);
+                
+                chatSocket.onopen = function() {
+                    console.log('WebSocket connected successfully');
+                    updateStatus(true);
+                    reconnectAttempts = 0;
+                };
+                
+                chatSocket.onmessage = function(e) {
+                    console.log('Message received:', e.data);
+                    try {
+                        const data = JSON.parse(e.data);
+                        // Handle clear command
+                        if (data.type === 'clear') {
+                            console.log('Clear command received from server');
+                            clearAllChatMessages();
+                            return;
+                        }
+                        // Handle regular messages
+                        if (data.message) {
+                            addMessage(data.message, false);
+                        } else if (data.response) {
+                            addMessage(data.response, false);
+                        }
+                    } catch (error) {
+                        console.error('Error parsing message:', error);
+                        addMessage(e.data, false);
+                    }
+                };
+                
+                chatSocket.onerror = function(error) {
+                    console.error('WebSocket error:', error);
+                    updateStatus(false);
+                };
+                
+                chatSocket.onclose = function() {
+                    console.log('WebSocket disconnected');
+                    updateStatus(false);
+                    
+                    // Attempt to reconnect
+                    if (reconnectAttempts < maxReconnectAttempts) {
+                        reconnectAttempts++;
+                        console.log(`Reconnecting... Attempt ${reconnectAttempts}/${maxReconnectAttempts}`);
+                        setTimeout(connectWebSocket, 3000);
+                    }
+                };
+                
+            } catch (error) {
+                console.error('Error creating WebSocket:', error);
+                updateStatus(false);
+            }
+        }
+        
+        // Initialize WebSocket
+        connectWebSocket();
+        
+        // ===== SEND MESSAGES =====
+        if (chatForm && chatInput && chatSend) {
+            
+            // Submit handler
+            chatForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const message = chatInput.value.trim();
+                if (!message) return;
+                
+                console.log('Sending message:', message);
+                
+                // Check if message is "clear" command
+                if (message.toLowerCase() === 'clear' || message.toLowerCase() === 'clear chat') {
+                    showClearConfirmation();
+                    chatInput.value = '';
+                    return;
+                }
+                
+                // Disable send button
+                chatSend.disabled = true;
+                
+                try {
+                    if (chatSocket && chatSocket.readyState === WebSocket.OPEN) {
+                        // Send message to server
+                        chatSocket.send(JSON.stringify({
+                            message: message
+                        }));
+                        addMessage(message, true);
+                    } else {
+                        // Fallback if WebSocket not available
+                        console.log('WebSocket not available, using fallback');
+                        addMessage(message, true);
+                        
+                        // Simulate response after 1 second
+                        setTimeout(() => {
+                            addMessage("I received your message: " + message, false);
+                        }, 1000);
+                    }
+                    
+                    // Clear input
+                    chatInput.value = '';
+                    
+                } catch (error) {
+                    console.error('Error sending message:', error);
+                    addMessage('Error sending message. Please try again.', false);
+                } finally {
+                    // Re-enable send button
+                    setTimeout(() => {
+                        chatSend.disabled = false;
+                    }, 500);
+                }
+            });
+            
+            // Enter key handler
+            chatInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    chatForm.dispatchEvent(new Event('submit'));
+                }
+            });
+            
+            // Input handler to enable/disable send button
+            chatInput.addEventListener('input', function() {
+                chatSend.disabled = this.value.trim() === '';
+            });
+        }
+        
+        // ===== MOBILE MENU TOGGLE =====
+        const menuToggle = document.getElementById('menuToggle');
+        const navMenu = document.getElementById('navMenu');
+        
+        if (menuToggle && navMenu) {
+            menuToggle.addEventListener('click', function() {
+                navMenu.classList.toggle('active');
+                
+                // Animate hamburger
+                const spans = this.querySelectorAll('span');
+                if (navMenu.classList.contains('active')) {
+                    spans[0].style.transform = 'rotate(45deg) translate(6px, 6px)';
+                    spans[1].style.opacity = '0';
+                    spans[2].style.transform = 'rotate(-45deg) translate(6px, -6px)';
+                } else {
+                    spans[0].style.transform = 'none';
+                    spans[1].style.opacity = '1';
+                    spans[2].style.transform = 'none';
+                }
+            });
+        }
+        
+        // ===== PROFILE DROPDOWN =====
+        const profileTrigger = document.getElementById('profileTrigger');
+        const profileMenu = document.getElementById('profileMenu');
+        
+        if (profileTrigger && profileMenu) {
+            const profileDropdown = profileTrigger.closest('.profile-dropdown');
+            
+            profileTrigger.addEventListener('click', function(e) {
+                e.stopPropagation();
+                profileDropdown.classList.toggle('active');
+            });
+            
+            document.addEventListener('click', function() {
+                profileDropdown.classList.remove('active');
+            });
+        }
+        
+        // ===== CATEGORY DROPDOWN (MOBILE) =====
+        const navDropdowns = document.querySelectorAll('.nav-item.dropdown');
+        
+        navDropdowns.forEach(dropdown => {
+            const toggle = dropdown.querySelector('.dropdown-toggle');
+            
+            if (toggle) {
+                toggle.addEventListener('click', function(e) {
+                    if (window.innerWidth <= 768) {
+                        e.preventDefault();
+                        dropdown.classList.toggle('active');
+                        
+                        const icon = this.querySelector('.dropdown-icon');
+                        if (icon) {
+                            icon.style.transform = dropdown.classList.contains('active') 
+                                ? 'rotate(180deg)' 
+                                : 'rotate(0)';
+                        }
+                    }
+                });
+            }
+        });
+        
+        // ===== SCROLL EFFECT =====
+        window.addEventListener('scroll', function() {
+            const header = document.querySelector('.header');
+            const navbar = document.querySelector('.navbar');
+            
+            if (!header || !navbar) return;
+            
+            if (window.scrollY > 100) {
+                header.style.transform = 'translateY(-100%)';
+                navbar.style.top = '0';
+            } else {
+                header.style.transform = 'translateY(0)';
+                navbar.style.top = 'var(--header-height)';
+            }
+        });
+        
+        // Global function to clear all chat history (for logout)
+        window.clearAllChatHistory = function() {
+            if (!isGuest) {
+                localStorage.removeItem(`chatHistory_${username}`);
+                console.log('Cleared chat history on logout');
+            }
+            return true;
+        };
+        
+        console.log('All event listeners initialized');
+    });
+})();
+</script>
+</body>
+</html>

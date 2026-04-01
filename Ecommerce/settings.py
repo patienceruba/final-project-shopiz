@@ -13,9 +13,9 @@ SECRET_KEY = 'django-insecure-x@av$jsz0ookm=4kwv+u#m-h&!zrxnr!9zxjrc)9isgx3bil($
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["192.168.8.103", "localhost", "127.0.0.1", '192.168.1.136']
+ALLOWED_HOSTS = ['*']
 
-
+NEW_PRODUCT_DAYS = 30  # Number of days a product is considered "new"
 # Application definition
 INSTALLED_APPS = [
     "jazzmin",
@@ -60,9 +60,15 @@ MIDDLEWARE = [
     'allauth.account.middleware.AccountMiddleware', 
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'store.middleware.CurrencyMiddleware',
 ]
 
 ROOT_URLCONF = 'Ecommerce.urls'
+
+# Currency settings
+BASE_CURRENCY = 'RWF'
+DEFAULT_CURRENCY = 'RWF'
+CURRENCY_CACHE_TIMEOUT = 3600  #
 
 TEMPLATES = [
     {
@@ -215,3 +221,5 @@ JAZZMIN_SETTINGS = {
     "use_google_fonts_cdn": True,
     "show_ui_builder": False,
 }
+DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024  # 5 MB
+FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024  # also set this

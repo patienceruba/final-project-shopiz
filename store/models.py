@@ -4,36 +4,84 @@ from django.urls import reverse
 from django.utils.text import slugify
 from django.utils import timezone
 from django.core.validators import MinValueValidator, MaxValueValidator
-from django.db.models import Q, Sum
-from django.db.models import Case, When, F, Value, IntegerField
+from django.db.models import Q, Sum, F, Case, When
 import uuid
 import hashlib
 from decimal import Decimal
 from django.conf import settings
+from datetime import timedelta
+from django.db.models import F
+from django.db import models
+from django.contrib.auth.models import User
+from django.utils import timezone
 
 
 User = get_user_model()
 
+
 # ------------------------
 # User Profile Enhancements
 # ------------------------
+# class UserProfile(models.Model):
+#     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
+#     phone = models.CharField(max_length=15, blank=True, null=True)
+#     profile_picture = models.ImageField(upload_to='profile_pics/', blank=True, null=True)
+    
+#     # New fields for enhanced user experience
+#     date_of_birth = models.DateField(null=True, blank=True)
+#     preferred_payment_method = models.CharField(max_length=20, blank=True, null=True)
+#     newsletter_subscription = models.BooleanField(default=False)
+#     loyalty_points = models.IntegerField(default=0)
+#     total_spent = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+#     last_active = models.DateTimeField(default=timezone.now)
+    
+#     # Notification preferences
+#     email_notifications = models.BooleanField(default=True)
+#     sms_notifications = models.BooleanField(default=False)
+#     price_drop_alerts = models.BooleanField(default=True)
+#     back_in_stock_alerts = models.BooleanField(default=True)
+    
+#     class Meta:
+#         indexes = [
+#             models.Index(fields=['user', 'loyalty_points']),
+#         ]
+
+#     def __str__(self):
+#         return f"{self.user.username}'s Profile"
+    
+#     def add_loyalty_points(self, amount):
+#         """Add loyalty points based on purchase amount"""
+#         points_earned = int(amount * 0.01)  # 1 point per 100 spent
+#         self.loyalty_points += points_earned
+#         self.save(update_fields=['loyalty_points'])
+#         return points_earned
+    
+#     def get_wishlist_count(self):
+#         return self.user.wishlist_items.count()
+
+
+# userAuthent/models.py
+
+# models.py - Updated UserProfile model (remove duplicates and align with template)
+
 class UserProfile(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
+    # user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='userprofile')
     phone = models.CharField(max_length=15, blank=True, null=True)
     profile_picture = models.ImageField(upload_to='profile_pics/', blank=True, null=True)
     
     # New fields for enhanced user experience
     date_of_birth = models.DateField(null=True, blank=True)
     preferred_payment_method = models.CharField(max_length=20, blank=True, null=True)
-    newsletter_subscription = models.BooleanField(default=False)
+    newsletter_subscription = models.BooleanField(default=False)  # This is used in template as 'newsletter'
     loyalty_points = models.IntegerField(default=0)
     total_spent = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     last_active = models.DateTimeField(default=timezone.now)
     
-    # Notification preferences
-    email_notifications = models.BooleanField(default=True)
-    sms_notifications = models.BooleanField(default=False)
-    price_drop_alerts = models.BooleanField(default=True)
+    # Notification preferences - aligned with template expectations
+    email_notifications = models.BooleanField(default=True)  # Template expects this
+    sms_notifications = models.BooleanField(default=False)   # Template expects this
+    price_drop_alerts = models.BooleanField(default=True)    # Template expects this
     back_in_stock_alerts = models.BooleanField(default=True)
     
     class Meta:
@@ -45,7 +93,6 @@ class UserProfile(models.Model):
         return f"{self.user.username}'s Profile"
     
     def add_loyalty_points(self, amount):
-        """Add loyalty points based on purchase amount"""
         points_earned = int(amount * 0.01)  # 1 point per 100 spent
         self.loyalty_points += points_earned
         self.save(update_fields=['loyalty_points'])
@@ -64,7 +111,8 @@ class Address(models.Model):
         ('both', 'Both'),
     ]
     
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='addresses')
+    # user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='addresses')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='addresses')
     address_type = models.CharField(max_length=20, choices=ADDRESS_TYPE_CHOICES, default='both')
     
     # Address fields
@@ -103,34 +151,37 @@ class Address(models.Model):
             ).exclude(pk=self.pk).update(is_default=False)
         super().save(*args, **kwargs)
 
+
 # ------------------------
-# Enhanced Category Model
+# Category Model
 # ------------------------
 class Category(models.Model):
-    name = models.CharField(max_length=100)
-    slug = models.SlugField(max_length=100, unique=True)
+    name = models.CharField(max_length=100, db_index=True)
+    slug = models.SlugField(max_length=100, unique=True, blank=True)
+    description = models.TextField(blank=True)
     image = models.ImageField(upload_to='categories/', blank=True, null=True)
-    
-    # New fields for enhanced categorization
     parent = models.ForeignKey('self', on_delete=models.CASCADE, null=True, blank=True, related_name='children')
-    description = models.TextField(blank=True, null=True)
     is_active = models.BooleanField(default=True)
-    display_order = models.IntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
     
     class Meta:
-        verbose_name_plural = "Categories"
-        ordering = ['display_order', 'name']
+        verbose_name_plural = 'Categories'
+        ordering = ['name']
         indexes = [
-            models.Index(fields=['slug']),
-            models.Index(fields=['parent', 'is_active']),
+            models.Index(fields=['slug', 'is_active']),
         ]
-
+    
     def __str__(self):
         if self.parent:
             return f"{self.parent.name} > {self.name}"
         return self.name
-
+    
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        super().save(*args, **kwargs)
+    
     def get_absolute_url(self):
         return reverse('store:product_list_by_category', args=[self.slug])
     
@@ -138,211 +189,17 @@ class Category(models.Model):
         return self.products.filter(is_active=True).count()
     
     def get_all_children(self):
-        """Get all child categories"""
+        """Get all child categories recursively"""
         children = []
         for child in self.children.filter(is_active=True):
             children.append(child)
             children.extend(child.get_all_children())
         return children
 
+
 # ------------------------
-# Enhanced Product Model
+# Product Model
 # ------------------------
-# class Product(models.Model):
-#     # Basic Information
-#     title = models.CharField(max_length=200, db_index=True)
-#     slug = models.SlugField(max_length=200, unique=True, blank=True)
-#     sku = models.CharField(max_length=50, unique=True, blank=True, null=True, db_index=True)
-#     barcode = models.CharField(max_length=100, blank=True, null=True)
-#     description = models.TextField(blank=True)
-#     short_description = models.CharField(max_length=500, blank=True, null=True)
-    
-#     # Pricing
-#     price = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
-#     cost_price = models.DecimalField(max_digits=10, decimal_places=2, default=0, help_text="Cost price for profit calculation")
-#     discount = models.IntegerField(default=0, validators=[MinValueValidator(0), MaxValueValidator(100)])
-#     discount_start = models.DateTimeField(null=True, blank=True, default=timezone.now)
-#     discount_end = models.DateTimeField(null=True, blank=True)
-    
-#     # Stock Management
-#     quantity = models.PositiveIntegerField(default=0)
-#     reserved_quantity = models.PositiveIntegerField(default=0, help_text="Quantity reserved in carts")
-#     low_stock_threshold = models.PositiveIntegerField(default=5)
-#     in_stock = models.BooleanField(default=True)
-#     allow_backorder = models.BooleanField(default=False)
-    
-#     # Product Details
-#     brand = models.CharField(max_length=100, blank=True, null=True)
-#     manufacturer = models.CharField(max_length=200, blank=True, null=True)
-#     weight = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, help_text="Weight in kg")
-#     dimensions = models.CharField(max_length=100, blank=True, null=True, help_text="LxWxH in cm")
-    
-#     # Attributes (JSON field for flexible attributes)
-#     attributes = models.JSONField(default=dict, blank=True, help_text="Product attributes like color, size, material")
-    
-#     # Relationships
-#     category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name="products", db_index=True)
-#     created_by = models.ForeignKey(
-#         settings.AUTH_USER_MODEL,
-#         on_delete=models.CASCADE,
-#         related_name="products"
-#     )
-    
-#     # Metadata
-#     is_active = models.BooleanField(default=True, db_index=True)
-#     is_featured = models.BooleanField(default=False)
-#     is_new = models.BooleanField(default=True)
-#     views_count = models.PositiveIntegerField(default=0)
-#     sales_count = models.PositiveIntegerField(default=0)
-    
-#     # SEO
-#     meta_title = models.CharField(max_length=200, blank=True, null=True)
-#     meta_description = models.TextField(blank=True, null=True)
-#     meta_keywords = models.CharField(max_length=255, blank=True, null=True)
-    
-#     # Timestamps
-#     created = models.DateTimeField(auto_now_add=True, db_index=True)
-#     updated = models.DateTimeField(auto_now=True)
-    
-#     class Meta:
-#         ordering = ['-created']
-#         indexes = [
-#             models.Index(fields=['sku', 'is_active']),
-#             models.Index(fields=['category', 'is_active', 'is_featured']),
-#             models.Index(fields=['-sales_count']),
-#             models.Index(fields=['-views_count']),
-#             models.Index(fields=['discount', 'discount_end']),
-#         ]
-
-#     def __str__(self):
-#         return self.title
-    
-#     def reserve_stock(self, quantity):
-#         """Reserve stock for cart items"""
-#         # FIXED: Use quantity directly instead of available_quantity
-#         if quantity <= self.quantity:
-#             self.quantity -= quantity
-#             # If you have a reserved_quantity field, update it
-#             if hasattr(self, 'reserved_quantity'):
-#                 self.reserved_quantity += quantity
-#             self.save()
-#             return True
-#         return False
-    
-#     def release_stock(self, quantity):
-#         """Release reserved stock"""
-#         self.quantity += quantity
-#         if hasattr(self, 'reserved_quantity'):
-#             self.reserved_quantity -= quantity
-#         self.save()
-    
-#     @property
-#     def available_quantity(self):
-#         """Property to get available quantity (if you need it)"""
-#         if hasattr(self, 'reserved_quantity'):
-#             return self.quantity - self.reserved_quantity
-#         return self.quantity
-#     def save(self, *args, **kwargs):
-#         # Ensure reserved_quantity is never negative
-#         if hasattr(self, 'reserved_quantity') and self.reserved_quantity < 0:
-#             self.reserved_quantity = 0
-            
-#         # Ensure quantity is never negative
-#         if hasattr(self, 'quantity') and self.quantity < 0:
-#             self.quantity = 0
-            
-#         # Auto-update in_stock status
-#         available_quantity = self.quantity - self.reserved_quantity
-#         self.in_stock = available_quantity > 0 or self.allow_backorder
-        
-#         # Generate slug if missing
-#         if not self.slug:
-#             base_slug = slugify(self.title)
-#             unique_id = uuid.uuid4().hex[:8]
-#             self.slug = f"{base_slug}-{unique_id}"
-        
-#         # Generate SKU if missing
-#         if not self.sku:
-#             super().save(*args, **kwargs)  # Save first to get ID
-#             self.sku = f"SKU-{self.id:06d}-{self.title[:3].upper()}"
-#             kwargs.pop('force_insert', None)  # Remove force_insert if present
-#             super().save(update_fields=['sku'])
-#         else:
-#             super().save(*args, **kwargs)
-    
-#     def reserve_stock(self, quantity):
-#         """Safely reserve stock for cart items"""
-#         if quantity <= self.available_quantity:
-#             # Use F() expressions to avoid race conditions
-#             Product.objects.filter(id=self.id).update(
-#                 quantity=F('quantity') - quantity,
-#                 reserved_quantity=F('reserved_quantity') + quantity
-#             )
-#             self.refresh_from_db()
-#             return True
-#         return False
-    
-#     def release_stock(self, quantity):
-#         """Safely release reserved stock"""
-#         # Ensure we don't release more than reserved
-#         actual_release = min(quantity, self.reserved_quantity)
-        
-#         Product.objects.filter(id=self.id).update(
-#             quantity=F('quantity') + actual_release,
-#             reserved_quantity=models.Case(
-#                 models.When(
-#                     reserved_quantity__gte=actual_release,
-#                     then=models.F('reserved_quantity') - actual_release
-#                 ),
-#                 default=0,
-#                 output_field=models.IntegerField()
-#             )
-#         )
-#         self.refresh_from_db()
-#         return actual_release
-    
-#     def reduce_stock(self, quantity):
-#         """Safely reduce actual stock after purchase"""
-#         if quantity <= self.quantity:
-#             Product.objects.filter(id=self.id).update(
-#                 quantity=F('quantity') - quantity,
-#                 reserved_quantity=models.Case(
-#                     models.When(
-#                         reserved_quantity__gte=quantity,
-#                         then=models.F('reserved_quantity') - quantity
-#                     ),
-#                     default=0,
-#                     output_field=models.IntegerField()
-#                 ),
-#                 sales_count=F('sales_count') + quantity
-#             )
-#             self.refresh_from_db()
-#             return True
-#         return False
-    
-#     def get_average_rating(self):
-#         reviews = self.reviews.filter(is_approved=True)
-#         if reviews.exists():
-#             return reviews.aggregate(models.Avg('rating'))['rating__avg']
-#         return 0
-    
-
-
-#     # @property
-#     # def discounted_price(self):
-#     #     """Return the discounted price as Decimal."""
-#     #     if self.discount and 0 < self.discount < 100:
-#     #         discount_fraction = Decimal(self.discount) / Decimal('100')
-#     #         return (self.price * (Decimal('1') - discount_fraction)).quantize(Decimal('0.01'))
-#     #     return self.price
-
-#     @property
-#     def discounted_price(self):
-#         """Return discounted price as Decimal or full price if no discount."""
-#         if self.discount and 0 < self.discount < 100:
-#             return (self.price * (Decimal('1') - Decimal(self.discount)/Decimal('100'))).quantize(Decimal('0.01'))
-#         return self.price
-
 class Product(models.Model):
     # Basic Information
     title = models.CharField(max_length=200, db_index=True)
@@ -376,7 +233,7 @@ class Product(models.Model):
     attributes = models.JSONField(default=dict, blank=True, help_text="Product attributes like color, size, material")
     
     # Relationships
-    category = models.ForeignKey('Category', on_delete=models.CASCADE, related_name="products", db_index=True)
+    category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name="products", db_index=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="products")
     
     # Metadata
@@ -408,16 +265,77 @@ class Product(models.Model):
     def __str__(self):
         return self.title
 
+    # @property
+    # def available_quantity(self):
+    #     return max(self.quantity - self.reserved_quantity, 0)
+    
+
     @property
     def available_quantity(self):
-        return max(self.quantity - self.reserved_quantity, 0)
-
+        # Only compute if reserved_quantity is a number
+        if isinstance(self.quantity, int) and isinstance(self.reserved_quantity, int):
+            return max(self.quantity - self.reserved_quantity, 0)
+        # Otherwise, return None or 0 if it's a CombinedExpression
+        return None
     @property
     def discounted_price(self):
         """Return discounted price as Decimal or full price if no discount."""
         if self.discount and 0 < self.discount < 100:
             return (self.price * (Decimal('1') - Decimal(self.discount)/Decimal('100'))).quantize(Decimal('0.01'))
         return self.price
+    
+    def is_discount_active(self):
+        """Check if discount is currently active"""
+        now = timezone.now()
+        return (self.discount > 0 and 
+                self.discount_start and self.discount_start <= now and 
+                (self.discount_end is None or self.discount_end >= now))
+
+    # def save(self, *args, **kwargs):
+    #     # Reset discount if discount period ended
+    #     if self.discount_end and self.discount_end < timezone.now():
+    #         self.discount = 0
+    #         self.discount_start = None
+    #         self.discount_end = None
+
+    #     # Ensure quantities are not negative
+    #     self.quantity = max(self.quantity, 0)
+    #     self.reserved_quantity = max(self.reserved_quantity, 0)
+
+    #     # Update in_stock status
+    #     self.in_stock = self.available_quantity > 0 or self.allow_backorder
+
+    #     # ==================== AUTO UPDATE IS_NEW STATUS ====================
+    #     # Products are considered "new" for 30 days after creation
+    #     NEW_PRODUCT_DAYS = getattr(settings, 'NEW_PRODUCT_DAYS', 30)
+        
+    #     if self.id:  # Existing product (has been saved at least once)
+    #         # Only check if the product has a created date
+    #         if hasattr(self, 'created') and self.created:
+    #             # Check if product is older than the new product threshold
+    #             if timezone.now() - self.created > timedelta(days=NEW_PRODUCT_DAYS):
+    #                 self.is_new = False
+    #             else:
+    #                 # Automatically mark as new for recently created products
+    #                 if self.is_new is False and timezone.now() - self.created <= timedelta(days=NEW_PRODUCT_DAYS):
+    #                     self.is_new = True
+    #     else:
+    #         # New product being created for the first time
+    #         self.is_new = True
+    #     # ===================================================================
+
+    #     # Generate slug if missing
+    #     if not self.slug:
+    #         base_slug = slugify(self.title)
+    #         unique_id = uuid.uuid4().hex[:8]
+    #         self.slug = f"{base_slug}-{unique_id}"
+
+    #     super().save(*args, **kwargs)
+
+    #     # Generate SKU if missing after initial save
+    #     if not self.sku:
+    #         self.sku = f"SKU-{self.id:06d}-{self.title[:3].upper()}"
+    #         super().save(update_fields=['sku'])
 
     def save(self, *args, **kwargs):
         # Reset discount if discount period ended
@@ -426,12 +344,39 @@ class Product(models.Model):
             self.discount_start = None
             self.discount_end = None
 
-        # Ensure quantities are not negative
-        self.quantity = max(self.quantity, 0)
-        self.reserved_quantity = max(self.reserved_quantity, 0)
+        # Ensure quantities are not negative - only if they are actual integers
+        # Check if quantity is a regular integer (not a F() expression or CombinedExpression)
+        if not hasattr(self.quantity, 'resolve_expression'):
+            self.quantity = max(self.quantity, 0)
+        
+        if not hasattr(self.reserved_quantity, 'resolve_expression'):
+            self.reserved_quantity = max(self.reserved_quantity, 0)
 
-        # Update in_stock status
-        self.in_stock = self.available_quantity > 0 or self.allow_backorder
+        # Update in_stock status - but only if we have actual values
+        if not hasattr(self.quantity, 'resolve_expression') and not hasattr(self.reserved_quantity, 'resolve_expression'):
+            self.in_stock = self.available_quantity > 0 or self.allow_backorder
+        else:
+            # If it's an expression, use the original logic or skip
+            self.in_stock = True  # Default to True when using expressions
+
+        # ==================== AUTO UPDATE IS_NEW STATUS ====================
+        # Products are considered "new" for 30 days after creation
+        NEW_PRODUCT_DAYS = getattr(settings, 'NEW_PRODUCT_DAYS', 30)
+        
+        if self.id:  # Existing product (has been saved at least once)
+            # Only check if the product has a created date
+            if hasattr(self, 'created') and self.created:
+                # Check if product is older than the new product threshold
+                if timezone.now() - self.created > timedelta(days=NEW_PRODUCT_DAYS):
+                    self.is_new = False
+                else:
+                    # Automatically mark as new for recently created products
+                    if self.is_new is False and timezone.now() - self.created <= timedelta(days=NEW_PRODUCT_DAYS):
+                        self.is_new = True
+        else:
+            # New product being created for the first time
+            self.is_new = True
+        # ===================================================================
 
         # Generate slug if missing
         if not self.slug:
@@ -493,7 +438,7 @@ class Product(models.Model):
             return reviews.aggregate(models.Avg('rating'))['rating__avg']
         return 0
 
-    
+
 class ProductImage(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="images")
     image = models.ImageField(upload_to="product_images/")
@@ -517,6 +462,7 @@ class ProductImage(models.Model):
             ProductImage.objects.filter(product=self.product, is_primary=True).exclude(pk=self.pk).update(is_primary=False)
         super().save(*args, **kwargs)
 
+
 class ProductVariant(models.Model):
     """For products with variations (size, color, etc.)"""
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='variants')
@@ -526,22 +472,38 @@ class ProductVariant(models.Model):
     quantity = models.PositiveIntegerField(default=0)
     image = models.ForeignKey(ProductImage, on_delete=models.SET_NULL, null=True, blank=True)
     is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
     
     class Meta:
         indexes = [
             models.Index(fields=['product', 'is_active']),
+            models.Index(fields=['sku']),
         ]
 
     def __str__(self):
         attrs = ', '.join([f"{k}: {v}" for k, v in self.attributes.items()])
         return f"{self.product.title} - {attrs}"
+    
+    @property
+    def effective_price(self):
+        """Get price with adjustment"""
+        return self.product.price + self.price_adjustment
+    
+    @property
+    def effective_discounted_price(self):
+        """Get discounted price with adjustment"""
+        if self.product.is_discount_active():
+            return self.effective_price * (1 - self.product.discount / 100)
+        return self.effective_price
+
 
 # ------------------------
-# Product Reviews
+# Product Reviews (Single Definition)
 # ------------------------
 class ProductReview(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='reviews')
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reviews')
     rating = models.IntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)])
     title = models.CharField(max_length=200)
     review = models.TextField()
@@ -566,6 +528,7 @@ class ProductReview(models.Model):
     def __str__(self):
         return f"{self.user.username}'s review of {self.product.title}"
 
+
 class ReviewHelpful(models.Model):
     review = models.ForeignKey(ProductReview, on_delete=models.CASCADE, related_name='helpful_votes')
     user = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -575,8 +538,9 @@ class ReviewHelpful(models.Model):
     class Meta:
         unique_together = ['review', 'user']
 
+
 # ------------------------
-# Enhanced Cart Model
+# Cart Model
 # ------------------------
 class Cart(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='cart_items')
@@ -612,7 +576,7 @@ class Cart(models.Model):
             if self.variant:
                 self.unit_price = self.variant.product.price + self.variant.price_adjustment
             else:
-                self.unit_price = self.product.discount
+                self.unit_price = self.product.discounted_price
         super().save(*args, **kwargs)
     
     @property
@@ -622,6 +586,7 @@ class Cart(models.Model):
     @property
     def product_title(self):
         return self.variant.product.title if self.variant else self.product.title
+
 
 # ------------------------
 # Saved Items (Wishlist)
@@ -642,6 +607,7 @@ class Wishlist(models.Model):
     def __str__(self):
         return f"{self.user.username}'s wishlist - {self.product.title}"
 
+
 class SavedForLater(models.Model):
     """Items saved for later (separate from wishlist)"""
     user = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -653,6 +619,7 @@ class SavedForLater(models.Model):
     class Meta:
         unique_together = ['user', 'product', 'variant']
         ordering = ['-saved_at']
+
 
 # ------------------------
 # Promo Codes
@@ -719,6 +686,7 @@ class PromoCode(models.Model):
         
         # Check per-user limit
         if user and self.max_uses_per_user:
+            from .models import Order
             user_usage = Order.objects.filter(
                 user=user,
                 promo_code=self
@@ -749,6 +717,7 @@ class PromoCode(models.Model):
         
         return discount
 
+
 class PromoCodeUsage(models.Model):
     """Track promo code usage"""
     promo_code = models.ForeignKey(PromoCode, on_delete=models.CASCADE)
@@ -763,8 +732,9 @@ class PromoCodeUsage(models.Model):
             models.Index(fields=['promo_code', 'user']),
         ]
 
+
 # ------------------------
-# Enhanced Order Model
+# Order Model
 # ------------------------
 class Order(models.Model):
     STATUS_CHOICES = [
@@ -797,8 +767,8 @@ class Order(models.Model):
 
     # Basic order info
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='orders')
-    order_id = models.CharField(max_length=20, unique=True, blank=True, db_index=True)
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending', db_index=True)
+    order_id = models.CharField(max_length=100, unique=True, blank=True, db_index=True)
+    status = models.CharField(max_length=100, choices=STATUS_CHOICES, default='pending', db_index=True)
     
     # Payment info
     payment_status = models.CharField(max_length=20, choices=PAYMENT_STATUS_CHOICES, default='pending')
@@ -901,6 +871,7 @@ class Order(models.Model):
         cancellable_statuses = ['pending', 'processing', 'confirmed']
         return self.status in cancellable_statuses
 
+
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE)
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
@@ -921,6 +892,7 @@ class OrderItem(models.Model):
     def total_price(self):
         return self.quantity * self.price
 
+
 class OrderTracking(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='tracking_history')
     status = models.CharField(max_length=50)
@@ -938,6 +910,7 @@ class OrderTracking(models.Model):
     
     def __str__(self):
         return f"{self.order.order_id} - {self.status}"
+
 
 # ------------------------
 # Transactions
@@ -992,6 +965,7 @@ class Transaction(models.Model):
             self.completed_at = timezone.now()
         super().save(*args, **kwargs)
 
+
 # ------------------------
 # User Activity Tracking
 # ------------------------
@@ -1007,6 +981,7 @@ class UserProductView(models.Model):
             models.Index(fields=['product', '-viewed_at']),
         ]
 
+
 class UserSearch(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
     query = models.CharField(max_length=255)
@@ -1019,6 +994,7 @@ class UserSearch(models.Model):
             models.Index(fields=['user', '-created_at']),
             models.Index(fields=['query']),
         ]
+
 
 # ------------------------
 # Notifications
@@ -1058,6 +1034,7 @@ class Notification(models.Model):
             self.read_at = timezone.now()
             self.save(update_fields=['is_read', 'read_at'])
 
+
 # ------------------------
 # Wishlist Sharing
 # ------------------------
@@ -1084,4 +1061,182 @@ class WishlistShare(models.Model):
     def save(self, *args, **kwargs):
         if not self.share_token:
             self.share_token = hashlib.sha256(f"{uuid.uuid4().hex}{timezone.now()}".encode()).hexdigest()[:20]
+        if not self.expires_at:
+            self.expires_at = timezone.now() + timedelta(days=7)  # Expires in 7 days
         super().save(*args, **kwargs)
+        
+        
+        
+class Currency(models.Model):
+    """
+    Currency model for handling multiple currencies in the e-commerce platform.
+    Supports exchange rates, formatting, and localization.
+    """
+    
+    CURRENCY_TYPES = [
+        ('RWF', 'Rwandan Franc'),
+        ('USD', 'US Dollar'),
+        ('EUR', 'Euro'),
+        ('GBP', 'British Pound'),
+        ('UGX', 'Ugandan Shilling'),
+        ('KES', 'Kenyan Shilling'),
+        ('TZS', 'Tanzanian Shilling'),
+        ('BIF', 'Burundian Franc'),
+        ('CDF', 'Congolese Franc'),
+        ('CAD', 'Canadian Dollar'),
+        ('AUD', 'Australian Dollar'),
+        ('JPY', 'Japanese Yen'),
+        ('CNY', 'Chinese Yuan'),
+        ('INR', 'Indian Rupee'),
+        ('ZAR', 'South African Rand'),
+    ]
+    
+    # Basic Information
+    code = models.CharField(max_length=3, choices=CURRENCY_TYPES, unique=True, db_index=True)
+    name = models.CharField(max_length=100)
+    symbol = models.CharField(max_length=5, help_text="Currency symbol (e.g., RWF, $, €, £)")
+    symbol_position = models.CharField(
+        max_length=10,
+        choices=[('left', 'Left'), ('right', 'Right')],
+        default='left',
+        help_text="Position of currency symbol (e.g., $10 or 10$)"
+    )
+    
+    # Exchange Rate Information
+    exchange_rate = models.DecimalField(
+        max_digits=20, 
+        decimal_places=6, 
+        default=1.0,
+        help_text="Exchange rate relative to base currency (RWF)"
+    )
+    base_currency = models.BooleanField(
+        default=False,
+        help_text="Is this the base currency (RWF)?"
+    )
+    
+    # Formatting Options
+    decimal_places = models.PositiveSmallIntegerField(default=0, help_text="Number of decimal places")
+    thousands_separator = models.CharField(max_length=1, default=',', help_text="Character for thousands separator")
+    decimal_separator = models.CharField(max_length=1, default='.', help_text="Character for decimal separator")
+    
+    # Status and Metadata
+    is_active = models.BooleanField(default=True, help_text="Is this currency available for use?")
+    is_default = models.BooleanField(default=False, help_text="Is this the default currency for display?")
+    last_updated = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        verbose_name = "Currency"
+        verbose_name_plural = "Currencies"
+        ordering = ['-is_default', '-is_active', 'code']
+        indexes = [
+            models.Index(fields=['code', 'is_active']),
+            models.Index(fields=['is_default']),
+        ]
+    
+    def __str__(self):
+        return f"{self.code} - {self.name}"
+    
+    def save(self, *args, **kwargs):
+        # Ensure only one base currency exists
+        if self.base_currency:
+            Currency.objects.filter(base_currency=True).exclude(pk=self.pk).update(base_currency=False)
+        
+        # Ensure only one default currency exists
+        if self.is_default:
+            Currency.objects.filter(is_default=True).exclude(pk=self.pk).update(is_default=False)
+        
+        # Set base currency if this is the first currency
+        if not Currency.objects.exists():
+            self.base_currency = True
+            self.is_default = True
+            self.exchange_rate = 1.0
+        
+        super().save(*args, **kwargs)
+    
+    def format_amount(self, amount):
+        """Format amount with currency symbol based on position"""
+        formatted_amount = f"{amount:,.{self.decimal_places}f}"
+        formatted_amount = formatted_amount.replace(',', self.thousands_separator).replace('.', self.decimal_separator)
+        
+        if self.symbol_position == 'left':
+            return f"{self.symbol} {formatted_amount}"
+        else:
+            return f"{formatted_amount} {self.symbol}"
+    
+    def convert_from_base(self, amount_in_base):
+        """Convert amount from base currency to this currency"""
+        if self.base_currency:
+            return amount_in_base
+        return amount_in_base * self.exchange_rate
+    
+    def convert_to_base(self, amount):
+        """Convert amount from this currency to base currency"""
+        if self.base_currency:
+            return amount
+        return amount / self.exchange_rate
+
+
+class CurrencyExchangeRate(models.Model):
+    """
+    Track historical exchange rates for reporting and analytics
+    """
+    from_currency = models.ForeignKey(Currency, on_delete=models.CASCADE, related_name='from_rates')
+    to_currency = models.ForeignKey(Currency, on_delete=models.CASCADE, related_name='to_rates')
+    rate = models.DecimalField(max_digits=20, decimal_places=6)
+    date = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        unique_together = ['from_currency', 'to_currency', 'date']
+        ordering = ['-date']
+        indexes = [
+            models.Index(fields=['from_currency', 'to_currency', '-date']),
+        ]
+    
+    def __str__(self):
+        return f"{self.from_currency.code} → {self.to_currency.code} on {self.date}: {self.rate}"
+
+
+class CurrencyPreference(models.Model):
+    """
+    User-specific currency preferences
+    """
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='currency_preference')
+    currency = models.ForeignKey(Currency, on_delete=models.CASCADE, related_name='user_preferences')
+    auto_detect = models.BooleanField(default=True, help_text="Auto-detect currency based on location")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        verbose_name = "Currency Preference"
+        verbose_name_plural = "Currency Preferences"
+    
+    def __str__(self):
+        return f"{self.user.username} - {self.currency.code}"
+    
+    def save(self, *args, **kwargs):
+        if not self.currency.is_active:
+            # Fallback to default currency if selected currency is inactive
+            self.currency = Currency.objects.filter(is_default=True).first()
+        super().save(*args, **kwargs)
+
+
+class CurrencyConversionCache(models.Model):
+    """
+    Cache for currency conversions to reduce database queries
+    """
+    from_currency = models.ForeignKey(Currency, on_delete=models.CASCADE, related_name='cache_from')
+    to_currency = models.ForeignKey(Currency, on_delete=models.CASCADE, related_name='cache_to')
+    rate = models.DecimalField(max_digits=20, decimal_places=6)
+    expires_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        unique_together = ['from_currency', 'to_currency']
+        indexes = [
+            models.Index(fields=['from_currency', 'to_currency', 'expires_at']),
+        ]
+    
+    def is_valid(self):
+        return timezone.now() < self.expires_at

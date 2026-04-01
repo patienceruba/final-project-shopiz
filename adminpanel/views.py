@@ -14,6 +14,49 @@ from datetime import timedelta
 
 
 
+# def is_staff_user(user):
+#     return user.is_authenticated and user.is_staff
+
+# def is_vendor_user(user):
+#     return user.is_authenticated and getattr(user, 'role', None) == 'vendor'
+
+# def is_admin_user(user):
+#     return user.is_authenticated and getattr(user, 'role', None) == 'admin'
+
+
+# def is_vendor_or_admin(user):
+#     return getattr(user, 'role', None) in ['vendor', 'admin']
+
+# ----------------------
+# admin_panel
+# ----------------------
+# Update your admin_panel view in store/views.py
+
+# Update your adminpanel/views.py with proper imports
+
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import user_passes_test, login_required
+from django.contrib import messages
+from store.models import Product, Category, Order, ProductImage, OrderItem
+from momoapi.models import Transaction
+from userAuthent.models import CustomUser
+from django.contrib.admin.views.decorators import staff_member_required
+from django.utils.text import slugify
+import uuid
+from django.db.models import Sum, Count, F, Q, FloatField, ExpressionWrapper, DecimalField, Value
+from django.utils import timezone
+from datetime import timedelta
+from decimal import Decimal
+
+# Import Notification model - you need to import it from the correct location
+# If Notification is in store.models, use:
+from store.models import Notification
+
+# If Notification is in a different app, adjust the import accordingly
+# For example: from notifications.models import Notification
+
+# ... rest of your code ...
+
 def is_staff_user(user):
     return user.is_authenticated and user.is_staff
 
@@ -23,7 +66,6 @@ def is_vendor_user(user):
 def is_admin_user(user):
     return user.is_authenticated and getattr(user, 'role', None) == 'admin'
 
-
 def is_vendor_or_admin(user):
     return getattr(user, 'role', None) in ['vendor', 'admin']
 
@@ -32,27 +74,169 @@ def is_vendor_or_admin(user):
 # ----------------------
 @user_passes_test(is_vendor_or_admin)
 def admin_panel(request):
-    # Only vendor's products
-    products_count = Product.objects.filter(created_by=request.user).count()
+    """Enhanced admin dashboard with real data"""
     
-    # Categories can still show all (optional)
-    categories_count = Category.objects.count()
+    user_role = getattr(request.user, 'role', None)
     
-    # Only orders that include this vendor's products
-    orders_count = Order.objects.filter(orderitem__product__created_by=request.user).distinct().count()
+    if user_role == 'vendor':
+        # Vendor-specific data
+        products_count = Product.objects.filter(created_by=request.user).count()
+        categories_count = Category.objects.count()
+        
+        # Orders that include vendor's products
+        orders_count = Order.objects.filter(
+            orderitem__product__created_by=request.user
+        ).distinct().count()
+        
+        # Users who bought vendor's products
+        users_count = CustomUser.objects.filter(
+            orders__orderitem__product__created_by=request.user
+        ).distinct().count()
+        
+        # Revenue from vendor's products
+        total_revenue = OrderItem.objects.filter(
+            product__created_by=request.user,
+            order__status__in=['completed', 'delivered', 'shipped']
+        ).aggregate(
+            total=Sum(F('quantity') * F('price'))
+        )['total'] or Decimal('0.00')
+        
+        # Recent orders with vendor's products
+        recent_orders = Order.objects.filter(
+            orderitem__product__created_by=request.user
+        ).distinct().order_by('-created_at')[:5]
+        
+        # Top products (vendor's products only) - Fixed annotation names
+        top_products = Product.objects.filter(
+            created_by=request.user,
+            is_active=True
+        ).annotate(
+            total_sold=Count('orderitem', filter=Q(orderitem__order__status__in=['completed', 'delivered', 'shipped'])),
+            total_revenue=Sum(
+                F('orderitem__quantity') * F('orderitem__price'),
+                filter=Q(orderitem__order__status__in=['completed', 'delivered', 'shipped'])
+            )
+        ).order_by('-total_sold')[:5]
+        
+        # Rename attributes for template use
+        for product in top_products:
+            product.sales_count = product.total_sold or 0
+            product.revenue = product.total_revenue or 0
+            product.image = product.images.first()
+        
+        # Get recent activities from notifications - Handle if Notification doesn't exist
+        try:
+            recent_activities = Notification.objects.filter(
+                user=request.user
+            ).order_by('-created_at')[:5]
+        except:
+            recent_activities = []
+        
+    else:
+        # Admin-wide data
+        products_count = Product.objects.filter(is_active=True).count()
+        categories_count = Category.objects.count()
+        orders_count = Order.objects.count()
+        users_count = CustomUser.objects.filter(is_active=True).count()
+        total_revenue = Order.objects.filter(
+            status__in=['completed', 'delivered', 'shipped']
+        ).aggregate(total=Sum('total_amount'))['total'] or Decimal('0.00')
+        recent_orders = Order.objects.all().order_by('-created_at')[:5]
+        
+        # Top products overall - Fixed annotation names
+        top_products = Product.objects.filter(
+            is_active=True
+        ).annotate(
+            total_sold=Count('orderitem', filter=Q(orderitem__order__status__in=['completed', 'delivered', 'shipped'])),
+            total_revenue=Sum(
+                F('orderitem__quantity') * F('orderitem__price'),
+                filter=Q(orderitem__order__status__in=['completed', 'delivered', 'shipped'])
+            )
+        ).order_by('-total_sold')[:5]
+        
+        # Rename attributes for template use
+        for product in top_products:
+            product.sales_count = product.total_sold or 0
+            product.revenue = product.total_revenue or 0
+            product.image = product.images.first()
+        
+        # Recent activities from all notifications
+        try:
+            recent_activities = Notification.objects.all().order_by('-created_at')[:5]
+        except:
+            recent_activities = []
     
-    # Vendors usually don't manage users, so maybe show clients who ordered their products
-    users_count = CustomUser.objects.filter(orders__orderitem__product__created_by=request.user).distinct().count()
-
+    # Format activities
+    activity_list = []
+    for activity in recent_activities:
+        activity_list.append({
+            'type': get_activity_type(getattr(activity, 'notification_type', 'info')),
+            'icon': get_activity_icon(getattr(activity, 'notification_type', 'info')),
+            'message': getattr(activity, 'message', 'No message'),
+            'time_ago': get_time_ago(getattr(activity, 'created_at', timezone.now()))
+        })
+    
     context = {
         "products_count": products_count,
         "categories_count": categories_count,
         "orders_count": orders_count,
-        "users_count": users_count
+        "users_count": users_count,
+        "total_revenue": total_revenue,
+        "recent_orders": recent_orders,
+        "top_products": top_products,
+        "recent_activities": activity_list,
     }
-
+    
     return render(request, "admin_panel/admin_panel.html", context)
 
+
+def get_activity_type(notification_type):
+    """Return activity type class"""
+    types = {
+        'order': 'success',
+        'success': 'success',
+        'warning': 'warning',
+        'info': 'info',
+        'price_drop': 'success',
+        'flash_sale': 'warning',
+        'product': 'info'
+    }
+    return types.get(notification_type, 'info')
+
+
+def get_activity_icon(notification_type):
+    """Return activity icon"""
+    icons = {
+        'order': 'fa-shopping-cart',
+        'success': 'fa-check-circle',
+        'warning': 'fa-exclamation-triangle',
+        'info': 'fa-info-circle',
+        'price_drop': 'fa-tag',
+        'flash_sale': 'fa-bolt',
+        'product': 'fa-box'
+    }
+    return icons.get(notification_type, 'fa-bell')
+
+
+def get_time_ago(date):
+    """Return human-readable time ago"""
+    if not date:
+        return "Just now"
+    
+    now = timezone.now()
+    diff = now - date
+    
+    if diff.days > 365:
+        return f"{diff.days // 365} year{'s' if diff.days // 365 > 1 else ''} ago"
+    if diff.days > 30:
+        return f"{diff.days // 30} month{'s' if diff.days // 30 > 1 else ''} ago"
+    if diff.days > 0:
+        return f"{diff.days} day{'s' if diff.days > 1 else ''} ago"
+    if diff.seconds > 3600:
+        return f"{diff.seconds // 3600} hour{'s' if diff.seconds // 3600 > 1 else ''} ago"
+    if diff.seconds > 60:
+        return f"{diff.seconds // 60} minute{'s' if diff.seconds // 60 > 1 else ''} ago"
+    return "Just now"
 
 @user_passes_test(is_vendor_user)
 def manage_products(request):
@@ -391,6 +575,80 @@ from django.db.models import Sum, Count, F, ExpressionWrapper, FloatField, Q
 from django.utils import timezone
 from datetime import timedelta
 
+# @user_passes_test(is_vendor_user)
+# def sales_customer_report(request):
+#     # Orders including products from this vendor
+#     orders = Order.objects.filter(
+#         orderitem__product__created_by=request.user
+#     ).distinct().select_related("user").prefetch_related("orderitem_set__product").order_by('-created_at')
+
+#     # Calculate total for each order manually (vendor's products only)
+#     for order in orders:
+#         order.total = sum(
+#             item.product.price * item.quantity
+#             for item in order.orderitem_set.all()
+#             if item.product.created_by == request.user
+#         )
+
+#     # Total sales: sum only Completed orders
+#     total_sales = sum(order.total for order in orders if order.status == "Completed")
+
+#     # Total orders excluding Canceled
+#     total_orders = orders.exclude(status="Canceled").count()
+
+#     # Customers: only those who bought vendor's products
+#     customers = CustomUser.objects.filter(
+#         role="client",
+#         order__orderitem__product__created_by=request.user
+#     ).distinct().annotate(
+#         total_orders=Count(
+#             "order",
+#             filter=Q(order__orderitem__product__created_by=request.user, order__status__in=["Pending", "Completed"])
+#         ),
+#         total_spent=Sum(
+#             ExpressionWrapper(
+#                 F("order__orderitem__quantity") * F("order__orderitem__product__price"),
+#                 output_field=FloatField()
+#             ),
+#             filter=Q(order__orderitem__product__created_by=request.user, order__status__in=["Pending", "Completed"])
+#         )
+#     )
+
+#     # Ensure totals for customers without orders
+#     for customer in customers:
+#         if customer.total_orders is None:
+#             customer.total_orders = 0
+#         if customer.total_spent is None:
+#             customer.total_spent = 0.0
+
+#     total_customers = customers.count()
+
+#     # Prepare sales chart data (last 7 days)
+#     last_7_days = [timezone.now().date() - timedelta(days=i) for i in range(6, -1, -1)]
+#     sales_labels = [d.strftime("%Y-%m-%d") for d in last_7_days]
+#     sales_data = []
+#     for day in last_7_days:
+#         day_total = sum(
+#             item.product.price * item.quantity
+#             for order in orders.filter(created_at__date=day, status="Completed")
+#             for item in order.orderitem_set.all()
+#             if item.product.created_by == request.user
+#         )
+#         sales_data.append(float(day_total))
+
+#     context = {
+#         "orders": orders,
+#         "total_sales": total_sales,
+#         "total_orders": total_orders,
+#         "customers": customers,
+#         "total_customers": total_customers,
+#         "sales_labels": sales_labels,
+#         "sales_data": sales_data,
+#     }
+
+#     return render(request, "admin_panel/sales_customer_report.html", context)
+# Complete corrected sales_customer_report view
+
 @user_passes_test(is_vendor_user)
 def sales_customer_report(request):
     # Orders including products from this vendor
@@ -407,26 +665,26 @@ def sales_customer_report(request):
         )
 
     # Total sales: sum only Completed orders
-    total_sales = sum(order.total for order in orders if order.status == "Completed")
+    total_sales = sum(order.total for order in orders if order.status == "completed")
 
     # Total orders excluding Canceled
-    total_orders = orders.exclude(status="Canceled").count()
+    total_orders = orders.exclude(status="cancelled").count()
 
     # Customers: only those who bought vendor's products
+    # FIXED: Use 'orders' (plural) instead of 'order'
     customers = CustomUser.objects.filter(
         role="client",
-        order__orderitem__product__created_by=request.user
+        orders__orderitem__product__created_by=request.user
     ).distinct().annotate(
         total_orders=Count(
-            "order",
-            filter=Q(order__orderitem__product__created_by=request.user, order__status__in=["Pending", "Completed"])
+            "orders",
+            filter=Q(orders__status__in=["pending", "completed"], 
+                     orders__orderitem__product__created_by=request.user)
         ),
         total_spent=Sum(
-            ExpressionWrapper(
-                F("order__orderitem__quantity") * F("order__orderitem__product__price"),
-                output_field=FloatField()
-            ),
-            filter=Q(order__orderitem__product__created_by=request.user, order__status__in=["Pending", "Completed"])
+            F("orders__orderitem__quantity") * F("orders__orderitem__product__price"),
+            filter=Q(orders__status__in=["pending", "completed"],
+                     orders__orderitem__product__created_by=request.user)
         )
     )
 
@@ -446,7 +704,7 @@ def sales_customer_report(request):
     for day in last_7_days:
         day_total = sum(
             item.product.price * item.quantity
-            for order in orders.filter(created_at__date=day, status="Completed")
+            for order in orders.filter(created_at__date=day, status="completed")
             for item in order.orderitem_set.all()
             if item.product.created_by == request.user
         )
